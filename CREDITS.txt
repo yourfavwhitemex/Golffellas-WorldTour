@@ -1,0 +1,17 @@
+GOLFFELLAS · Cart Path Only: Arizona — third-party assets
+- Kenney "Medals", "UI Pack Adventure", "Digital Audio", "Impact Sounds" — CC0 1.0 (www.kenney.nl). Licenses in ui/medals, ui/adv, sfx.
+- Kenney "Car Kit" — CC0 1.0 (www.kenney.nl), parked cars pre-rendered to sprites/cars. License in sprites/cars.
+- Aura Clash UI (finktheartist) — MIT, vendor/aura-clash/LICENSE.txt (level-up sounds only; the menus now use the game's own pixel widgets)
+- Screen dissolve: original canvas code, idea from Universal Transition Shader (cashew-olddew); no code copied
+- Sakuga VFX (finktheartist) — MIT, vendor/sakuga-vfx/LICENSE.txt
+- PVFX Foundry effects (CC0) — vfx/LICENSE-pvfx-foundry.txt
+- Control icons (ui/icons): original art made for this game.
+- Golfer, cart, Back Lot and poster art: the game owner's own uploads.
+- Soundtrack: "Alex Rose Live — Bluenote, Hoxton Square, London 1996" (music/bluenote-1996.mp3), supplied by the game owner. Not covered by any open license; included for the game only, not for reuse.
+- HAP 8-Bit SFX & Music Pack V2 (Hunter Audio Production): sfx/hap-*.mp3, used under the pack licence (in-game use only; the sounds are not for resale or redistribution on their own).
+- Weather Elements Freebie by heltonyan (https://heltonyan.itch.io/weatherelements) — CC BY 4.0, sfx/we-*.mp3 (rain, wind, thunder; converted to mono MP3). License: sfx/LICENSE-weather-elements.txt
+- Live sky weather data by Open-Meteo.com — CC BY 4.0 (https://open-meteo.com/)
+- Live sky weather codes and sun curve adapted from Lo-Fi Weather by Amir Mushich (github.com/amirmushichge/lofi-weather) — MIT
+- Night light pools: original code, stepped-light idea from NullTale/LutLight2D; no code copied
+- Joshua Vista course (data/vista.js): ponds from OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). data/vista.js is shared under the same ODbL 1.0 licence. Fairways, greens, bunkers, paths and trees traced from USGS National Map imagery; hills from USGS 3DEP elevation (both U.S. public domain). The club name and hole names are fictional.
+- World Tour: live map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), via Overpass, Photon (komoot) and Nominatim. Elevation from Open-Meteo (CC BY 4.0), Copernicus DEM.
