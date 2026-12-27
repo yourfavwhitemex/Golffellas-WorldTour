@@ -589,6 +589,11 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 @keyframes lfBall{0%{transform:translate(75%,-110%) scale(.3) rotate(500deg);opacity:0}15%{opacity:1}65%{transform:none}80%{transform:translateY(-6%)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#logoFx img{animation:none}}
 .cmap{display:block;width:100%;max-width:560px;height:auto;margin:8px auto 14px;border:3px solid #1d2029;border-radius:10px;image-rendering:pixelated}.cmap[hidden]{display:none}
+/* golfer reactions: 224 px cells, four across */
+.moods{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;margin-top:10px}.mood{width:24%;max-width:84px;text-align:center;font-size:12px;color:#c9cddb}.mood i{display:block;width:100%;aspect-ratio:84/92;background-repeat:no-repeat;background-size:400% auto;background-position-y:100%;--w:100%}.mood span{display:block;margin-top:-2px}
+.mood.big{width:152px;max-width:none}.mood.big i{aspect-ratio:auto;width:224px;height:206px;margin:0 0 0 -36px;background-size:896px 224px;background-position:0 100%;image-rendering:pixelated}
+@keyframes party{0%,49%{background-position-x:0}50%,100%{background-position-x:-224px}}@keyframes moodHop{50%{transform:translateY(-5px)}}
+.mood .party{animation:party .6s steps(1) infinite}.mood .hop{animation:moodHop .5s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.mood i{animation:none!important}}
 </style>
 </head>
 <body data-input="kb">

@@ -33,3 +33,7 @@ python3 -m http.server 8000
 ## Credits
 
 See [CREDITS.txt](CREDITS.txt).
+
+## One connected course
+
+`whole.js` puts every hole of a course on one shared piece of ground: terrain, hills, trees, houses and flags. Neighboring holes are really there, balls and carts can reach them, and a cart ride links each green to the next tee.

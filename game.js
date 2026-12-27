@@ -133,7 +133,7 @@ const Snd = {
 };
 
 /* ---------- roster + sprites (single data source) ---------- */
-let ROSTER = [], STATS = [], SPR = {}, REAR = {}, REAR_META = null, FRONT_SWING = null;
+let ROSTER = [], STATS = [], SPR = {}, REAR = {}, PUTT = {}, MOOD = {}, REAR_META = null, FRONT_SWING = null;
 /* One world scale for every golfer: the median visible height of the front art (cap to sole, no padding, no club) is a 1.8 m adult.
    MPF = meters per full-size art pixel; the rear swing sheets are drawn at REAR_META.gameScale of that, so MPR = MPF / gameScale. */
 let CARS = null; // Kenney Car Kit (CC0) parked cars, pre-rendered views
@@ -176,6 +176,9 @@ async function loadData() {
       let acc = 0; const starts = g.frames.map(f => { const s0 = acc; acc += f.durationMs; return s0; }); REAR[g.name] = { img, sil, frames: g.frames, starts, total: acc, contact: g.ballContactPx, pivot: rs.pivot }; res(); }; img.onerror = res; img.src = 'sprites/' + g.sheet; })));
     MPR = MPF / (rs.gameScale || .5);
   } catch (e) { console.warn('rear swing sheets missing', e); }
+  try { const ms = await fetch('sprites/moods.json').then(x => x.json()), get = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'sprites/' + src; }); // putting sheets and reactions
+    await Promise.all(Object.keys(ms.golfers).map(async n => { const g = ms.golfers[n], [a, b] = await Promise.all([get('putt/' + g.id + '.png'), get('react/' + g.id + '-s.png')]), sil = im => { const [c, x] = cv(im.width, im.height); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2a0e2a'; x.fillRect(0, 0, im.width, im.height); return c; }, fr = [0, 1, 2, 3].map(i => ({ x: i * ms.cell, y: 0, width: ms.cell, height: ms.cell })), P = { x: ms.pivot[0], y: ms.pivot[1] };
+      if (a && REAR[n]) PUTT[n] = { img: a, sil: sil(a), frames: fr, contact: { x: g.contact[0], y: g.contact[1] }, pivot: P }; if (b) MOOD[n] = { img: b, sil: sil(b), frames: fr, pivot: P }; })); } catch (e) { console.warn('putting and reaction sheets missing', e); }
   try { const fs = await fetch('sprites/front-swing.json').then(x => x.json()); FRONT_SWING = fs; } catch (e) { }
   const img = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'sprites/' + src; });
   loadStep(.75); try { CART3D = await fetch('sprites/cart3d/cart3d.json').then(x => x.json()); for (const k in CART3D.sets) CART3D.sets[k].img = await img('cart3d/' + CART3D.sets[k].file); } catch (e) { CART3D = null; }
@@ -1097,9 +1100,16 @@ function drawBall(b) { // true 42.7 mm ball; a 2 px floor and a flight marker ke
 function drawTrail(tr) { ctx.fillStyle = G.spTrail || (G.pureTrail ? 'rgba(255,230,110,.95)' : 'rgba(255,255,255,.75)'); for (let i = 0; i < tr.length; i += 3) { const p = proj(tr[i][0], tr[i][1], tr[i][2]); if (p) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } }
 
 /* golfer + separate club layer + swing effect */
+const golferSheet = p => (['swing', 'flight', 'result'].includes(G.phase) ? G.shotKind === 'putt' : shotKind(p) === 'putt') && PUTT[p.name] || REAR[p.name];
+const moodSrc = n => 'sprites/react/' + n.toLowerCase().replace(/ /g, '-') + '.png';
+function moodFrame(p) { // once the ball is down (or gone) he turns round and lets you know how he feels: fist pump, arms up, hands on head, head down
+  if (G.phase !== 'result' || !MOOD[p.name] || settledId !== shotId) return -1; const d = p.strokes - hole().par, t = Math.floor(performance.now() / 260) % 2; if (p.holed) return p.strokes >= PICKUP ? 3 : d < 0 ? (settings.reduce ? 1 : t ? 1 : 0) : d === 0 ? 0 : d === 1 ? 3 : 3; return G.lastPen || (G.shotKind === 'putt' && G.shotFrom < yd(6)) ? 2 : -1; }
+/* everyone's mood in a row, for the scorecard and the final board. list: [[name, frame], ...] */
+const moodRow = list => `<div class="moods">${list.map(([n, f]) => `<div class="mood" role="img" aria-label="${esc(n)}"><i class="${f === 1 ? 'hop' : ''}" style="background-image:url(${moodSrc(n)});background-position-x:${(f * 100 / 3).toFixed(2)}%"></i><span>${esc(n)}</span></div>`).join('')}</div>`;
 const SHORT_CUE = 80; // putts and chips: takeaway -> impact frame at 80 ms
 function rearFrame(p) { // which pose of the rear swing sheet to show right now
   const R = REAR[p.name], kind = shotKind(p); if (!R) return 0;
+  if (golferSheet(p) === PUTT[p.name]) { if (G.phase === 'power' || G.phase === 'return') return 1; if (!['swing', 'flight', 'result'].includes(G.phase)) return 0; const t = M.animT || 0; return t < SHORT_CUE ? 1 : t < SHORT_CUE + 90 ? 2 : 3; }
   if (G.phase === 'power' || G.phase === 'return') return kind === 'full' ? (M.P < .45 ? 1 : 2) : 1;
   if (['swing', 'flight', 'result'].includes(G.phase)) {
     const t = M.animT || 0;
@@ -1110,14 +1120,14 @@ function rearFrame(p) { // which pose of the rear swing sheet to show right now
 }
 const snapK = k => Math.abs(k - 1) < .08 ? 1 : k; // the rig keeps the sheet at 1:1; elsewhere it scales with perspective
 function solveFeet(p) { // where his feet go so the sheet's contact pixel sits on the ball, with the foot anchor on the ground
-  const R = REAR[p.name], bz = gz(p.x, p.y), b = proj(p.x, p.y, bz); if (!R || !b) return null;
+  const R = golferSheet(p), bz = gz(p.x, p.y), b = proj(p.x, p.y, bz); if (!R || !b) return null;
   const k = snapK(b.s * MPR), dx = (R.pivot.x - R.contact.x) * k, dy = (R.pivot.y - R.contact.y) * k;
   let w = unproj(b.x + dx, b.y + dy, bz); if (!w) return null;
   for (let it = 0; it < 2; it++) { const q = projG(w[0], w[1]); if (!q) break; w = unproj(b.x + dx, b.y + dy, gz(w[0], w[1])) || w; }
   const qf = projG(w[0], w[1]); return { x: w[0], y: w[1], adj: qf ? k / (qf.s * MPR) : 1 }; // adj: the sheet keeps the ball-depth scale (exactly 1 in the rig)
 }
 function golferPlacement(p) { // live during aim; frozen in the world once the swing starts, so nothing slides
-  const R = REAR[p.name]; if (!R) return null;
+  const R = golferSheet(p); if (!R) return null;
   if (G.phase === 'aim' || G.phase === 'handoff' || !p.feet) { const f = solveFeet(p); if (f) p.feet = f; }
   if (!p.feet) return null; const q = projG(p.feet.x, p.feet.y); if (!q) return null;
   let k = q.s * MPR * (p.feet.adj || 1); if (Math.abs(k - 1) < .004) k = 1; return { R, q, k, ox: Math.round(q.x - R.pivot.x * k), oy: Math.round(q.y - R.pivot.y * k), bp: projG(p.x, p.y) };
@@ -1131,6 +1141,10 @@ function drawGolfer(lit) { // lit: a second pass at night, no shadow
   if (k === 1) ctx.drawImage(R.img, f.x, f.y, f.width, f.height, ox, oy, f.width, f.height);
   else ctx.drawImage(R.img, f.x, f.y, f.width, f.height, ox, oy, Math.max(1, Math.round(f.width * k)), Math.max(1, Math.round(f.height * k)));
 }
+function drawMood(p, lit) { // the reaction itself, standing just left of the cup or the ball that stayed out
+  const i = moodFrame(p); if (i < 0 || G.mode === 'dash') return; const M_ = MOOD[p.name], b = G.lastPen ? [p.x, p.y] : p.holed ? hole().pin : [ball.x, ball.y], F = [Math.sin(cam.yaw), Math.cos(cam.yaw)], x = b[0] - F[1] * 1.45 + F[0] * .5, y = b[1] + F[0] * 1.45 + F[1] * .5, q = projG(x, y); if (!q || q.s * ADULT_M < 12) return;
+  let k = q.s * MPR; k = Math.abs(k - 1) < .12 ? 1 : k; const f = M_.frames[i], hop = i === 1 && !settings.reduce ? Math.round(Math.abs(Math.sin(performance.now() / 150)) * 5 * k) : 0, w = Math.round(f.width * k), h = Math.round(f.height * k); ctx.fillStyle = 'rgba(70,20,50,.32)'; if (!lit) drawShadow(x, y, SPR[p.name].Hm || ADULT_M, .28);
+  ctx.drawImage(M_.img, f.x, f.y, f.width, f.height, Math.round(q.x - M_.pivot.x * k), Math.round(q.y - M_.pivot.y * k) - hop, w, h); }
 /* ---------- estimate (carry + roll), target marker ---------- */
 let EST = null;
 function estimate() {
@@ -1196,8 +1210,8 @@ function drawHUD() {
     if (['aim', 'power', 'return', 'swing'].includes(G.phase)) drawMeter(p);
   }
   if (G.banner) { const b = G.banner, a = clamp(b.t / .2, 0, 1) * clamp((b.life - b.t) / .3, 0, 1); ctx.globalAlpha = a;
-    const sm = b.small ? wrapW(b.small, Math.floor((W - 24) / 8)) : [], n = Math.max(1, sm.length); ctx.font = '22px "Lilita One", sans-serif'; const bw = Math.min(W - 6, Math.max(ctx.measureText(b.big).width, ...sm.map(l => l.length * 8), 0) + 30);
-    plate(W / 2 - bw / 2, 106, bw, b.small ? 38 + n * 12 : 34); chunk(b.big, W / 2, 110, 22, b.col || '#ffd23f'); sm.forEach((l, i) => txt(l, W / 2, 140 + i * 12, 8, '#fff', 'center')); ctx.globalAlpha = 1; }
+    const sm = b.small ? wrapW(b.small, Math.floor((W - 24) / 8)) : [], n = Math.max(1, sm.length); ctx.font = '22px "Lilita One", sans-serif'; const bw = Math.min(W - 6, Math.max(ctx.measureText(b.big).width, ...sm.map(l => l.length * 8), 0) + 30), up = p && G.mode !== 'dash' && moodFrame(p) >= 0 ? 56 : 0; // leave room for the golfer's reaction
+    plate(W / 2 - bw / 2, 106 - up, bw, b.small ? 38 + n * 12 : 34); chunk(b.big, W / 2, 110 - up, 22, b.col || '#ffd23f'); sm.forEach((l, i) => txt(l, W / 2, 140 - up + i * 12, 8, '#fff', 'center')); ctx.globalAlpha = 1; }
   if (G.phase === 'flyover') drawFlyoverLabels();
   if (p && G.mode !== 'dash' && !G.calib && ['aim', 'power', 'return'].includes(G.phase) && shotKind(p) === 'putt') try { drawGreenRead(p); } catch (e) { console.warn(e); }
 }
@@ -1765,7 +1779,7 @@ function showHoleScreen() {
   if (nx.t === 'backlot') { btn = 'Walk to Last Light'; note = '<p class="note">Next: the walk across the Back Lot to the Last Light tee.</p>'; }
   $('#holeBody').innerHTML = `<div class="head"><h2>${G.po ? 'Sudden death ' + G.po.round + ' complete' : 'Hole ' + h.n + ' complete · ' + esc(h.name)}</h2><span class="muted">Par ${h.par}</span></div>
     ${h.W ? '<canvas id="hMap" class="cmap" aria-label="Course map with every hole"></canvas>' : ''}
-    <div class="plate box">${scoreTable(false)}${note}</div>
+    <div class="plate box">${scoreTable(false)}${moodRow(activeIdx().map(i => { const p = G.players[i], d = p.strokes - h.par; return [p.name, d < 0 ? 1 : d === 0 ? 0 : d === 1 ? 2 : 3]; }))}${note}</div>
     <div class="foot"><button class="btn alt" id="hTitle">Save &amp; quit</button><button class="btn" id="hNext">${btn}</button></div>`;
   if (h.W) wholeMap($('#hMap'), h.W, CUP.base, CUP.n, nx.t === 'hole' ? G.holeIdx + 1 : G.holeIdx, G.holeIdx);
   $('#hNext').onclick = () => { Snd.play('ui'); advance(); }; setTimeout(() => Snd.play('hapCheck'), 150);
@@ -1809,8 +1823,8 @@ function openPassport() { const B = store.get(TOUR.KEY, {}), L = Object.entries(
 function finalBoard() { const ST = stampPassport();
   store.del(TKEY); const win = G.players[G.winner], s = SPR[win.name], npo = win.po.length;
   $('#finalBody').innerHTML = `<div class="head"><h2>${esc(CUP.title)} · final</h2><span class="muted">${esc(CUP.club)}</span></div>
-    <div class="plate box"><div class="champ"><div class="hp" style="width:152px;height:212px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#ffe28a,#f3a04a 60%,#c0602a);border:3px solid var(--gold);border-radius:6px"><img src="${s.src}" alt="${esc(win.name)}" width="128" height="192" style="margin-bottom:8px;image-rendering:pixelated"></div>
-    <div><div class="px">${esc(win.name)} wins ${esc(CUP.win)}</div><div style="font-size:22px">${regTotal(win)} strokes · ${relTxt(regTotal(win) - parThru(CUP.n))}${npo ? ` · won in sudden death (${npo} playoff hole${npo > 1 ? 's' : ''})` : ''}</div><div class="muted" style="font-size:19px">${win.human ? 'Human player ' + win.num : 'CPU golfer'}</div></div></div>${scoreTable(false)}</div>${ST ? `<div class="plate box stampRow"><canvas id="fStamp"></canvas><div><div class="px">${ST.isNew ? 'New passport stamp!' : ST.pb ? 'New personal best!' : 'Stamped again'}</div><div>${esc(ST.S.name)}</div><div class="muted">${ST.count} course${ST.count === 1 ? '' : 's'} played · ${esc(TOUR.rank(ST.count))}</div></div></div>` : ''}
+    <div class="plate box"><div class="champ"><div class="hp" style="width:152px;height:212px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#ffe28a,#f3a04a 60%,#c0602a);border:3px solid var(--gold);border-radius:6px">${MOOD[win.name] ? `<div class="mood big" role="img" aria-label="${esc(win.name)} celebrating"><i class="party" style="background-image:url(${moodSrc(win.name)})"></i></div>` : `<img src="${s.src}" alt="${esc(win.name)}" width="128" height="192" style="margin-bottom:8px;image-rendering:pixelated">`}</div>
+    <div><div class="px">${esc(win.name)} wins ${esc(CUP.win)}</div><div style="font-size:22px">${regTotal(win)} strokes · ${relTxt(regTotal(win) - parThru(CUP.n))}${npo ? ` · won in sudden death (${npo} playoff hole${npo > 1 ? 's' : ''})` : ''}</div><div class="muted" style="font-size:19px">${win.human ? 'Human player ' + win.num : 'CPU golfer'}</div></div></div>${scoreTable(false)}${G.players.length > 1 ? moodRow(standings().filter(q => !q.win).map((q, k, L) => [q.p.name, k === 0 && L.length > 1 ? 2 : 3])) : ''}</div>${ST ? `<div class="plate box stampRow"><canvas id="fStamp"></canvas><div><div class="px">${ST.isNew ? 'New passport stamp!' : ST.pb ? 'New personal best!' : 'Stamped again'}</div><div>${esc(ST.S.name)}</div><div class="muted">${ST.count} course${ST.count === 1 ? '' : 's'} played · ${esc(TOUR.rank(ST.count))}</div></div></div>` : ''}
     <div class="finalAura"><button class="btn alt" id="fCopy" data-t="${esc(win.name + ' won ' + CUP.win + ' at ' + CUP.club + ': ' + regTotal(win) + ' strokes (' + relTxt(regTotal(win) - parThru(CUP.n)) + ')' + (npo ? ' in sudden death' : '') + '. GOLFFELLAS · yourfavwhitemex.github.io/Golffellas-WorldTour')}">Copy result</button></div>
     <div class="foot"><button class="btn alt" id="fTitle">World map</button><button class="btn alt" id="fSetup">New setup</button><button class="btn big" id="fRe">Rematch</button></div>`;
   $('#fRe').onclick = () => { Snd.play('ui'); startTournament(G.players.map(p => ({ name: p.name, human: p.human, num: p.num }))); }; $('#fCopy').onclick = e => { const b = e.currentTarget, t = b.dataset.t; Snd.play('ui'); const ok = () => { b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Copy result'; }, 1600); }; try { navigator.clipboard.writeText(t).then(ok, () => { b.textContent = 'Copy failed'; }); } catch (err) { b.textContent = 'Copy failed'; } };
@@ -2228,7 +2242,7 @@ function draw() {
   if (p && G.phase !== 'flyover' && G.phase !== 'pre') {
     if (['flight', 'result', 'swing'].includes(G.phase) && ball.trail && ball.trail.length) drawTrail(ball.trail);
     if (p.human || G.phase !== 'aim' || true) drawAimGuide(p);
-    if (['aim', 'power', 'return', 'swing', 'flight', 'handoff'].includes(G.phase)) drawGolfer();
+    if (['aim', 'power', 'return', 'swing', 'flight', 'handoff'].includes(G.phase)) drawGolfer(); else if (G.phase === 'result') drawMood(p);
     if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p);
   }
   drawRings(); if (G.calib) drawCalibration(); drawFx(); if (G.flash > 0) { ctx.fillStyle = `rgba(255,250,230,${G.flash})`; ctx.fillRect(0, 0, W, H); }
