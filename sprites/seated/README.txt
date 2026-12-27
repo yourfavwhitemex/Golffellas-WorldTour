@@ -1,4 +1,4 @@
-GOFFELLAS: CART PATH ONLY — ARIZONA
+GOLFFELLAS: CART PATH ONLY — ARIZONA
 Seated driver sprite pack, all 10 golfers.
 
 Each character has a four-view transparent PNG sheet and four individual view frames.

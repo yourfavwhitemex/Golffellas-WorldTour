@@ -1,5 +1,5 @@
 'use strict';
-/* GOFFELLAS · environments. Works out what a real course's surroundings look like and paints them:
+/* GOLFFELLAS · environments. Works out what a real course's surroundings look like and paints them:
    climate type (from two years of temperature and rain), turf and ground colours, local trees, houses, season and the real skyline. */
 window.ENV = (() => {
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
