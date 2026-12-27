@@ -227,7 +227,7 @@ const VENV = window.ENV && window.ENV.pick({ key: 'vista', lat: VISTA_AT.lat, lo
 function vistaHole(v) { const env = v.env || VENV, SH = window.ENV.SHAPE, plants = env.plants || (env.id === 'desert' ? [] : null);
   const [x0, y0, x1, y1] = v.bounds, tw = (x1 - x0) * RES, th = (y1 - y0) * RES, bin = v.raw ? '' : atob(v.grid), grid = v.raw || new Uint8Array(tw * th), g = v.green, ca = Math.cos(g.a), sa = Math.sin(g.a), rm = Math.min(g.r[0], g.r[1]);
   for (let i = 0, k = 0; i < bin.length; i += 2) { const a = bin.charCodeAt(i), n = (a & 15) << 8 | bin.charCodeAt(i + 1); grid.fill(a >> 4, k, k + n); k += n; }
-  let lvl = 1e9; const hAt = (x, y) => { const fx = clamp((x - x0) / 5, 0, v.hw - 1.001), fy = clamp((y - y0) / 5, 0, v.h.length / v.hw - 1.001), i = Math.floor(fx), j = Math.floor(fy), k = j * v.hw + i, h = v.h; return lerp(lerp(h[k], h[k + 1], fx - i), lerp(h[k + v.hw], h[k + v.hw + 1], fx - i), fy - j) / 10; };
+  const FR = v.W && window.WHOLE.frame(v); let lvl = 1e9; const hAt = (x, y) => { const fx = clamp((x - x0) / 5, 0, v.hw - 1.001), fy = clamp((y - y0) / 5, 0, v.h.length / v.hw - 1.001), i = Math.floor(fx), j = Math.floor(fy), k = j * v.hw + i, h = v.h; return lerp(lerp(h[k], h[k + 1], fx - i), lerp(h[k + v.hw], h[k + v.hw + 1], fx - i), fy - j) / 10; };
   const tAt = (x, y) => { const i = Math.floor((x - x0) * RES), j = Math.floor((y - y0) * RES); return i < 0 || j < 0 || i >= tw || j >= th ? T.DESERT : grid[j * tw + i]; };
   for (let j = 0; j < th; j += 4) for (let i = 0; i < tw; i += 4) if (grid[j * tw + i] === T.WATER) lvl = Math.min(lvl, hAt(x0 + i / RES, y0 + j / RES));
   const plane = (x, y) => g.z + .5 + g.s[0] * (x - g.c[0]) + g.s[1] * (y - g.c[1]);
@@ -240,7 +240,7 @@ function vistaHole(v) { const env = v.env || VENV, SH = window.ENV.SHAPE, plants
       const P = []; for (let k = goal; k >= 0; k = from[k]) P.push([x0 + (k % w + .5) * st, y0 + (((k / w) | 0) + .5) * st]); P.reverse(); const thin = (a, b) => { let m = 0, at = -1; for (let i = a + 1; i < b; i++) { const d = segDist(P[i][0], P[i][1], P[a], P[b]); if (d > m) { m = d; at = i; } } return m > 3.5 || b - a > 9 ? (at < 0 || m < 1 ? [...thin(a, (a + b) >> 1), ...thin((a + b) >> 1, b).slice(1)] : [...thin(a, at), ...thin(at, b).slice(1)]) : [P[a], P[b]]; };
       return (this._rt = P.length > 2 ? thin(0, P.length - 1) : [[0, 10], v.pin]); },
     washEdge: () => 9, type: (x, y) => tAt(x, y), slope: (x, y, t) => t === T.GREEN ? g.s : null,
-    height(x, y, t) { const gd = gdist(x, y); if (gd < 3) return plane(x, y); let h = t === T.WATER ? lvl - .4 : hAt(x, y) + (t === T.DESERT || t === T.WASH ? dune(x, y) * .3 : 0) - (t === T.SAND ? .7 : 0);
+    W: v.W || null, wi: v.wi, at: v.at, height(x, y, t) { const gd = gdist(x, y); if (gd < 3) return plane(x, y); let h = t === T.WATER ? (v.W ? window.WHOLE.zAt(v.W, ...FR.out(x, y)) - v.at[2] : lvl - .4) : hAt(x, y) + (t === T.DESERT || t === T.WASH ? dune(x, y) * .3 : 0) - (t === T.SAND ? .7 : 0);
       if (Math.abs(x) < 9 && y > -8 && y < 8) h = hAt(0, 0) + .6; return gd < 14 ? lerp(plane(x, y), h, (gd - 3) / 11) : h; },
     objects() { const o = []; let sd = 31 + v.n * 97; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       v.trees.forEach(([x, y, q, kind], i) => { const tk = kind || env.trees[i % env.trees.length], sh = SH[tk], top = (3.4 + q * 1.25) * sh[0]; o.push({ k: tk === 'gorse' ? 'bush' : 'tree', tk, x, y, r: q * Math.min(1, sh[1] / 2.3), w: q * sh[1], low: top * sh[2], top, h: top }); });
@@ -252,7 +252,7 @@ function vistaHole(v) { const env = v.env || VENV, SH = window.ENV.SHAPE, plants
       for (let k = 0, m = 0; m < 70 && k < 1400; k++) { const x = x0 + 2 + r() * (x1 - x0 - 4), y = y0 + 4 + r() * (y1 - y0 - 8), t = tAt(x, y); if (!(t === T.DESERT || (t === T.WASH && r() < .3)) || Math.hypot(x, y) < 12 || !clear(x, y, 2.6)) continue; o.push({ k: 'shrub', x, y, h: .9 + r() * 1.3, v: Math.floor(r() * 3) }); m++; }
       return o; } };
 }
-const VISTA0 = HOLES_YD.length; (window.VISTA || []).forEach(v => HOLES_YD.push(vistaHole(v)));
+const VISTA0 = HOLES_YD.length; if (window.VISTA && window.VISTA_ALL) window.WHOLE.fromVista(window.VISTA_ALL, window.VISTA); (window.VISTA || []).forEach(v => HOLES_YD.push(vistaHole(v)));
 /* Tournaments are played on a run of holes: base is the first hole's index, n how many. */
 const CUPS = {
   nine: { id: 'nine', base: VISTA0, n: 9, tab: 'Joshua Vista', len: '9 holes', title: 'Joshua Vista · Front Nine', win: 'the Front Nine', club: 'Joshua Vista Golf Club', loc: VISTA_AT, wx: 'PALMDALE, CA', where: 'Joshua Vista Golf Club · laid out from a real high-desert course', about: 'A real high-desert nine: real hole shapes, real ponds, real hills.' },
@@ -289,7 +289,7 @@ function tourFly() { const M = TOUR.M, p = M.pins[M.tgt]; if (!p) return; tourSt
 function tourTee() { const L = tourLoad, p = TOUR.M.pins[TOUR.M.tgt]; if (!L || L.pin !== p || L.fail) { tourStartLoad(p); if (!p.home) { tourLoad.go = true; tourPanel(); return; } } if (!tourLoad.ready) { tourLoad.go = true; tourPanel(); return; } setCup(p.home ? 'nine' : 'world'); settings.cup = CUP.id; saveSettings(); Snd.play('hapStart'); openModes(); }
 function tourRandom() { const M = TOUR.M, L = M.pins.map((p, i) => i).filter(i => i !== M.tgt && !M.pins[i].done && !M.pins[i].home); M.tgt = L.length ? L[Math.floor(Math.random() * L.length)] : Math.floor(Math.random() * M.pins.length); Snd.play('hapSel'); tourNote(''); tourFly(); }
 function tourHere() { worldOpen(); const a = TOUR.at(); worldRun(async (live, note) => { note('Looking for courses below you…'); const L = await window.WORLD.near(+a.lat.toFixed(2), +a.lon.toFixed(2), 60, note); if (!live()) return; worldList(L, ''); note(L.length ? 'Courses near the plane. Pick one.' : 'No mapped courses down there. Fly over some land and try again.', !L.length); }); }
-function openModes() { const c = courseNow(); $('#modesName').textContent = c.name; $('#modesWhere').textContent = c.where || ''; $('#playTxt').textContent = c.holes.length + ' holes of stroke play, up to 10 golfers. Finish to stamp your passport.'; syncLiveUi(); show('modes'); }
+function openModes() { const c = courseNow(); $('#modesName').textContent = c.name; $('#modesWhere').textContent = c.where || ''; $('#playTxt').textContent = c.holes.length + ' holes of stroke play, up to 10 golfers. Finish to stamp your passport.'; syncLiveUi(); show('modes'); { const h0 = HOLES[c.holes[0]], m = $('#mMap'); m.hidden = !h0.W; if (h0.W) wholeMap(m, h0.W, c.holes[0], c.holes.length, -1, -1); } }
 function worldOpen() { $('#ovWorld').classList.add('on'); worldNote(''); worldList(store.get(WREC, []), 'Recent'); if (document.body.dataset.input !== 'touch') $('#wQ').focus(); }
 function worldNote(t, bad) { const n = $('#wNote'); n.textContent = t; n.classList.toggle('bad', !!bad); }
 function worldList(L, head) { $('#wList').innerHTML = (L.length && head ? `<h3>${esc(head)}</h3>` : '') + L.map((c, i) => `<button class="opt" data-i="${i}"><b>${esc(c.name)}</b><small>${esc(c.where || '')}</small></button>`).join(''); $('#wList').querySelectorAll('button').forEach(b => b.onclick = () => { Snd.play('hapSel'); worldPick(L[+b.dataset.i]); }); }
@@ -300,7 +300,7 @@ function worldNear() { worldRun(async (live, note) => { note('Asking for your lo
 function worldPick(c) { wBusy++; $('#ovWorld').classList.remove('on', 'busy'); tourNote(''); tourAim({ name: c.name, where: c.where, lat: c.lat, lon: c.lon, ref: c }); tourFly(); }
 const sc2 = p => p && [p[0] * U, p[1] * U];
 const metricHole = h0 => ({ // metric view of each hole: positions in meters, slopes unitless
-  n: h0.n, name: h0.name, par: h0.par, vista: !!h0.vista, env: h0.env, bearing: h0.bearing || 0, blurb: h0.blurb, shadow: h0.shadow, golden: h0.golden, windRange: h0.windRange, cacti: h0.cacti, dress: h0.dress, src: h0,
+  n: h0.n, name: h0.name, par: h0.par, vista: !!h0.vista, env: h0.env, bearing: h0.bearing || 0, blurb: h0.blurb, W: h0.W, wi: h0.wi, shadow: h0.shadow, golden: h0.golden, windRange: h0.windRange, cacti: h0.cacti, dress: h0.dress, src: h0,
   tee: sc2(h0.tee), pin: sc2(h0.pin), teeAim: sc2(h0.teeAim), bounds: h0.bounds.map(v => v * U),
   aims: h0.aims.map(a => ({ x: a.x * U, y: a.y * U, tag: a.tag })), hazard: { name: h0.hazard.name, x: h0.hazard.x * U, y: h0.hazard.y * U },
   bank: h0.bank && { y0: h0.bank.y0 * U, y1: h0.bank.y1 * U, k: h0.bank.k },
@@ -339,11 +339,11 @@ function buildCourse(hi) {
   if (courseCache[hi]) return courseCache[hi];
   { const old = Object.keys(courseCache).filter(k => +k >= VISTA0); while (old.length > 3) delete courseCache[old.shift()]; } // big holes: keep only a few in memory
   const h = HOLES_YD[hi], [bx0, by0, bx1, by1] = h.bounds, PL = h.env ? Object.assign({}, PAL, Object.fromEntries(Object.entries(h.env.pal).map(([k, v]) => [k, hex(v)]))) : PAL, tw = (bx1 - bx0) * RES, th = (by1 - by0) * RES;
-  const C = { hi, hole: h, x0: bx0, y0: by0, tw, th, grid: new Uint8Array(tw * th), tex: new Uint32Array(tw * th), texIn: new Uint32Array(tw * th), edge: new Uint8Array(tw * th) };
+  const Q = h.W && wholeLink(h, PL), C = { hi, W: Q, hole: h, x0: bx0, y0: by0, tw, th, grid: new Uint8Array(tw * th), tex: new Uint32Array(tw * th), texIn: new Uint32Array(tw * th), edge: new Uint8Array(tw * th) };
   const DF = {}; for (const k in h.lines) DF[k] = distField(C, h.lines[k].pts, h.lines[k].r);
   const D = {}, keysD = Object.keys(DF);
   for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { const k = j * tw + i; for (const n of keysD) D[n] = DF[n][k]; C.grid[k] = h.type(bx0 + (i + .5) / RES, by0 + (j + .5) / RES, D); }
-  { const raw = new Float32Array(tw * th), edge = (x, y) => clamp(Math.min(x - bx0, bx1 - x, y - by0, by1 - y) / 14, 0, 1);
+  { const raw = new Float32Array(tw * th), edge = Q ? () => 1 : (x, y) => clamp(Math.min(x - bx0, bx1 - x, y - by0, by1 - y) / 14, 0, 1);
     for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { const x = bx0 + (i + .5) / RES, y = by0 + (j + .5) / RES; raw[j * tw + i] = h.height(x, y, C.grid[j * tw + i]) * edge(x, y); }
     const blurH = (src, R) => { const d = new Float32Array(tw * th); for (let j = 0; j < th; j++) { let acc = 0, n = 0; for (let i = 0; i <= R && i < tw; i++) { acc += src[j * tw + i]; n++; }
         for (let i = 0; i < tw; i++) { d[j * tw + i] = acc / n; const a = i - R, b = i + R + 1; if (a >= 0) { acc -= src[j * tw + a]; n--; } if (b < tw) { acc += src[j * tw + b]; n++; } } } return d; };
@@ -357,7 +357,7 @@ function buildCourse(hi) {
   for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
     const x = bx0 + (i + .5) / RES, y = by0 + (j + .5) / RES, t = C.grid[j * tw + i], hh = hash2(i, j); let c;
     switch (t) {
-      case T.FAIR: case T.TEE: c = shade(PL.fair, (Math.floor((y + 400) / 5) % 2 ? 1.07 : .95) * (.97 + hh * .05)); break;
+      case T.FAIR: case T.TEE: if (Q && t === T.FAIR && wholeType(Q, x * U, y * U) === T.GREEN) { c = shade(PL.green, (Math.floor((x + y + 800) / 2.5) % 2 ? 1.04 : .98) * (.98 + hh * .04)); break; } c = shade(PL.fair, (Math.floor((y + 400) / 5) % 2 ? 1.07 : .95) * (.97 + hh * .05)); break;
       case T.GREEN: c = shade(PL.green, (Math.floor((x + y + 800) / 2.5) % 2 ? 1.04 : .98) * (.98 + hh * .04)); break;
       case T.FRINGE: c = shade(PL.fringe, .96 + hh * .07); break;
       case T.ROUGH: c = shade(PL.rough, .85 + vnoise(x / 2, y / 2) * .22 + hh * .06); break;
@@ -403,7 +403,7 @@ function buildCourse(hi) {
     if (rnd() < .72) objs.push({ k: 'cactus', x, y, h: 4.2 + rnd() * 3.2, v: Math.floor(rnd() * 3) }); else objs.push({ k: 'rock', x, y, h: 1.2 + rnd() * 1.2, v: Math.floor(rnd() * 2) });
     made++;
   }
-  for (let y = by0 + 6; y < by1; y += 16) objs.push({ k: 'stake', x: bx0 + .6, y, h: 1.1 }, { k: 'stake', x: bx1 - .6, y, h: 1.1 });
+  if (!Q) for (let y = by0 + 6; y < by1; y += 16) objs.push({ k: 'stake', x: bx0 + .6, y, h: 1.1 }, { k: 'stake', x: bx1 - .6, y, h: 1.1 });
   const tx = h.tee[0], ty = h.tee[1];
   void tx; void ty;
   for (let i = objs.length - 1; i >= 0; i--) if (objs[i].pending) { const t = tAt(objs[i].x, objs[i].y); if (t !== T.DESERT || objs.some(q => q !== objs[i] && q.k === 'cactus' && Math.hypot(q.x - objs[i].x, q.y - objs[i].y) < 3)) objs.splice(i, 1); }
@@ -418,10 +418,11 @@ function buildCourse(hi) {
     objs.forEach(o => { if (o.k === 'cactus') o.h = 2.4 + hash2(Math.floor(o.x * 7), Math.floor(o.y * 7)) ** 1.7 * 8.6; // 2.4 m youngsters to 11 m old-timers
       else if (o.k === 'truck') { o.h = 1.9; o.w = 5.6; } else if (o.k === 'cart') { o.h = CART.h; o.w = CART.len; } else if (o.k === 'stake') o.h = 1; }); }
   try { C.lights = holeLights(HOLES[hi], C); for (const L of C.lights) objs.push({ k: 'tower', x: L.x, y: L.y, h: 20, w: 3.1 }); } catch (e) { C.lights = []; }
-  objs.forEach(o => o.gz = gzC(C, o.x, o.y)); C.objs = objs; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa');
+  objs.forEach(o => o.gz = gzC(C, o.x, o.y)); C.objs = objs; C.far = Q ? wholeFar(C, h) : []; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa');
   // minimap
-  const mkMap = (mxW, mxH) => { const sc = Math.min(mxW / tw, mxH / th), mw = Math.round(tw * sc), mh = Math.round(th * sc), [mm, mc] = cv(mw, mh), md = mc.createImageData(mw, mh), m32 = new Uint32Array(md.data.buffer);
-    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) m32[(mh - 1 - j) * mw + i] = C.tex[Math.min(th - 1, Math.floor(j / sc)) * tw + Math.min(tw - 1, Math.floor(i / sc))];
+  const pad = Q ? 40 : 0, mx0 = bx0 - pad, my0 = by0 - pad, mW = bx1 - bx0 + 2 * pad, mH = by1 - by0 + 2 * pad; C.mb = { x0: mx0 * U, y0: my0 * U, w: mW * U };
+  const mkMap = (mxW, mxH) => { const sc = Math.min(mxW / mW, mxH / mH), mw = Math.round(mW * sc), mh = Math.round(mH * sc), [mm, mc] = cv(mw, mh), md = mc.createImageData(mw, mh), m32 = new Uint32Array(md.data.buffer);
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) { const x = mx0 + (i + .5) / sc, y = my0 + (j + .5) / sc, u = Math.floor((x - bx0) * RES), v = Math.floor((y - by0) * RES), k = u >= 0 && v >= 0 && u < tw && v < th ? -1 : Q ? wholeCell(Q, x * U, y * U) : -2; m32[(mh - 1 - j) * mw + i] = k === -1 ? C.tex[v * tw + u] : k >= 0 ? Q.tex[k] : envTile(h.env)[((v & 127) << 7) | (u & 127)]; }
     mc.putImageData(md, 0, 0); return { mm, mw, mh }; };
   { const a = mkMap(48, 104), b = mkMap(78, 146); C.mm = a.mm; C.mmW = a.mw; C.mmH = a.mh; C.mmBig = b; }
   C.playable = []; for (let k = 0; k < tw * th; k++) { const t = C.grid[k]; if (t === T.ROUGH || t === T.FAIR || t === T.FRINGE || t === T.WASH || t === T.HARD) C.playable.push(k); }
@@ -430,11 +431,55 @@ function buildCourse(hi) {
 }
 function gzC(C, x, y) { // bilinear terrain height in meters
   const fx = (x - C.x0) * TPM - .5, fy = (y - C.y0) * TPM - .5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, tw = C.tw, th = C.th, H = C.hgt;
+  if (C.W && (i < 0 || j < 0 || i >= tw - 1 || j >= th - 1)) return wholeZ(C.W, x, y);
   const g = (a, b) => (a < 0 || b < 0 || a >= tw || b >= th) ? 0 : H[b * tw + a];
   return lerp(lerp(g(i, j), g(i + 1, j), u), lerp(g(i, j + 1), g(i + 1, j + 1), u), v);
 }
 function gradC(C, x, y) { const e = .55; return [(gzC(C, x + e, y) - gzC(C, x - e, y)) / (2 * e), (gzC(C, x, y + e) - gzC(C, x, y - e)) / (2 * e)]; }
-function typeAtC(C, x, y) { const i = Math.floor((x - C.x0) * TPM), j = Math.floor((y - C.y0) * TPM); if (i < 0 || j < 0 || i >= C.tw || j >= C.th) return T.OB; return C.grid[j * C.tw + i]; }
+function typeAtC(C, x, y) { const i = Math.floor((x - C.x0) * TPM), j = Math.floor((y - C.y0) * TPM); if (i < 0 || j < 0 || i >= C.tw || j >= C.th) { if (!C.W) return T.OB; const t = wholeType(C.W, x, y); return t === T.GREEN ? T.FAIR : t; } return C.grid[j * C.tw + i]; }
+/* ---------- the whole course around the hole being played (whole.js) ----------
+   Q holds the shared ground plus this hole's place on it: cell = c0 + c1*x + c2*y, d0 + d1*x + d2*y for hole metres x, y. */
+function wholePaint(W, PL, E) { if (W.col) return; const n = W.w * W.h, col = W.col = new Uint32Array(n), t = W.type; W.tex = new Uint32Array(n); W.env = E;
+  for (let j = 0; j < W.h; j++) for (let i = 0; i < W.w; i++) { const k = j * W.w + i, q = t[k], hh = hash2(i, j), x = i / W.res, y = j / W.res; let c;
+    if (q === T.FAIR || q === T.TEE) c = shade(PL.fair, (Math.floor((x + y) / 8) % 2 ? 1.06 : .95) * (.97 + hh * .05)); else if (q === T.GREEN) c = shade(PL.green, .98 + hh * .05); else if (q === T.FRINGE) c = shade(PL.fringe, .94 + hh * .07); else if (q === T.ROUGH) c = shade(PL.rough, .85 + vnoise(x / 2, y / 2) * .22 + hh * .06);
+    else if (q === T.SAND) c = shade(PL.sand, .95 + hh * .05); else if (q === T.PATH) c = shade(PAL.path, .92 + hh * .08); else if (q === T.WASH) c = shade(PAL.wash, .92 + vnoise(x / 3, y) * .1 + hh * .05);
+    else if (q === T.WATER) { const edge = i && j && i < W.w - 1 && j < W.h - 1 && (t[k - 1] !== q || t[k + 1] !== q || t[k - W.w] !== q || t[k + W.w] !== q), w = vnoise(x / 5, y / 2.2); c = shade(edge ? hex('#a9d6dc') : Math.abs(w - .5) < .04 ? hex('#7fd0e8') : w > .6 ? hex('#2f86b8') : hex('#256f9f'), .95 + hh * .08); }
+    else c = envColor(E, x, y); col[k] = c; } }
+function wholeLink(h, PL) { const W = h.W, f = window.WHOLE.frame({ bearing: h.bearing, at: h.at }), r = W.res, o = f.o; wholePaint(W, PL, h.env);
+  const Q = { W, w: W.w, h: W.h, type: W.type, z: W.z, base: h.at[2], f, c: [(o[0] - W.x0) * r, f.R[0] * r / U, f.F[0] * r / U], d: [(o[1] - W.y0) * r, f.R[1] * r / U, f.F[1] * r / U] };
+  Object.defineProperty(Q, 'tex', { get() { if (W.sunFor !== h.bearing) wholeSun(W, h.bearing, f); return W.tex; } }); return Q; }
+function wholeSun(W, id, f) { W.sunFor = id; const sx = f.R[0] * .93 + f.F[0] * .36, sy = f.R[1] * .93 + f.F[1] * .36, z = W.z, w = W.w, H_ = W.h, g = W.res * 1.2; // same low sun as the hole, turned to match its heading
+  for (let j = 0; j < H_; j++) for (let i = 0; i < w; i++) { const k = j * w + i, dx = z[i < w - 1 ? k + 1 : k] - z[i ? k - 1 : k], dy = z[j < H_ - 1 ? k + w : k] - z[j ? k - w : k]; let m = 1 + (dx * sx + dy * sy) * g; m = m < .58 ? .58 : m > 1.42 ? 1.42 : m; const c = W.col[k]; W.tex[k] = rgb((c & 255) * m, (c >> 8 & 255) * m, (c >> 16 & 255) * (m * .9 + .1)); } }
+function wholeCell(Q, x, y) { const a = Math.floor(Q.c[0] + Q.c[1] * x + Q.c[2] * y), b = Math.floor(Q.d[0] + Q.d[1] * x + Q.d[2] * y); return a < 0 || b < 0 || a >= Q.w || b >= Q.h ? -2 : b * Q.w + a; }
+function wholeType(Q, x, y) { const k = wholeCell(Q, x, y); return k < 0 ? T.OB : Q.type[k]; }
+function wholeZ(Q, x, y) { const p = Q.f.out(x / U, y / U); return (window.WHOLE.zAt(Q.W, p[0], p[1]) - Q.base) * U; }
+function wholeFar(C, h) { // everything standing outside this hole's grid: trees, houses, the other flags and tees
+  const Q = C.W, W = Q.W, E = h.env, SH = window.ENV.SHAPE, b = h.bounds, out = [], put = (p, m, o) => { const q = Q.f.in(p[0], p[1]); if (q[0] > b[0] + m && q[0] < b[2] - m && q[1] > b[1] + m && q[1] < b[3] - m) return; o.x = q[0] * U; o.y = q[1] * U; o.gz = gzC(C, o.x, o.y); out.push(o); };
+  W.trees.forEach((t, i) => { const tk = t[3] || E.trees[i % E.trees.length], sh = SH[tk], top = (3.4 + t[2] * 1.25) * sh[0] * U; put(t, 2, { k: tk === 'gorse' ? 'bush' : 'tree', tk, r: t[2] * Math.min(1, sh[1] / 2.3) * U, w: t[2] * sh[1] * U, top, h: top, max: 560 }); });
+  W.houses.forEach((p, i) => put(p, 1, { k: 'house', h: (7.6 + hash2(i, 3) * 1.6) * U, w: 15.5 * U, v: Math.floor(hash2(i, 9) * 4), max: 620 })); W.shrubs.forEach((p, i) => put(p, 2, { k: 'shrub', h: 1.2, v: i % 3, max: 170 }));
+  const plants = E.plants || (E.id === 'desert' ? [] : null); if (plants) { const n = Math.min(900, W.w * W.h / W.res / W.res / 900); for (let k = 0; k < n; k++) { const x = W.x0 + hash2(k, 21) * W.w / W.res, y = W.y0 + hash2(k, 22) * W.h / W.res; if (window.WHOLE.at(W, x, y) !== T.DESERT) continue; const big = plants.length && k % 4 === 0; put([x, y], 0, big ? plants[0] === 'sag' ? { k: 'cactus', h: 3 + hash2(k, 5) * 5, v: k % 3, max: 380 } : { k: 'joshua', h: 3.6 + hash2(k, 5) * 3, v: k % 3, max: 340 } : { k: 'shrub', h: .9 + hash2(k, 6) * 1.1, v: k % 3, max: 150 }); } }
+  W.holes.forEach((q, i) => { if (i === h.wi) return; const F = norm(q.pin[0] - q.tee[0], q.pin[1] - q.tee[1]), R = [F[1], -F[0]], near = (o, r, f) => [o[0] + R[0] * r + F[0] * f, o[1] + R[1] * r + F[1] * f]; const add = (p, o) => { put(p, -1e6, o); }; void add;
+    const all = (p, o) => { const e = Q.f.in(p[0], p[1]); o.x = e[0] * U; o.y = e[1] * U; o.gz = gzC(C, o.x, o.y); out.push(o); }; all(q.pin, { k: 'oflag', n: q.n, max: 900 }); all(near(q.tee, -3, 0), { k: 'marker', h: .3, w: .36, max: 90 }); all(near(q.tee, 3, 0), { k: 'marker', h: .3, w: .36, max: 90 });
+    if (i % 2 === 0) all(near(q.tee, -11, 9), { k: 'cart', h: CART.h, w: CART.len, v: 0, yaw: Math.atan2(F[0], F[1]) - h.bearing + .5, max: 330 }); else all(near(q.pin, 23, -20), { k: 'cart', h: CART.h, w: CART.len, v: 0, yaw: Math.atan2(F[0], F[1]) - h.bearing - .7, max: 330 }); });
+  W.flags.forEach(p => { const e = Q.f.in(p[0], p[1]); out.push({ k: 'oflag', x: e[0] * U, y: e[1] * U, gz: gzC(C, e[0] * U, e[1] * U), max: 900 }); }); return out; }
+function wholeVis(vis) { const d0 = B.d[0], d1 = B.d[1], hs = Math.hypot(d0, d1) || 1; for (const o of COURSE.far) { const dx = o.x - cam.x, dy = o.y - cam.y, f = (dx * d0 + dy * d1) / hs; if (f < 1 || f > o.max + cam.z * 2) continue; const p = proj(o.x, o.y, o.gz); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10 || (o.h && o.h * p.s < 1.5)) continue; if (f < 130 && o.k !== 'marker' && o.k !== 'oflag') drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'cart' ? .62 : .4); vis.push([o, p]); } }
+function wholeFlag(o, p) { const h = Math.max(6, Math.round(FLAG_M * p.s)), x = Math.round(p.x), y = Math.round(p.y), w = Math.max(3, Math.round(h * .3)); ctx.fillStyle = '#e8e4da'; ctx.fillRect(x, y - h, 1, h); ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 1, y - h, w, Math.max(2, Math.round(w * .65))); }
+function wholeLabels() { const W_ = COURSE.W; if (!W_) return; for (const o of COURSE.far) { if (o.k !== 'oflag' || !o.n) continue; const p = proj(o.x, o.y, o.gz + 2.4); if (!p || p.z > 620 || p.x < 8 || p.x > W - 8) continue; const y = p.y - OY; if (y < 40 || y > 190) continue; const s = String(o.n), w = 6 + s.length * 8; plate(p.x - w / 2, y - 15, w, 12); txt(s, Math.round(p.x) + 1, Math.round(y) - 13, 8, '#ffe680', 'center'); }
+  if (G.ride) { const h = hole(), a = 'NEXT TEE', b = 'HOLE ' + h.n + ' · ' + h.name; const w = Math.min(W - 8, Math.max(b.length * 8 + 20, 120)); plate(W / 2 - w / 2, 196, w, 34); txt(a, W / 2, 202, 8, '#fff', 'center'); txt(b, W / 2, 216, 8, '#ffd23f', 'center'); } }
+/* Between holes you ride there; the first hole opens on the whole property from the air. */
+function wholeOpen() { const Q = COURSE.W, h = hole(); if (!Q) return; const W = Q.W; if (G.rideFrom != null && W.holes[G.rideFrom] && G.rideFrom !== h.wi) { const g = W.holes[G.rideFrom].pin, to = Q.f.out(9, -7), d = Math.hypot(to[0] - g[0], to[1] - g[1]);
+    if (d > 35 && d < 900) { const n = norm(to[0] - g[0], to[1] - g[1]), P = window.WHOLE.road(W, [g[0] + n[0] * 21, g[1] + n[1] * 21], to).map(p => Q.f.in(p[0], p[1]).map(v => v * U)), L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const len = L[L.length - 1]; G.ride = { P, L, len, t: 0, T: settings.reduce ? 1.2 : clamp(len / 21, 2.8, 8), yaw: null }; rideStep(0); G.flyKeys[0] = Object.assign({}, cam); G.fly = 0; return; } }
+  if (settings.reduce) return; const cx = (W.x0 + W.w / W.res / 2), cy = (W.y0 + W.h / W.res / 2), c = Q.f.in(cx, cy), t = h.tee, dx = t[0] / U - c[0], dy = t[1] / U - c[1], m = Math.hypot(dx, dy) || 1, S = Math.min(1100, Math.max(W.w, W.h) / W.res), k = m > 40 ? [dx / m, dy / m] : [0, -1], x = (c[0] + k[0] * S * .62) * U, y = (c[1] + k[1] * S * .62) * U; G.flyKeys.unshift({ x, y, z: S * .5 * U, yaw: Math.atan2(-k[0], -k[1]), pitch: 36 * DEG, f: FOCAL }); }
+function rideAt(t) { const R = G.ride, u = clamp(t / R.T, 0, 1), s = (u < .15 ? u * u / .3 : u > .85 ? .85 - (1 - u) * (1 - u) / .3 + .0 : u - .075) / .85 * R.len, at = q => { q = clamp(q, 0, R.len); let i = 1; while (i < R.L.length - 1 && R.L[i] < q) i++; const f = (q - R.L[i - 1]) / (R.L[i] - R.L[i - 1] || 1); return [lerp(R.P[i - 1][0], R.P[i][0], f), lerp(R.P[i - 1][1], R.P[i][1], f)]; }, a = at(Math.min(s, R.len - 1)), b = at(Math.min(s + 6, R.len)); return { x: at(s)[0], y: at(s)[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) }; }
+function rideStep(dt) { const R = G.ride; R.t += dt; const q = rideAt(R.t); R.yaw = R.yaw == null ? q.yaw : R.yaw + angDiff(q.yaw - R.yaw) * Math.min(1, dt * 2.6); const F = [Math.sin(R.yaw), Math.cos(R.yaw)], x = q.x - F[0] * 11, y = q.y - F[1] * 11, z = Math.max(gz(q.x, q.y) + 5.2, gz(x, y) + 3.2); Object.assign(cam, { x, y, z: dt ? lerp(cam.z, z, Math.min(1, dt * 4)) : z, yaw: R.yaw, pitch: 13 * DEG, f: FOCAL }); Object.assign(camT, cam); if (R.t >= R.T) { G.flyKeys[0] = Object.assign({}, cam); G.ride = null; G.fly = 0; } }
+/* The course map: the real ground from above with every hole on it. */
+function wholeMap(cnv, W_, base, n, next, done) { const h0 = HOLES[base], E = h0.env, PL = Object.assign({}, PAL, Object.fromEntries(Object.entries(E.pal).map(([k, v]) => [k, hex(v)]))); wholePaint(W_, PL, E); if (W_.sunFor == null) wholeSun(W_, 0, window.WHOLE.frame({ bearing: 0, at: [0, 0, 0] }));
+  const P = []; W_.holes.forEach(q => P.push(q.tee, q.pin)); const m = 55; let x0 = Math.min(...P.map(p => p[0])) - m, x1 = Math.max(...P.map(p => p[0])) + m, y0 = Math.min(...P.map(p => p[1])) - m, y1 = Math.max(...P.map(p => p[1])) + m; const turn = y1 - y0 > (x1 - x0) * 1.15, w = 480, h = Math.round(clamp(w * (turn ? (x1 - x0) / (y1 - y0) : (y1 - y0) / (x1 - x0)), 150, 420)), k = turn ? Math.max((y1 - y0) / w, (x1 - x0) / h) : Math.max((x1 - x0) / w, (y1 - y0) / h), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  cnv.width = w; cnv.height = h; const c = cnv.getContext('2d'), im = c.createImageData(w, h), a = new Uint32Array(im.data.buffer), wo = (i, j) => turn ? [cx + (j - h / 2) * k, cy + (i - w / 2) * k] : [cx + (i - w / 2) * k, cy - (j - h / 2) * k], pt = p => turn ? [(p[1] - cy) / k + w / 2, (p[0] - cx) / k + h / 2] : [(p[0] - cx) / k + w / 2, -(p[1] - cy) / k + h / 2];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = wo((i >> 1 << 1) + 1, (j >> 1 << 1) + 1), u = Math.floor((p[0] - W_.x0) * W_.res), v = Math.floor((p[1] - W_.y0) * W_.res); a[j * w + i] = u >= 0 && v >= 0 && u < W_.w && v < W_.h ? W_.tex[v * W_.w + u] : envColor(E, p[0], p[1]); } c.putImageData(im, 0, 0);
+  c.fillStyle = 'rgba(20,50,18,.8)'; W_.trees.forEach(t => { const p = pt(t); c.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 3, 3); });
+  W_.holes.forEach((q, i) => { const id = VISTA0 + i, hi = base >= WORLD0 ? WORLD0 + i : id, on = hi >= base && hi < base + n, A = pt(q.tee), Z = pt(q.pin), nx = hi === next, dn = done >= 0 && hi <= done && on; c.globalAlpha = on ? 1 : .45; c.strokeStyle = nx ? '#ffd23f' : 'rgba(255,255,255,.75)'; c.lineWidth = nx ? 3 : 1.5; c.setLineDash(nx ? [] : [4, 4]); c.beginPath(); c.moveTo(...A); q.line.slice(1, -1).forEach(p => c.lineTo(...pt(p))); c.lineTo(...Z); c.stroke(); c.setLineDash([]); c.fillStyle = '#ff3a1a'; c.fillRect(Z[0] - 1, Z[1] - 9, 2, 9); c.fillRect(Z[0] + 1, Z[1] - 9, 6, 4); });
+  c.font = '12px "Press Start 2P", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; W_.holes.forEach((q, i) => { const hi = (base >= WORLD0 ? WORLD0 : VISTA0) + i, on = hi >= base && hi < base + n, A = pt(q.tee), nx = hi === next, dn = done >= 0 && hi <= done && on, s = String(q.n), bw = 10 + s.length * 12; c.globalAlpha = on ? 1 : .55; const x = clamp(Math.round(A[0]), bw / 2 + 2, w - bw / 2 - 2), y = clamp(Math.round(A[1]), 12, h - 12); c.fillStyle = '#17121f'; c.fillRect(x - bw / 2 - 1, y - 10, bw + 2, 20); c.fillStyle = nx ? '#ffd23f' : dn ? '#4a8f3a' : '#353a4a'; c.fillRect(x - bw / 2 + 1, y - 8, bw - 2, 16); c.fillStyle = nx ? '#17121f' : '#fff'; c.fillText(s, x + 1, y + 1); }); c.globalAlpha = 1; }
 function makeDesertTile() { const a = new Uint32Array(128 * 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) a[j * 128 + i] = desertColor(i / RES + 500, j / RES + 500); return a; }
 function envTile(E) { if (E.tile) return E.tile; const a = E.tile = new Uint32Array(128 * 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) a[j * 128 + i] = envColor(E, i / RES + 500, j / RES + 500); return a; }
 function reliefSpot(C, x, y) { // nearest playable spot, no nearer the hole
@@ -915,7 +960,7 @@ function ppGrade() { if (!PPL.on) return; ctx.save(); ctx.setTransform(1, 0, 0, 
   ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,214,150,.3)'; ctx.fillRect(0, 0, W, H); // warm light over everything
   ctx.restore(); }
 function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-point steps per pixel)
-  const { d, r, u } = B, horizon = HC - cam.f * Math.tan(cam.pitch), start = clamp(Math.floor(horizon) + 1, 0, H), C = COURSE, tex = C.tex, texIn = C.texIn, ed = C.edge, grd = C.grid, hg = C.hgt, dt = C.hole.env ? envTile(C.hole.env) : ART.dtile, tw = C.tw, th = C.th, x0 = C.x0, y0 = C.y0, cz = cam.z;
+  const { d, r, u } = B, horizon = HC - cam.f * Math.tan(cam.pitch), start = clamp(Math.floor(horizon) + 1, 0, H), C = COURSE, tex = C.tex, texIn = C.texIn, ed = C.edge, grd = C.grid, hg = C.hgt, dt = C.hole.env ? envTile(C.hole.env) : ART.dtile, tw = C.tw, th = C.th, x0 = C.x0, y0 = C.y0, cz = cam.z, Q = C.W, qw = Q ? Q.w : 0, qh = Q ? Q.h : 0, qz = Q && Q.z, qb = Q ? Q.base : 0, qt = Q && Q.tex, q0 = Q ? Q.c[0] : 0, q1 = Q ? Q.c[1] : 0, q2 = Q ? Q.c[2] : 0, q3 = Q ? Q.d[0] : 0, q4 = Q ? Q.d[1] : 0, q5 = Q ? Q.d[2] : 0;
   const K = renderGround.k || (renderGround.k = { p: [] }), P = [cam.x, cam.y, cam.z, cam.yaw * 10, cam.pitch * 10, cam.f / 100]; // camera at rest: keep the last ground (saves phone battery)
   if (K.C === C && K.b === g32 && K.on === PPL.on && K.oy === OY && P.every((v, i) => Math.abs(v - K.p[i]) < .002)) return K.hz;
   Object.assign(K, { C, b: g32, on: PPL.on, oy: OY, p: P, hz: horizon });
@@ -925,7 +970,7 @@ function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-po
     const bx = d[0] - u[0] * v + r[0] * (.5 - W / 2) / cam.f, by = d[1] - u[1] * v + r[1] * (.5 - W / 2) / cam.f, sx = r[0] / cam.f, sy = r[1] / cam.f, row = py * W, t0 = -cz / dz, len = Math.hypot(bx + sx * W / 2, by + sy * W / 2, dz);
     for (let px = 0; px < W; px++) {
       const dx = bx + sx * px, dy = by + sy * px; let t = t0, ix = 0, iy = 0, fx = 0, fy = 0;
-      for (let k = 0; k < 3; k++) { fx = (cam.x + dx * t - x0) * TPM; fy = (cam.y + dy * t - y0) * TPM; ix = Math.floor(fx); iy = Math.floor(fy); const h = (ix >= 0 && iy >= 0 && ix < tw && iy < th) ? hg[iy * tw + ix] : 0; const nt = (h - cz) / dz; t = nt > 0 ? nt : t; }
+      for (let k = 0; k < 3; k++) { fx = (cam.x + dx * t - x0) * TPM; fy = (cam.y + dy * t - y0) * TPM; ix = Math.floor(fx); iy = Math.floor(fy); let h = 0; if (ix >= 0 && iy >= 0 && ix < tw && iy < th) h = hg[iy * tw + ix]; else if (Q) { const X = cam.x + dx * t, Y = cam.y + dy * t; let a = Math.floor(q0 + q1 * X + q2 * Y), b = Math.floor(q3 + q4 * X + q5 * Y); a = a < 0 ? 0 : a >= qw ? qw - 1 : a; b = b < 0 ? 0 : b >= qh ? qh - 1 : b; h = (qz[b * qw + a] - qb) * U; } const nt = (h - cz) / dz; t = nt > 0 ? nt : t; }
       if (ix >= 0 && iy >= 0 && ix < tw && iy < th) { const kk = iy * tw + ix;
         if (t * len / cam.f < .06) { // near field: a texel spans 8+ px, so give it hard sub-texel edges and per-pixel grain
           const e = ed[kk], ux = fx - ix, uy = fy - iy, onE = e && ((e & 1 && ux < .2) || (e & 2 && ux > .8) || (e & 4 && uy < .2) || (e & 8 && uy > .8)); let c = onE ? tex[kk] : texIn[kk];
@@ -933,7 +978,7 @@ function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-po
           const n = hash2(Math.floor(fx * 9), Math.floor(fy * (gt === T.GREEN || gt === T.SAND ? 9 : 4.5))) - .5, m = 1 + n * 2 * amp;
           g32[row + px] = rgb((c & 255) * m, ((c >> 8) & 255) * m, ((c >> 16) & 255) * m);
         } else g32[row + px] = tex[kk];
-      } else g32[row + px] = dt[((iy & 127) << 7) | (ix & 127)];
+      } else { let c = 0; if (Q) { const X = cam.x + dx * t, Y = cam.y + dy * t, a = Math.floor(q0 + q1 * X + q2 * Y), b = Math.floor(q3 + q4 * X + q5 * Y); if (a >= 0 && b >= 0 && a < qw && b < qh) { c = qt[b * qw + a]; if (t * len / cam.f < .16) { const m = .93 + .14 * hash2(Math.floor(fx * 4), Math.floor(fy * 4)); c = rgb((c & 255) * m, ((c >> 8) & 255) * m, ((c >> 16) & 255) * m); } } else { const k = (b < 0 ? 0 : b >= qh ? qh - 1 : b) * qw + (a < 0 ? 0 : a >= qw ? qw - 1 : a); if (Q.type[k] === T.WATER) c = (ix * 7 + iy * 13 & 31) < 3 ? 0xffe8d07f : 0xff9f6f25; } } g32[row + px] = c || dt[((iy & 127) << 7) | (ix & 127)]; }
     }
     if (PPL.on) ppGround(row, py);
   }
@@ -954,6 +999,8 @@ function drawWorld() {
   const vis = [];
   const add = (o, z = 0) => { const p = projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
   for (const o of COURSE.objs) if (add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1);
+  if (COURSE.far.length) wholeVis(vis);
+  if (G.ride && G.phase === 'flyover') { const q = rideAt(G.ride.t); if (add({ k: 'cart', x: q.x, y: q.y, v: 0, yaw: q.yaw })) drawShadow(q.x, q.y, CART.h, .62); }
   // crew waiting on the tee
   const wait = G.mode === 'dash' ? [] : G.players.map((q, i) => i).filter(i => i !== G.cur && !G.players[i].teed && !G.players[i].holed);
   { let lat = -4.2; wait.forEach((i, n) => { const S = SPR[G.players[i].name], bw = S.vis ? S.vis.w * MPF : .7, row = Math.floor(n / 5); if (n % 5 === 0) lat = -4.2 - row * .5; lat -= bw / 2;
@@ -986,6 +1033,7 @@ function drawWorld() {
     else if (o.k === 'house') bill(envHouse(o.v), p, o.h, o.w);
     else if (o.k === 'culvert') bill(ART.culvert, p, o.h, o.w);
     else if (o.k === 'flag') drawFlag(p);
+    else if (o.k === 'oflag') wholeFlag(o, p);
     else if (o.k === 'dash') o.draw(p);
     else if (o.k === 'oball') { const d = Math.max(2, Math.round(BALL_D * p.s)); ctx.fillStyle = 'rgba(40,10,30,.45)'; ctx.fillRect(Math.round(p.x - d / 2), Math.round(p.y), d, 1); ctx.fillStyle = o.q.human ? '#ffe680' : '#bcd4ff'; ctx.fillRect(Math.round(p.x - d / 2), Math.round(p.y - d), d, d); }
     else if (o.k === 'drop') { const r = clamp(p.s * 1.2, 5, 16); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * .5, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ff4a2a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, r + 2, r * .5 + 1, 0, 0, 7); ctx.stroke(); txt(G.relief.label, p.x, p.y - r * .5 - 14, 8, '#fff', 'center'); }
@@ -1178,7 +1226,7 @@ function pinFar() { const pin = hole().pin, q = projG(pin[0], pin[1]); return !q
 function drawMinimap(p, big) { // overhead preview of the whole hole (bigger when the pin is too far to read from here)
   const C = COURSE, M = big ? C.mmBig : { mm: C.mm, mw: C.mmW, mh: C.mmH }, mw = M.mw, mh = M.mh, mx = W - 6 - mw, my = big && isPort() ? 6 : 56; plate(mx - 2, my - 2, mw + 4, mh + 4); ctx.drawImage(M.mm, mx, my);
   if (big) { txt('HOLE MAP', mx + mw / 2, my + mh - 10, 8, '#ffd23f', 'center'); }
-  const sc = mw / (C.tw / TPM), mp = (x, y) => [mx + (x - C.x0) * sc, my + mh - (y - C.y0) * sc], h = hole();
+  const sc = mw / C.mb.w, mp = (x, y) => [mx + (x - C.mb.x0) * sc, my + mh - (y - C.mb.y0) * sc], h = hole();
   const pn = mp(h.pin[0], h.pin[1]); ctx.fillStyle = '#ff3a1a'; ctx.fillRect(Math.round(pn[0]), Math.round(pn[1]) - 3, 2, 4);
   G.players.forEach((q, i) => { if (q.holed) return; const m = mp(q.x, q.y); ctx.fillStyle = i === G.cur ? '#fff' : q.human ? '#ffd23f' : '#6aa8ff'; ctx.fillRect(Math.round(m[0]) - 1, Math.round(m[1]) - 1, 2, 2); });
   if (['aim', 'power', 'return'].includes(G.phase) && shotKind(p) !== 'putt') { const e = estimate(), a = mp(p.x, p.y), b = mp(e.land[0], e.land[1]), c = mp(e.rest[0], e.rest[1]);
@@ -1427,19 +1475,20 @@ function beginFlyover(short) {
   G.flyKeys = [{ x: tee[0] - Math.sin(y1) * yd(30), y: tee[1] - Math.cos(y1) * yd(30), z: yd(55), yaw: y1, pitch: 40 * DEG, f: FOCAL },
     { x: hz.x - Math.sin(y2) * yd(55), y: hz.y - Math.cos(y2) * yd(55), z: yd(42), yaw: y2, pitch: 34 * DEG, f: FOCAL },
     { x: pin[0] - Math.sin(y2) * yd(38), y: pin[1] - Math.cos(y2) * yd(38), z: yd(22), yaw: y2, pitch: 30 * DEG, f: FOCAL }];
-  G.flyKeys.forEach(k => k.z += gz(k.x, k.y)); G.fly = short || settings.optFly === false ? 3.2 : 0; G.dioT = short || settings.optFly === false ? -1 : 0; G.phase = 'flyover'; Object.assign(cam, G.flyKeys[0]); Object.assign(camT, cam); $('#bSkip').hidden = false;
+  G.flyKeys.forEach(k => k.z += gz(k.x, k.y)); G.fly = short || settings.optFly === false ? 3.2 : 0; G.dioT = -1; G.phase = 'flyover'; G.ride = null; if (!short && settings.optFly !== false && !G.auto && !G.debug.skipFly) wholeOpen(); G.rideFrom = null; Object.assign(cam, G.flyKeys[0]); Object.assign(camT, cam); $('#bSkip').hidden = false;
   if (G.auto || G.debug.skipFly) { G.fly = 99; G.dioT = -1; }
 }
 function updateFlyover(dt) {
   if (G.dioT >= 0) { G.dioT += dt; if (G.dioT > DIO_LEN) G.dioT = -1; return; }
-  G.fly += dt; const k = G.flyKeys, seg = 1.7, t = G.fly / seg;
-  if (G.fly > seg * 2 + 1.2) { endFlyover(); return; }
-  const i = Math.min(1, Math.floor(t)), f = smooth(clamp(t - i, 0, 1)), a = k[i], b = k[i + 1];
+  if (G.ride) { rideStep(dt); return; }
+  G.fly += dt; const k = G.flyKeys, seg = 1.7, t = G.fly / seg, last = k.length - 2;
+  if (G.fly > seg * (k.length - 1) + 1.2) { endFlyover(); return; }
+  const i = Math.min(last, Math.floor(t)), f = smooth(clamp(t - i, 0, 1)), a = k[i], b = k[i + 1];
   cam.f = FOCAL; cam.x = lerp(a.x, b.x, f); cam.y = lerp(a.y, b.y, f); cam.z = lerp(a.z, b.z, f); cam.pitch = lerp(a.pitch, b.pitch, f); cam.yaw = a.yaw + angDiff(b.yaw - a.yaw) * f; Object.assign(camT, cam);
 }
-function endFlyover() { G.dioT = -1; if (G.phase !== 'flyover') return; $('#bSkip').hidden = true; G.phase = 'pre'; nextTurn(); if (curP()) aimCamTarget(true); }
+function endFlyover() { G.dioT = -1; G.ride = null; if (G.phase !== 'flyover') return; $('#bSkip').hidden = true; G.phase = 'pre'; nextTurn(); if (curP()) aimCamTarget(true); }
 function drawFlyoverLabels() {
-  const h = hole(), a = clamp(G.fly / .3, 0, 1); ctx.globalAlpha = a;
+  const h = hole(), a = clamp(G.fly / .3, 0, 1); wholeLabels(); if (G.ride) return; ctx.globalAlpha = a;
   const hz = projG(h.hazard.x, h.hazard.y); if (hz && hz.y > 0 && hz.y < H) { ctx.font = '8px "Press Start 2P"'; const w = ctx.measureText(h.hazard.name).width + 10; hz.y -= OY; plate(Math.round(hz.x - w / 2), Math.round(hz.y) - 26, w, 14); txt(h.hazard.name, hz.x, hz.y - 23, 8, '#ff8a3d', 'center'); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(Math.round(hz.x), Math.round(hz.y) - 12, 1, 10); }
   const pp = projG(h.pin[0], h.pin[1], 2.8); if (pp && pp.y > 0 && pp.y < H) { pp.y -= OY; plate(Math.round(pp.x) - 16, Math.round(pp.y) - 22, 32, 14); txt('PIN', pp.x, pp.y - 19, 8, '#ffd23f', 'center'); }
   const bl = wrapW(h.blurb.toUpperCase(), Math.floor((W - 20) / 8)), y0 = 196 - (bl.length - 1) * 11; ctx.save(); ctx.translate(0, y0 - 196); plate(W / 2 - Math.min(200, W / 2 - 4), 196, Math.min(400, W - 8), 35 + bl.length * 11); txt((G.po ? 'SUDDEN DEATH · ' : '') + 'HOLE ' + h.n + ' · ' + h.name, W / 2, 202, 8, '#ffd23f', 'center');
@@ -1715,8 +1764,10 @@ function showHoleScreen() {
   if (nx.t === 'final') btn = 'Final leaderboard';
   if (nx.t === 'backlot') { btn = 'Walk to Last Light'; note = '<p class="note">Next: the walk across the Back Lot to the Last Light tee.</p>'; }
   $('#holeBody').innerHTML = `<div class="head"><h2>${G.po ? 'Sudden death ' + G.po.round + ' complete' : 'Hole ' + h.n + ' complete · ' + esc(h.name)}</h2><span class="muted">Par ${h.par}</span></div>
+    ${h.W ? '<canvas id="hMap" class="cmap" aria-label="Course map with every hole"></canvas>' : ''}
     <div class="plate box">${scoreTable(false)}${note}</div>
     <div class="foot"><button class="btn alt" id="hTitle">Save &amp; quit</button><button class="btn" id="hNext">${btn}</button></div>`;
+  if (h.W) wholeMap($('#hMap'), h.W, CUP.base, CUP.n, nx.t === 'hole' ? G.holeIdx + 1 : G.holeIdx, G.holeIdx);
   $('#hNext').onclick = () => { Snd.play('ui'); advance(); }; setTimeout(() => Snd.play('hapCheck'), 150);
   $('#hTitle').onclick = () => { Snd.play('ui'); show('tour'); };
   show('hole'); if (G.auto && !(G.debug.holdLot && nx.t === 'backlot')) setTimeout(advance, 20);
@@ -1724,7 +1775,7 @@ function showHoleScreen() {
 function advance() {
   const nx = G.next || { t: 'hole' }; G.next = null;
   if (nx.t === 'backlot') openLot();
-  else if (nx.t === 'hole') { G.holeIdx++; startHole(); }
+  else if (nx.t === 'hole') { G.rideFrom = hole().W ? hole().wi : null; G.holeIdx++; startHole(); }
   else if (nx.t === 'playoff') { G.po = { round: G.po ? G.po.round + 1 : 1, alive: nx.alive, out: G.po ? G.po.out : [] }; G.holeIdx = cupLast(); startHole(); }
   else { G.winner = nx.winner; finalBoard(); }
 }
@@ -2764,7 +2815,7 @@ function dashCarts(dt) {
     if (ctl.hb && Math.abs(c.v) > 4) { const Rr = [F[1], -F[0]], slide = -clamp(ctl.steer, -1, 1) * Math.abs(c.v) * .22 * dt; nx += Rr[0] * slide; ny += Rr[1] * slide; if (r.human && Math.random() < .3) emit(c.x, c.y, gz(c.x, c.y) + .1, (Math.random() - .5), (Math.random() - .5), .6, .5, .12, '#d8c8a8', 0); }
     const nt = typeAt(nx, ny), [bx0, by0, bx1, by1] = C.hole.bounds;
     if (NO_CART(nt)) { c.v *= -.15; if (r.human && !r.greenWarn) { r.greenWarn = true; banner('NO CARTS ON THE GREEN', 'PARK HERE AND WALK', 1.1, '#ff8a5a'); } nx = c.x; ny = c.y; } else r.greenWarn = false;
-    if (nx < bx0 + 2 || nx > bx1 - 2 || ny < by0 + 2 || ny > by1 - 2) { c.v *= -.2; nx = c.x; ny = c.y; }
+    if (C.W ? nt === T.OB : nx < bx0 + 2 || nx > bx1 - 2 || ny < by0 + 2 || ny > by1 - 2) { c.v *= -.2; nx = c.x; ny = c.y; }
     for (const o of dashObstacles()) { const dx = nx - o.x, dy = ny - o.y, d = Math.hypot(dx, dy), rr = o.r + 1.05; if (d < rr && d > 1e-4) { nx = o.x + dx / d * rr; ny = o.y + dy / d * rr; if (Math.abs(c.v) > 2) { c.bump = .5; if (r.human) { shake(1.4); Snd.play('crash'); } } c.v *= .35; } }
     const moved = Math.hypot(nx - c.x, ny - c.y); c.x = nx; c.y = ny;
     if ((ctl.gas || ctl.brake) && moved < .15 * dt) c.stuck += dt; else c.stuck = Math.max(0, c.stuck - dt * 2);
@@ -2966,8 +3017,8 @@ const dashHold = { gas: false, brake: false, l: false, r: false, hb: false, boos
 function dashHud() { if (!DASH.on) return; const me = DASH.racers[G.cur]; if (!me) return; const el = $('#dashHud');
   if (DASH.count > 0) { const n = Math.ceil(DASH.count); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const s = 1 + (DASH.count % 1) * .6; ctx.translate(W / 2, OY + PH * .6); ctx.scale(s, s); chunk(String(n), 0, -20, 44, '#ffd23f'); ctx.restore(); }
   // minimap with every golfer, ball and item box
-  try { const C = COURSE, pt = isPort(), M_ = pt ? { mm: C.mm, mw: C.mmW, mh: C.mmH } : C.mmBig, mw = M_.mw, mh = M_.mh, mx = W - 6 - mw, my = pt ? (() => { const st = $('#stage').getBoundingClientRect(), ur = $('#hud .ur').getBoundingClientRect(), u = st.width / W; return Math.round((Math.max(ur.bottom, st.top + 110) - st.top) / u) + 6; })() : OY + 56, sc = mw / (C.tw / TPM); if (G.phase !== 'aim' || pinFar()) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0); plate(mx - 2, my - 2, mw + 4, mh + 4); ctx.drawImage(M_.mm, mx, my); const P2 = (x, y) => [Math.round(mx + (x - C.x0) * sc), Math.round(my + mh - (y - C.y0) * sc)];
+  try { const C = COURSE, pt = isPort(), M_ = pt ? { mm: C.mm, mw: C.mmW, mh: C.mmH } : C.mmBig, mw = M_.mw, mh = M_.mh, mx = W - 6 - mw, my = pt ? (() => { const st = $('#stage').getBoundingClientRect(), ur = $('#hud .ur').getBoundingClientRect(), u = st.width / W; return Math.round((Math.max(ur.bottom, st.top + 110) - st.top) / u) + 6; })() : OY + 56, sc = mw / C.mb.w; if (G.phase !== 'aim' || pinFar()) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); plate(mx - 2, my - 2, mw + 4, mh + 4); ctx.drawImage(M_.mm, mx, my); const P2 = (x, y) => [Math.round(mx + (x - C.mb.x0) * sc), Math.round(my + mh - (y - C.mb.y0) * sc)];
       for (const b of DASH.boxes) if (b.gone <= 0) { const [a, c] = P2(b.x, b.y); ctx.fillStyle = '#fff'; ctx.fillRect(a - 1, c - 1, 2, 2); }
       const pin = hole().pin, [px, py] = P2(pin[0], pin[1]); ctx.fillStyle = '#ff3a1a'; ctx.fillRect(px, py - 4, 1, 4); ctx.fillRect(px + 1, py - 4, 2, 2);
       for (const r of DASH.racers) { const [bx, by] = P2(r.p.x, r.p.y); ctx.fillStyle = r.col; if (r.finish == null) ctx.fillRect(bx - 1, by - 1, 2, 2);

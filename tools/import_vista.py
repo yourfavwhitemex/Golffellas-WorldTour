@@ -74,7 +74,7 @@ for ln in HOUSES:
 el = cv2.imread(SRC + '/elev.png', 0).astype(np.float32); el = cv2.GaussianBlur(el, (0, 0), 3) * 80 / 255 + 780   # 1500x500 over mosaic x 2500-5500, y 200-1200
 pondlvl = []
 def elev(x, y): return float(cv2.remap(el, np.float32([[(x - 2500) / 2]]), np.float32([[(y - 200) / 2]]), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[0, 0])
-out = []; prev = []
+out = []; prev = []; ALLFW = np.zeros((H, W), bool); ALLGR = ALLFW.copy(); ALLFR = ALLFW.copy(); ALLTE = ALLFW.copy()
 for h in HOLES:
     G = G0.copy(); cx, cy, rx, ry = h['green']; tx, ty = h['tee']; F = np.array([cx - tx, cy - ty], float); D = np.hypot(*F); F /= D; R = np.array([-F[1], F[0]])
     toL = lambda x, y: ((np.array([x - tx, y - ty]) @ R) * YD, (np.array([x - tx, y - ty]) @ F) * YD)
@@ -124,7 +124,8 @@ for h in HOLES:
     green = dict(c=[r1(pin[0]), r1(pin[1])], r=[r1(rx * YD), r1(ry * YD)], a=round(math.atan2(R[1], R[0]), 4), z=round(float(gz), 2), s=[round(float(v), 4) for v in sl])
     aims = [dict(x=r1(aim[0]), y=r1(aim[1]), tag='safe')] + ([] if h['par'] == 3 else [dict(x=r1(p[0]), y=r1(p[1]), tag='fair') for p in fl if p[1] > 90])
     hzL = toL(h['hz'][1], h['hz'][2])
-    out.append(dict(n=h['n'], name=h['name'], par=h['par'], blurb=h['blurb'], pin=[r1(pin[0]), r1(pin[1])], bounds=[x0, y0, x1, y1], bearing=round(math.atan2(F[0], -F[1]), 4), teeAim=[r1(aim[0]), r1(aim[1])], aims=aims, hazard=dict(name=h['hz'][0], x=r1(hzL[0]), y=r1(hzL[1])), green=green, trees=T_, shrubs=S_, houses=O_, hw=gw, h=hz.ravel().tolist(), grid=base64.b64encode(bytes(rl)).decode()))
+    at = [r1(tx * YD), r1(-ty * YD), round(base, 2)]; ALLFW |= ((fd < wob) & (G0 == ROUGH)) | (core & (G0 == DESERT)); ALLGR |= gd < 0; ALLFR |= gd < 2.2; ALLTE |= (np.abs(lx) < 6.5) & (np.abs(ly) < 5.5)
+    out.append(dict(at=at, n=h['n'], name=h['name'], par=h['par'], blurb=h['blurb'], pin=[r1(pin[0]), r1(pin[1])], bounds=[x0, y0, x1, y1], bearing=round(math.atan2(F[0], -F[1]), 4), teeAim=[r1(aim[0]), r1(aim[1])], aims=aims, hazard=dict(name=h['hz'][0], x=r1(hzL[0]), y=r1(hzL[1])), green=green, trees=T_, shrubs=S_, houses=O_, hw=gw, h=hz.ravel().tolist(), grid=base64.b64encode(bytes(rl)).decode()))
     print(h['n'], h['name'], 'par', h['par'], round(D * YD), 'yd', 'grid', grid.shape, 'rle', len(rl), 'trees', len(T_), 'shrubs', len(S_), 'houses', len(O_), 'dz', hz.min() / 10, hz.max() / 10, 'slope', green['s'], 'aim', out[-1]['teeAim'])
     C = {0:(110,140,176),1:(42,127,63),2:(59,189,124),3:(83,216,154),4:(56,174,106),5:(255,255,255),6:(159,191,215),7:(90,90,90),8:(80,240,240),12:(190,110,40)}; v = np.zeros(grid.shape + (3,), np.uint8)
     for a, c in C.items(): v[grid == a] = c
@@ -132,5 +133,18 @@ for h in HOLES:
     for t in O_: cv2.rectangle(v, (int((t[0]-x0)*2)-10, int((t[1]-y0)*2)-7), (int((t[0]-x0)*2)+10, int((t[1]-y0)*2)+7), (60,80,190), -1)
     cv2.circle(v, (int((aim[0]-x0)*2), int((aim[1]-y0)*2)), 5, (0,0,255), 2); prev.append(v[::-1])
 mh = max(p.shape[0] for p in prev); cv2.imwrite(SRC + '/holes.png', cv2.resize(np.hstack([np.vstack([np.full((mh - p.shape[0], p.shape[1], 3), 30, np.uint8), p, ]) for p in prev]), None, fx=.62, fy=.62, interpolation=cv2.INTER_AREA))
-s = '/* Nine real holes for GOLFFELLAS, built by tools/import_vista.py. Contains pond and street data (c) OpenStreetMap contributors, available under the ODbL 1.0 (openstreetmap.org/copyright). Traced from USGS National Map imagery and 3DEP elevation (public domain). */\nwindow.VISTA=' + json.dumps(out, separators=(',', ':')) + ';\n'
+# ---- the whole course on one grid (1 cell = 1 yard, north up, rows from the south), so no hole stands alone ----
+A = G0.copy(); A[ALLFW] = FAIR; A[pond > 0] = WATER; A[(pm > 0) & (pond == 0)] = PATH; A[ALLTE] = TEE
+for a_, c_, p_, q_, an in SANDS: s_ = np.zeros((H, W), np.uint8); cv2.ellipse(s_, (a_, c_), (p_, q_), an, 0, 360, 1, -1); A[s_ > 0] = SAND
+A[ALLFR] = FRINGE; A[ALLGR] = GREEN
+X0, X1, Y0, Y1 = 2510, 5480, 215, 1185; aw, ah = int((X1 - X0) * YD), int((Y1 - Y0) * YD); jj, ii = np.mgrid[0:ah, 0:aw]
+ag = cv2.remap(A, np.float32(X0 + (ii + .5) / YD), np.float32(Y1 - (jj + .5) / YD), cv2.INTER_NEAREST); rl = bytearray(); fl_ = ag.ravel(); cut = np.flatnonzero(np.diff(fl_)) + 1
+for s0, e0 in zip(np.r_[0, cut], np.r_[cut, fl_.size]):
+    n_ = int(e0 - s0)
+    while n_ > 0: q_ = min(n_, 4095); rl += bytes([int(fl_[s0]) << 4 | q_ >> 8, q_ & 255]); n_ -= q_
+hw_, hh_ = aw // 10 + 2, ah // 10 + 2; hj, hi = np.mgrid[0:hh_, 0:hw_]
+eh = cv2.remap(el, np.float32((X0 + hi * 10 / YD - 2500) / 2), np.float32((Y1 - hj * 10 / YD - 200) / 2), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) / .9144
+wp = lambda p: [r1(p[0] * YD), r1(-p[1] * YD)]
+WHOLE = dict(x0=round(X0 * YD, 2), y0=round(-Y1 * YD, 2), w=aw, h=ah, hw=hw_, hs=10, z=np.round(eh * 10).astype(int).ravel().tolist(), trees=[wp(t) + [r1(max(1.6, min(3.6, t[2] * YD * .55)))] for t in trees if A[int(t[1]), int(t[0])] in (ROUGH, DESERT)], shrubs=[wp(t) for t in shrubs], houses=[wp(t) for t in houses if A[min(H-1,int(t[1])), int(t[0])] == DESERT], grid=base64.b64encode(bytes(rl)).decode())
+s = '/* Nine real holes for GOLFFELLAS, built by tools/import_vista.py. Contains pond and street data (c) OpenStreetMap contributors, available under the ODbL 1.0 (openstreetmap.org/copyright). Traced from USGS National Map imagery and 3DEP elevation (public domain). */\nwindow.VISTA=' + json.dumps(out, separators=(',', ':')) + ';\nwindow.VISTA_ALL=' + json.dumps(WHOLE, separators=(',', ':')) + ';\n'
 open(OUT, 'w').write(s); print(len(s), 'bytes')

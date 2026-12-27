@@ -588,6 +588,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 @keyframes lfUp{from{transform:translateY(45%);opacity:0}}@keyframes lfWipe{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
 @keyframes lfBall{0%{transform:translate(75%,-110%) scale(.3) rotate(500deg);opacity:0}15%{opacity:1}65%{transform:none}80%{transform:translateY(-6%)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#logoFx img{animation:none}}
+.cmap{display:block;width:100%;max-width:560px;height:auto;margin:8px auto 14px;border:3px solid #1d2029;border-radius:10px;image-rendering:pixelated}.cmap[hidden]{display:none}
 </style>
 </head>
 <body data-input="kb">
@@ -614,7 +615,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 <section id="passport" class="screen" aria-label="Passport"><div class="wrap" id="passBody"></div></section>
 <section id="modes" class="screen" aria-label="Choose a mode">
   <div class="wrap mwrap">
-    <div class="head"><h2 id="modesName"></h2><button class="btn alt" id="modesBack">World map</button></div><p class="muted" id="modesWhere" style="margin:-6px 0 4px"></p><p id="modesWx"></p>
+    <div class="head"><h2 id="modesName"></h2><button class="btn alt" id="modesBack">World map</button></div><p class="muted" id="modesWhere" style="margin:-6px 0 4px"></p><p id="modesWx"></p><canvas id="mMap" class="cmap" aria-label="Course map with every hole" hidden></canvas>
     <div class="modeGrid">
       <button class="mcard tour" id="playBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M3 1h1v10H3z"/><path fill="#ff5a3a" d="M4 1h5v1h1v1h1v1h-1v1H9v1H4z"/><path fill="#7ed44a" d="M1 10h10v2H1z"/></svg><span><b>Play a round</b><small id="playTxt"></small></span></button>
       <button class="mcard dash" id="dashBtn"><svg viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f4f0e6" d="M2 1h10v1H2z"/><path fill="#9aa2b4" d="M3 2h1v4H3zM10 2h1v4h-1z"/><path fill="#3a8a4a" d="M1 6h12v3H1z"/><path fill="#2a6a36" d="M1 8h12v1H1z"/><path fill="#17121f" d="M2 9h3v2H2zM9 9h3v2H9z"/><path fill="#ffd23f" d="M12 6h1v1h-1z"/></svg><span><b>Cart Dash</b><small>Race 4 carts to the cup. Time + 30s a stroke, lowest wins.</small></span></button>
@@ -723,6 +724,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 <script src="vendor/sakuga-vfx/core.js"></script>
 <script src="env.js"></script>
 <script src="data/vista.js"></script>
+<script src="whole.js"></script>
 <script src="world.js"></script>
 <script src="tour.js"></script>
 <script src="game.js"></script>
