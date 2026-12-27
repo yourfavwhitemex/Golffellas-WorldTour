@@ -1,73 +1,35 @@
-# GOLFFELLAS · World Tour
+# GOLFFELLAS World Tour
 
-A pixel-art arcade golf game for the browser, starring a real Arizona golf crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo and Jerald.
+A MexGaming game. Fly a seaplane over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo and Jerald.
 
-No build step and no dependencies. It's plain HTML, CSS and JavaScript.
+Plain HTML, CSS and JavaScript. No build step.
 
-## Modes
+## How it plays
 
-- **Cart Dash**: four golfers race their carts around the course and finish each hole on foot. Rank is time plus 30 seconds per stroke. Pick up item boxes along the way. Play a Quick Race or a 3-hole Cup.
-- **Tournament**: the Arizona Desert Cup, 1 human + 3 CPU golfers over three holes, with an optional walk through the Back Lot.
-- **Joshua Vista**: pick it in Tournament setup. Nine holes laid out from a real high-desert course, with its real ponds and hills. Play the full Front Nine or the three-hole Finish on the pond.
-- **World Tour**: in Tournament setup, search any golf course in the world and play its real layout.
-- **Golf Adventure**: ring challenges on real shot lines.
-- **Practice**: any hole, any golfer.
+- **World map:** drag to fly, tap a flag, search any course, tap *Surprise me*, or look for courses below the plane. The course loads while you fly.
+- **Play a round:** 3 holes, 9 or 18, up to 10 golfers.
+- **Cart Dash:** race carts on the course's own holes.
+- **Golf Adventure:** ring shots on every hole.
+- **Practice:** any hole.
+- **Passport:** finish a round to stamp it. Best scores are kept on the device.
+- **Home course:** Joshua Vista, nine holes built in, no connection needed.
 
-## Highlights
+## Where the courses come from
 
-- **Hole dioramas:** each hole opens as a tilted pixel model on an earth slab before the camera flyover.
-- **Green Read:** while you putt, a mini model of the green shows the slope, the downhill direction and your aim line.
+- `world.js` finds courses with Photon and Nominatim, then builds holes from OpenStreetMap data served by public Overpass servers. Courses with only an outline mapped get nine made-up holes inside it, and the game says so. These are free community servers with fair-use limits, so a busy launch would need its own server.
+- `env.js` picks turf, trees, houses and season from two years of climate data, and draws the skyline from real elevation.
+- Weather, time and wind are live for each course, from Open-Meteo.
+- `data/vista.js` (Joshua Vista) is built by `tools/import_vista.py`.
+- `tour.js` holds the map, the famous stops and the passport.
 
-This is the World Tour edition of [GOLFFELLAS](https://github.com/yourfavwhitemex/Golffellas).
-
-## Live sky
-
-Every course has the live time and weather of where it is: day, golden hour, night, clouds, fog, rain, snow and thunderstorms, plus its real wind (capped at 25 mph). World Tour courses use their own coordinates, Joshua Vista uses Palmdale, and the fictional Desert Cup uses Scottsdale. Readings come from Open-Meteo (free, no key) and refresh every 15 minutes. The sky cross-fades between a blue desert day, golden hour and night, clouds match the real cloud cover and drift with the wind, and the moon shows its real phase. At night, light towers along each hole switch on: their beams light pools on the tee, down the fairway and around the green, and the rest of the course stays dark. Turn it all off under Menu → Live sky.
+Keep the OpenStreetMap credit in the search box, round setup and pause menu.
 
 ## Run it locally
 
-The game loads JSON and images with `fetch`, so it has to be served over HTTP. Opening `index.html` straight from disk won't work.
-
 ```sh
 python3 -m http.server 8000
-# then open http://localhost:8000
 ```
-
-Any static server works. You can deploy it as-is to GitHub Pages, Netlify or Vercel.
-
-## Controls
-
-| | Desktop | Touch (portrait, one hand) |
-|---|---|---|
-| Aim | ← → / A D | ◀ ▶ buttons |
-| Club | ↑ ↓ | Club buttons |
-| Swing | Space (start, set power, hit the green window) | SWING |
-| Cart: drive | Arrows / WASD, Shift = turbo, Space = handbrake, E = park and walk, I = item, R = reset | Drag to steer, GAS / BRAKE / TURBO |
-
-## Music
-
-The soundtrack is `music/bluenote-1996.mp3`, Alex Rose live at the Bluenote, Hoxton Square, London 1996 (71 minutes, mono 48 kbps). It loops and resumes where it left off. If the file is missing, the game plays its built-in chiptune loop.
-
-## Layout
-
-```
-index.html            markup, styles, overlays
-game.js               the whole game (one script)
-data/                 golfer roster
-sprites/              golfers, carts, cars, items, Back Lot art
-ui/ sfx/ vfx/         interface art, sound effects, effect sheets
-vendor/               Aura Clash UI, Sakuga VFX (MIT)
-manifest.webmanifest  installable PWA, portrait
-```
-
-## Real courses
-
-`data/vista.js` is generated by `tools/import_vista.py` from OpenStreetMap ponds, USGS aerial photos and USGS elevation. That course ships with the game.
-
-`env.js` picks each course's environment (turf, ground, trees, houses, season) from two years of its climate data, and draws the skyline from real elevation and coast around it.
-
-`world.js` runs World Tour. It searches Photon and Nominatim, pulls the course from public Overpass servers, reads hills from Open-Meteo, and builds the holes on the player's device. Requests happen only when the player searches or picks a course, and the last course stays saved. Courses with no holes mapped get nine made-up holes inside their real outline, and the game says so. These are free community servers with fair-use limits, so a busy launch would need its own server. Keep the OpenStreetMap credit in the setup screen and pause menu.
 
 ## Credits
 
-See [CREDITS.txt](CREDITS.txt). Kenney packs are CC0. Aura Clash UI and Sakuga VFX are MIT. The control icons are original art made for this game. The golfer, cart and poster art belongs to the game's owner.
+See [CREDITS.txt](CREDITS.txt).

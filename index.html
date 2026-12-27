@@ -557,46 +557,58 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 #tlab{position:absolute;left:0;right:0;z-index:2;text-align:center;pointer-events:none;font-family:var(--px);letter-spacing:.06em;text-transform:uppercase;color:#ffd23f;text-shadow:0 2px 0 #17121f,2px 0 0 #17121f,-2px 0 0 #17121f,0 -2px 0 #17121f}#tlab[hidden]{display:none}
 #cupWx{margin:10px 0 0;color:var(--gold)}#cupWx:empty{display:none}
 .mcard.world{background:linear-gradient(#9fd8ff 0 10%,#2a7fd0 10% 86%,#1a5590 86%)}
+#tour{padding:0;overflow:hidden}#tourCv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab}
+#tTop{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}#tTop .btn{pointer-events:auto;min-height:44px;font-size:15px;padding:6px 12px}
+#tPanel{position:fixed;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--panel2);border-top:4px solid #17121f;box-shadow:inset 0 3px 0 rgba(255,255,255,.12);display:grid;gap:8px}
+#tNote{margin:0;text-align:center;color:var(--gold);font-size:16px}#tNote:empty{display:none}#tNote.bad{color:#ff9a7a}#tRow{display:flex;align-items:center;gap:10px}#tRow .btn{flex:none;min-width:48px;min-height:48px;padding:4px}#tInfo{flex:1;min-width:0;text-align:center;min-height:52px}#tInfo b{display:block;font-family:var(--chunk);font-weight:400;font-size:22px;line-height:1.15;color:#fff;overflow-wrap:anywhere}#tInfo span{display:block;color:#c9cfdd;font-size:16px}#tDone{font-style:normal;color:#5fe05a;font-size:13px;letter-spacing:.08em}
+#tGo{width:100%}#tBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tBtns .btn{min-height:46px;font-size:15px;padding:6px}
+@media (orientation:landscape){#tPanel{left:50%;right:auto;transform:translateX(-50%);width:min(620px,94vw);border:4px solid #17121f;border-bottom:0;border-radius:12px 12px 0 0;gap:6px;padding-top:6px;padding-bottom:8px}#tInfo{min-height:0}#tGo{min-height:42px;padding:4px}#tBtns .btn{min-height:38px}}
+#modesWx{margin:0 0 12px;color:var(--gold);font-size:17px}#modesWx:empty{display:none}#cupPick[hidden]{display:none}#cupPick{grid-template-columns:1fr 1fr}
+#hpList{display:grid;gap:6px;max-height:56vh;overflow:auto}#hpList .opt{width:100%;justify-content:space-between}#hpList .opt::before{display:none}#hpList b{font-weight:400}#hpList small{opacity:.75}
+#stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}#stamps button{background:#f1e6cc;color:#3a2c1c;border:3px solid #17121f;border-radius:6px;padding:8px 6px 10px;text-align:center;font:inherit;font-size:15px;line-height:1.2;cursor:pointer;box-shadow:0 4px 0 #17121f}#stamps button:active{transform:translateY(3px);box-shadow:0 1px 0 #17121f}#stamps canvas,#fStamp{width:120px;height:120px;image-rendering:pixelated}#stamps b{display:block;font-weight:400;font-size:17px;margin-bottom:3px}#stamps small{color:#6a5640;font-size:14px}
+.stampRow{display:flex;align-items:center;gap:14px;margin-top:12px}.stampRow canvas{flex:none;background:#f1e6cc;border:3px solid #17121f;border-radius:6px}#fStamp.thunk{animation:thunk .45s cubic-bezier(.3,1.6,.5,1) .5s both}@keyframes thunk{0%{transform:scale(2.4) rotate(9deg);opacity:0}60%{transform:scale(.94)}100%{transform:none;opacity:1}}
+.logo h1{margin:0}.logo{margin-top:58px}.logo img{width:min(92vw,560px);image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(10,20,50,.35))}@media (orientation:landscape){.logo{margin-top:0}.logo img{width:min(46vw,460px)}}
+#dashRes .advBanner span,#dashRes .advBanner{font-size:clamp(14px,4.4vw,22px)}
 </style>
 </head>
 <body data-input="kb">
-<div id="loading"><span>Loading the Desert Cup…</span><div id="loadBar" role="progressbar" aria-label="Loading the course" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-fill"></i><i class="lb-ball"></i></div><small id="loadPct">0%</small></div>
+<div id="loading"><span>Loading the world…</span><div id="loadBar" role="progressbar" aria-label="Loading the course" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-fill"></i><i class="lb-ball"></i></div><small id="loadPct">0%</small></div>
 
 <section id="title" class="screen" aria-label="Title">
-  <div id="posterBg" aria-hidden="true"></div><img id="poster" src="ui/poster.jpg" alt="Cart Path Only: Arizona. The crew watches Big Jesse tee off on a desert course." decoding="async">
-  <div id="gfMark" aria-hidden="true">GOLFFELLAS WORLD TOUR</div>
   <canvas id="titleCanvas"></canvas>
   <canvas id="titleCrew" aria-hidden="true"></canvas>
   <div id="titleUi">
-    <div class="logo">
-      <div class="l1">GOLFFELLAS</div>
-      <div class="l2">WORLD TOUR</div>
-      <div><span class="l3">Play any golf course on Earth</span></div>
-    </div>
+    <div class="logo"><h1><img src="ui/logo.png" alt="GOLFFELLAS World Tour"></h1></div>
     <div class="startBox"><button class="btn big startB" id="startBtn">Start</button><div class="startHint" id="startHint">Tap to start</div><div id="padNote" hidden><img src="ui/icons/xb-a.png" alt=""><span>Controller ready</span></div></div>
   </div>
   <div id="titleCorner"><button class="ib" id="tFull" title="Full screen" hidden>FULL</button><button class="ib" id="tSfx" aria-pressed="true" title="Sound effects">SFX</button><button class="ib" id="tMus" aria-pressed="true" title="Music">MUSIC</button></div>
 </section>
 
+<section id="tour" class="screen" aria-label="World map">
+  <canvas id="tourCv" aria-label="World map. Drag to fly, tap a flag to pick a course."></canvas>
+  <div id="tTop"><button class="btn alt" id="tPass">Passport</button><button class="btn alt" id="tHere">Courses below</button></div>
+  <div id="tPanel"><p id="tNote" aria-live="polite"></p><div id="tRow"><button class="btn alt" id="tPrev" aria-label="Previous course">◀</button><div id="tInfo"><b id="tName"></b><span id="tWhere"></span><i id="tDone" hidden>STAMPED</i></div><button class="btn alt" id="tNext" aria-label="Next course">▶</button></div>
+  <button class="btn big" id="tGo">Fly there</button><div id="tBtns"><button class="btn alt" id="tFind">Search any course</button><button class="btn alt" id="tRand">Surprise me</button></div></div>
+</section>
+<section id="passport" class="screen" aria-label="Passport"><div class="wrap" id="passBody"></div></section>
 <section id="modes" class="screen" aria-label="Choose a mode">
   <div class="wrap mwrap">
-    <div class="head"><h2>Choose a mode</h2><button class="btn alt" id="modesBack">Back</button></div>
+    <div class="head"><h2 id="modesName"></h2><button class="btn alt" id="modesBack">World map</button></div><p class="muted" id="modesWhere" style="margin:-6px 0 4px"></p><p id="modesWx"></p>
     <div class="modeGrid">
-      <button class="mcard world" id="worldBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4fa8e8" d="M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2z"/><path fill="#7ed44a" d="M3 2h3v1h1v1H6v1H5v1H3V5H2V3h1zM7 6h3v1h1v1h-1v2H8V9H7zM4 7h1v2H4z"/><path fill="#fff" d="M8 1h1v4H8z"/><path fill="#ff3a3a" d="M9 1h2v1H9zM9 2h1v1H9z"/></svg><span><b>World Tour</b><small>Search any golf course on Earth and play its real layout.</small></span></button>
+      <button class="mcard tour" id="playBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M3 1h1v10H3z"/><path fill="#ff5a3a" d="M4 1h5v1h1v1h1v1h-1v1H9v1H4z"/><path fill="#7ed44a" d="M1 10h10v2H1z"/></svg><span><b>Play a round</b><small id="playTxt"></small></span></button>
       <button class="mcard dash" id="dashBtn"><svg viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f4f0e6" d="M2 1h10v1H2z"/><path fill="#9aa2b4" d="M3 2h1v4H3zM10 2h1v4h-1z"/><path fill="#3a8a4a" d="M1 6h12v3H1z"/><path fill="#2a6a36" d="M1 8h12v1H1z"/><path fill="#17121f" d="M2 9h3v2H2zM9 9h3v2H9z"/><path fill="#ffd23f" d="M12 6h1v1h-1z"/></svg><span><b>Cart Dash</b><small>Race 4 carts to the cup. Time + 30s a stroke, lowest wins.</small></span></button>
-      <button class="mcard tour" id="playBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M3 1h1v10H3z"/><path fill="#ff5a3a" d="M4 1h5v1h1v1h1v1h-1v1H9v1H4z"/><path fill="#7ed44a" d="M1 10h10v2H1z"/></svg><span><b>Tournament</b><small>Stroke play for up to 10. The Desert Cup, Joshua Vista, or any course on Earth.</small></span></button>
       <button class="mcard adv" id="ringBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffc93c" d="M3 0h6v1h1v1h1v1h1v6h-1v1h-1v1H9v1H3v-1H2v-1H1V9H0V3h1V2h1V1h1zM4 2v1H3v1H2v4h1v1h1v1h4V9h1V8h1V4H9V3H8V2z"/><path fill="#fff" d="M5 4h2v1h1v2H7v1H5V7H4V5h1z"/></svg><span><b>Golf Adventure</b><small>Ring shot challenges on every hole. Earn bronze, silver and gold.</small></span></button>
-      <button class="mcard prac" id="pracBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 1h4v1h1v3H8v1H4V5H3V2h1z"/><path fill="#c9cfdd" d="M7 2h1v3H7z"/><path fill="#d9a35a" d="M5 6h2v4H5z"/><path fill="#7ed44a" d="M1 10h10v2H1z"/></svg><span><b>Practice</b><small>Free swings on The Wash. No scorecard, reset any time.</small></span></button>
+      <button class="mcard prac" id="pracBtn"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 1h4v1h1v3H8v1H4V5H3V2h1z"/><path fill="#c9cfdd" d="M7 2h1v3H7z"/><path fill="#d9a35a" d="M5 6h2v4H5z"/><path fill="#7ed44a" d="M1 10h10v2H1z"/></svg><span><b>Practice</b><small>Free swings on any hole. No scorecard, reset any time.</small></span></button>
     </div>
   </div>
 </section>
-<section id="setup" class="screen" aria-label="Tournament setup">
+<section id="setup" class="screen" aria-label="Round setup">
   <div class="wrap">
-    <div class="head"><h2>Tournament setup</h2><span class="muted" id="cupWhere">Coyote Wash Golf Club · fictional desert course</span></div>
+    <div class="head"><h2>Round setup</h2><span class="muted" id="cupWhere"></span></div>
     <div class="grid2">
       <div class="plate box">
         <h3>Course</h3><div id="cupPick" role="group" aria-label="Course"></div>
-        <div id="wOpts" hidden></div><p id="cupWx" aria-live="polite"></p><p class="muted" id="cupAbout" style="margin:10px 0 12px"></p><h3 id="cupTitle">Arizona Desert Cup</h3>
+        <div id="wOpts" hidden></div><p id="cupWx" aria-live="polite"></p><p class="muted" id="cupAbout" style="margin:10px 0 12px"></p><h3 id="cupTitle"></h3>
         <ul class="holes" id="holeList"></ul>
         <p class="muted" id="cupRule" style="margin:12px 0 0"></p>
         <p class="muted" id="cupPen" style="margin:8px 0 0"></p>
@@ -608,7 +620,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
         <div class="step"><span class="lbl">Human players<br><span class="muted" style="font-size:18px">Share this device, pass between shots</span></span><button class="sb" id="hMinus" aria-label="Fewer human players">−</button><span class="v" id="hVal">1</span><button class="sb" id="hPlus" aria-label="More human players">+</button></div>
         <div class="step"><span class="lbl">CPU golfers<br><span class="muted" style="font-size:18px">Optional opponents</span></span><button class="sb" id="cMinus" aria-label="Fewer CPU golfers">−</button><span class="v" id="cVal">1</span><button class="sb" id="cPlus" aria-label="More CPU golfers">+</button></div>
         <p class="muted" id="fieldNote" style="margin:12px 0 0"></p>
-        <h3 style="margin-top:16px">Options</h3><div id="setupOpts"><button class="opt" data-k="optFly" aria-pressed="true">Hole flyovers</button><button class="opt" data-k="optLot" aria-pressed="true">Back Lot walk</button><button class="opt" data-k="optVoice" aria-pressed="true">Crew voice lines</button><button class="opt" data-k="optItems" aria-pressed="true">Back Lot items</button></div>
+        <h3 style="margin-top:16px">Options</h3><div id="setupOpts"><button class="opt" data-k="optFly" aria-pressed="true">Hole flyovers</button><button class="opt" data-k="optVoice" aria-pressed="true">Crew voice lines</button><button class="opt" data-k="optItems" aria-pressed="true">Crew items</button></div>
       </div>
     </div>
     <div class="foot"><button class="btn alt" id="setupBack">Back</button><button class="btn" id="setupGo">Pick golfers</button></div>
@@ -631,7 +643,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
   <div id="stage"><div id="hazeTint" aria-hidden="true"></div><div id="dashHud" hidden aria-live="off"></div><div id="steerDot" hidden aria-hidden="true"></div><div id="steerHint" aria-hidden="true">Hold anywhere to drive · slide to steer</div><div id="tbar" aria-hidden="true"><canvas class="tb-fx"></canvas><b class="tb-club"></b><b class="tb-lv">LV.0</b><div class="tb-pill"><i class="tb-fill"></i><i class="tb-y"></i><i class="tb-g"></i><i class="tb-q" style="--q:1"></i><i class="tb-q" style="--q:2"></i><i class="tb-n3" style="--q:1">1</i><i class="tb-n3" style="--q:2">2</i><i class="tb-n3" style="--q:3">3</i><i class="tb-shine"></i></div><i class="tb-t"></i><i class="tb-n"></i></div><div id="tlab" hidden aria-hidden="true"></div>
     <canvas id="cv" width="512" height="288" aria-label="Course view. Arrow keys aim, up and down change target distance, space swings."></canvas>
     <div id="hud" hidden>
-      <div class="hp ul"><b id="hName">THE WASH</b><span id="hSub">HOLE 1 / PAR 3</span><small id="hWx"></small></div>
+      <div class="hp ul"><b id="hName"></b><span id="hSub">HOLE 1 / PAR 3</span><small id="hWx"></small></div>
       <div class="hp ur"><b id="hYd">142 YD</b><span id="hWind">WIND 6 MPH <i id="hArrow" aria-hidden="true"></i></span><small id="hFront"></small></div>
       <div class="hp ll"><b id="hPlayer">PABLO</b><span id="hClub">7 IRON</span><small id="hInfo"></small><small id="hSp"></small><div id="hFx" class="hfx"></div></div>
     </div>
@@ -661,8 +673,8 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 <section id="final" class="screen" aria-label="Final leaderboard"><div class="wrap" id="finalBody"></div></section>
 
 <div class="ov" id="ovDashSetup"><div class="plate"><h2>Cart Dash</h2><p class="dsub">Everyone tees off on GO, drives to their own ball and races to hole out. Adjusted time = elapsed + 30 seconds per stroke. Lowest wins.</p>
-  <div class="dsm"><button class="btn big" id="dsQuick">Quick Race<small>1 hole · Sidewinder par 4</small></button><button class="btn big alt" id="dsCup">Dash Cup<small>3 holes · adjusted times add up</small></button></div>
-  <label class="dsbl"><input type="checkbox" id="dsBL"> Include Back Lot items <small>(joint, weed, capsules in the parking lot)</small></label>
+  <div class="dsm"><button class="btn big" id="dsQuick">Quick Race<small>1 hole</small></button><button class="btn big alt" id="dsCup">Dash Cup<small>3 holes · adjusted times add up</small></button></div>
+  <label class="dsbl"><input type="checkbox" id="dsBL"> Include crew items <small>(joint, weed, capsules along the route)</small></label>
   <p class="dsub">You + 3 CPU golfers from the crew. <span class="kbOnly">Drive: ▲▼ or W/S, steer ◀▶ or A/D, Shift turbo, Space drift, E exit, I item, R recover.</span><span class="tcOnly">Hold the course to drive and slide to steer, or use the GAS and arrow buttons.</span></p>
   <button class="btn alt" id="dsBack">Back</button></div></div>
 <div class="ov" id="ovDash"><div id="dashRes"></div></div>
@@ -676,20 +688,22 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
   <button class="btn" id="mResume">Resume</button>
   <button class="btn alt" id="mFull" hidden>Full screen</button>
   <button class="btn alt" id="mPractice">Practice this hole</button>
-  <button class="btn alt" id="mExitPr" hidden>Exit practice, back to the Cup</button>
+  <button class="btn alt" id="mExitPr" hidden>Exit practice</button>
   <button class="btn alt plainH" id="mQuit">Save &amp; quit to title</button></div></div></div>
 <div class="ov" id="ovHand"><div class="plate hand"><div class="hp"><img id="handImg" alt=""></div><div><h2 id="handH">Hand it to …</h2><p id="handTxt"></p><button class="btn big" id="handGo">I'm ready</button></div></div></div>
 <div class="ov" id="ovScore"><div class="plate"><h2 id="scTitle">Scorecard</h2><div id="scBody"></div><div class="foot"><button class="btn" id="scClose">Close</button></div></div></div>
-<div class="ov" id="ovWorld" role="dialog" aria-label="World Tour"><div class="plate"><h2>World Tour</h2><p class="muted" style="margin:0 0 10px">Type any golf course. We pull its real layout off the map and you play it.</p>
+<div class="ov" id="ovWorld" role="dialog" aria-label="World Tour"><div class="plate"><h2>Find a course</h2><p class="muted" style="margin:0 0 10px">Type any golf course on Earth and we fly you there.</p>
   <div id="wRow"><input id="wQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Course name or city" aria-label="Course name or city" maxlength="80"><button class="btn" id="wGo">Search</button></div>
   <p id="wNote" aria-live="polite"></p><div id="wList"></div><div class="foot"><button class="btn alt" id="wClose">Close</button><button class="btn alt" id="wNear">Near me</button></div>
   <p class="muted" style="margin:10px 0 0;font-size:15px">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Elevation: Open-Meteo, Copernicus. Your search goes to OpenStreetMap services.</p></div></div>
-<div class="ov" id="ovResume"><div class="plate"><h2>Tournament in progress</h2><p id="resumeTxt"></p><div class="foot"><button class="btn alt plainH" id="rNew">New tournament</button><button class="btn" id="rGo">Resume</button></div></div></div>
+<div class="ov" id="ovHoles"><div class="plate"><h2>Practice which hole?</h2><div id="hpList"></div><div class="foot"><button class="btn alt" id="hpBack">Back</button></div></div></div>
+<div class="ov" id="ovResume"><div class="plate"><h2>Round in progress</h2><p id="resumeTxt"></p><div class="foot"><button class="btn alt plainH" id="rNew">New round</button><button class="btn" id="rGo">Resume</button></div></div></div>
 
 <script src="vendor/sakuga-vfx/core.js"></script>
 <script src="env.js"></script>
 <script src="data/vista.js"></script>
 <script src="world.js"></script>
+<script src="tour.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

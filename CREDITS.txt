@@ -1,4 +1,4 @@
-GOLFFELLAS · Cart Path Only: Arizona — third-party assets
+GOLFFELLAS World Tour — third-party assets
 - Kenney "Medals", "UI Pack Adventure", "Digital Audio", "Impact Sounds" — CC0 1.0 (www.kenney.nl). Licenses in ui/medals, ui/adv, sfx.
 - Kenney "Car Kit" — CC0 1.0 (www.kenney.nl), parked cars pre-rendered to sprites/cars. License in sprites/cars.
 - Aura Clash UI (finktheartist) — MIT, vendor/aura-clash/LICENSE.txt (level-up sounds only; the menus now use the game's own pixel widgets)
@@ -15,3 +15,5 @@ GOLFFELLAS · Cart Path Only: Arizona — third-party assets
 - Night light pools: original code, stepped-light idea from NullTale/LutLight2D; no code copied
 - Joshua Vista course (data/vista.js): ponds from OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). data/vista.js is shared under the same ODbL 1.0 licence. Fairways, greens, bunkers, paths and trees traced from USGS National Map imagery; hills from USGS 3DEP elevation (both U.S. public domain). The club name and hole names are fictional.
 - World Tour: live map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), via Overpass, Photon (komoot) and Nominatim. Elevation from Open-Meteo (CC BY 4.0), Copernicus DEM.
+- World map and seaplane (ui/map): original MexGaming art from KORY'S BIG WATER; coastlines from Natural Earth (public domain).
+- Logo lettering: Jersey 25, SIL Open Font License 1.1.
