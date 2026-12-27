@@ -1,5 +1,5 @@
 'use strict';
-/* GOLFFELLAS World Tour · the world map, the famous stops and the passport.
+/* GOFFELLAS World Tour · the world map, the famous stops and the passport.
    Map and flying: from KORY'S BIG WATER (MexGaming). Coastlines: Natural Earth (public domain). */
 window.TOUR = (() => {
   const STOPS = [ // famous courses to start with; coordinates only need to land near the course, the map finds the rest

@@ -1,4 +1,4 @@
-GOLFFELLAS World Tour — third-party assets
+GOFFELLAS World Tour — third-party assets
 - Kenney "Medals", "UI Pack Adventure", "Digital Audio", "Impact Sounds" — CC0 1.0 (www.kenney.nl). Licenses in ui/medals, ui/adv, sfx.
 - Kenney "Car Kit" — CC0 1.0 (www.kenney.nl), parked cars pre-rendered to sprites/cars. License in sprites/cars.
 - Aura Clash UI (finktheartist) — MIT, vendor/aura-clash/LICENSE.txt (level-up sounds only; the menus now use the game's own pixel widgets)
@@ -17,3 +17,4 @@ GOLFFELLAS World Tour — third-party assets
 - World Tour: live map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), via Overpass, Photon (komoot) and Nominatim. Elevation from Open-Meteo (CC BY 4.0), Copernicus DEM.
 - World map (ui/map/world.png): original MexGaming art from KORY'S BIG WATER. Tour jet: original MexGaming art made for this game (tools/make_planes.py); coastlines from Natural Earth (public domain).
 - Logo lettering: Jersey 25, SIL Open Font License 1.1.
+Title posters and layered logo (ui/poster*, ui/logo): original GOFFELLAS World Tour art supplied by MexGaming.

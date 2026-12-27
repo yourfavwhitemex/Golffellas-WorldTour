@@ -1,5 +1,5 @@
 'use strict';
-/* GOLFFELLAS · World Tour: turns any golf course on OpenStreetMap into playable holes, in the player's browser.
+/* GOFFELLAS · World Tour: turns any golf course on OpenStreetMap into playable holes, in the player's browser.
    Search: Photon, then Nominatim. Shapes: Overpass. Hills: Open-Meteo elevation. One request per course, then it is kept on the device.
    Map data (c) OpenStreetMap contributors, ODbL. The output matches data/vista.js, so game.js builds both the same way. */
 window.WORLD = (() => {
