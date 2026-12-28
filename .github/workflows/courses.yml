@@ -1,0 +1,34 @@
+# Downloads the map data for the famous stops once and keeps it in data/courses, so they load without the live map servers.
+# Runs when the tool changes, or by hand: Actions > Save famous courses > Run workflow. Courses already saved are skipped.
+name: Save famous courses
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/fetch_courses.mjs', '.github/workflows/courses.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: { group: courses }
+jobs:
+  courses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/fetch_courses.mjs
+        timeout-minutes: 100
+        continue-on-error: true
+      - name: Save what arrived
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git add data/courses
+          git diff --cached --quiet && { echo 'Nothing new'; exit 0; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Save map data for the famous courses"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo 'The site will update with the next push'

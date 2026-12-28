@@ -23,3 +23,5 @@ Cart Dash power-up art (sprites/pow): original GOLFFELLAS art supplied by MexGam
 Course scenery (sprites/scene), mode cards (ui/mode) and menu backdrop (ui/scene.webp): cut from original GOLFFELLAS art supplied by MexGaming, by tools/make_scene.py.
 
 Course names are used only to say which real place a layout comes from. GOLFFELLAS World Tour is not affiliated with or endorsed by any golf course, club or tour.
+
+Saved course maps in data/courses are extracts of OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database License (opendatacommons.org/licenses/odbl). Elevation and climate values in them come from Open-Meteo.com (CC BY 4.0).

@@ -40,6 +40,14 @@ window.WORLD = (() => {
       if (!out.length && j.length) { note && note('Looking for courses near ' + (j[0].name || q) + '…'); out = await near(+j[0].lat, +j[0].lon, j[0].category === 'boundary' || j[0].category === 'place' ? 25 : 4, note); } }
     if (!ok) throw new Error('search offline'); return uniq(out);
   }
+  /* ---------- courses saved with the game (tools/fetch_courses.mjs): these never need the map servers ---------- */
+  let list = null; const kept = async f => { if (!list) list = getJSON('data/courses/index.json', 9000).catch(() => { list = null; return []; }); return (await list).find(f); };
+  async function resolve(p, note, saw) { // a famous stop is a name and a spot: ask the map which course that is
+    if (p.ref) return p.ref; if (!saw) { const K = await kept(q => q.stop === p.name); if (K) return { t: K.t, id: K.id, name: K.stop, where: p.where, lat: K.lat, lon: K.lon }; }
+    const words = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').split(' ').filter(w => (w.length > 2 || /^\d+$/.test(w)) && !/^(golf|club|course|links|the|and|country)$/.test(w)), W = words(p.name), score = c => words(c.name).filter(w => W.includes(w)).length;
+    let L = []; try { L = await near(p.lat, p.lon, 7, note); } catch (e) { if (saw) throw e; } let c = L.slice().sort((a, b) => score(b) - score(a) || a.d - b.d)[0];
+    if (!c || !score(c)) { const S = await search(p.name, note); c = S.filter(q => Math.hypot(q.lat - p.lat, q.lon - p.lon) < 1.5).sort((a, b) => score(b) - score(a))[0] || c || S[0]; L = L.concat(S); }
+    if (saw) saw(L); if (!c) throw new Error('not found'); return Object.assign({}, c, { where: p.where || c.where }); }
   /* ---------- loading and trimming its map ---------- */
   function rings(e) { // closed rings of a way or multipolygon, as [lat, lon] lists; outers and inners together (filled even-odd)
     const g = a => (a || []).filter(Boolean).map(p => [p.lat, p.lon]); if (e.type === 'way') { const r = g(e.geometry); return r.length > 2 ? [r] : []; }
@@ -49,7 +57,8 @@ window.WORLD = (() => {
   }
   const SHELF = 'gwt-courses-2', shelfKey = c => 'https://course.local/' + c.t + c.id, shelf = async () => { try { return window.caches ? await caches.open(SHELF) : null; } catch (e) { return null; } };
   async function load(c, note) { const S = await shelf(); if (S) try { const h = await S.match(shelfKey(c)); if (h) { const M = await h.json(); if (M.v === 2 && Date.now() - (M.at || 0) < 90 * 864e5) return M; } } catch (e) { }
-    const M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
+    let M = null; const K = await kept(q => q.t === c.t && q.id === c.id); if (K) try { M = await getJSON('data/courses/' + K.file, 20000); } catch (e) { }
+    if (!M) M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
   async function fetchCourse(c, note) {
     const T_ = { N: 'node', W: 'way', R: 'rel' }[c.t], cos = Math.cos(c.lat * Math.PI / 180); note && note('Finding the course on the map…');
     let s, w, n, e, outline = null; if (T_ !== 'node') { const o = (await overpass(`[out:json][timeout:30];${T_}(${c.id});out tags geom;`, note))[0]; outline = o && rings(o); if (outline && !outline.length) outline = null; }
@@ -148,5 +157,5 @@ window.WORLD = (() => {
     return { n, name: (h.name || nick).toUpperCase().slice(0, 22), par, blurb: made ? 'Our own routing inside the real course.' : 'Real layout from the map.', pin, bounds: [x0, y0, x1, y1], teeAim: aim, aims, hazard: { name: hn, x: hz[0], y: hz[1] }, green: { c: pin, r: gr, a: 0, z: gz, s: sl }, trees, shrubs: [], houses, hw, h: H.map(v => (v - base) * 10), raw: grid, world: true, env, bearing: Math.atan2(F[0], F[1]), len: Math.round(total), at: [t0[0], t0[1], base], line: l };
   }
   function holes(M, k = 0, force) { const E = envOf(M, force); let R = routes(M), made = false; if (!R.length) { R = invent(M); made = true; } if (!R.length) return { rounds: [], holes: [], made }; const pick = R[Math.min(k, R.length - 1)], vs = pick.h.slice(0, 18).map((h, i) => build(M, h, i + 1, made, E)); const all = window.WHOLE.fromMap(M, vs, E, ground(M), seedOf(M.id) % 99991 + 5); return { all, rounds: R.map((q, i) => ({ name: q.grp || (i ? 'Course ' + 'ABCD'[i] : ''), main: i === 0, n: Math.min(18, q.h.length) })), made, holes: vs, env: E }; }
-  return { search, near, load, holes };
+  return { search, near, resolve, load, fetchCourse, routes, holes };
 })();

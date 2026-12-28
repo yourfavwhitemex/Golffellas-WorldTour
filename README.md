@@ -17,6 +17,7 @@ Plain HTML, CSS and JavaScript. No build step.
 ## Where the courses come from
 
 - `world.js` finds courses with Photon and Nominatim, then builds holes from OpenStreetMap data served by public Overpass servers. Courses with only an outline mapped get nine made-up holes inside it, and the game says so. These are free community servers with fair-use limits, so a busy launch would need its own server.
+- The famous stops can load from `data/courses`, saved copies of the same map data. The *Save famous courses* job (Actions tab) runs `tools/fetch_courses.mjs`, skips what is already saved, and lists what it found in `data/courses/report.json`. That data stays under the OpenStreetMap license (ODbL).
 - `env.js` picks turf, trees, houses and season from two years of climate data, and draws the skyline from real elevation.
 - Weather, time and wind are live for each course, from Open-Meteo.
 - `data/vista.js` (Rancho Vista) is built by `tools/import_vista.py`.
