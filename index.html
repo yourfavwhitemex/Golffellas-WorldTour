@@ -671,6 +671,16 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
 .sea td{padding-top:5px;padding-bottom:5px}.sea .me td{background:rgba(255,200,80,.16)}.sea .pts{color:var(--gold);text-align:right;font-weight:700}.sea td:nth-child(2){width:100%;text-align:left}.seaChamp{width:152px;height:212px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#ffe28a,#f3a04a 60%,#c0602a);border:3px solid var(--gold);border-radius:6px}
 .sched{list-style:none;margin:0;padding:0}.sched li{display:flex;gap:10px;align-items:center;padding:7px 6px;border-radius:8px}.sched li.now{background:rgba(255,200,80,.18)}.sched li.past{opacity:.7}.sched i{flex:none;width:32px;height:32px;display:grid;place-items:center;font-style:normal;border-radius:50%;background:#33406e;border:2px solid var(--silver)}.sched .k-major{background:#8a3ab0}.sched .k-final{background:#c8372c}.sched b,.sched small{display:block;font-weight:400}.sched small{opacity:.8;font-size:15px}
 #seasonBody h3{margin:14px 0 8px}#seasonBody .plate>h3:first-child{margin-top:0}.seaOpt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seaCrew{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.seaCrew button{min-width:0;padding:6px 2px;background:#232c52;color:#fff;border:3px solid #101632;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}.seaCrew button[aria-pressed=true]{border-color:var(--gold);background:#4a3a68}.seaCrew img{display:block;height:72px;margin:0 auto 2px;image-rendering:pixelated}.seaCrew button{font-size:13px;letter-spacing:-.3px}.seaCrew b{font-weight:400;display:block;line-height:1.1}
+/* the moving line and the power target ride in front of the meter, with arrowheads outside it */
+#tbar .tb-n{z-index:6;top:-9px;width:14px;height:calc(var(--h) + 24px);margin-left:-7px;box-sizing:border-box;background:#fff;border:3px solid #0d0e20;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 14px #fff}
+#tbar .tb-n::before,#tbar .tb-n::after{content:"";position:absolute;left:50%;width:0;height:0;border:11px solid transparent}
+#tbar .tb-n::before{bottom:calc(100% - 1px);transform:translateX(-50%);border-top:13px solid #fff;border-bottom:0;filter:drop-shadow(0 -2px 0 #0d0e20) drop-shadow(2px 0 0 #0d0e20) drop-shadow(-2px 0 0 #0d0e20)}
+#tbar .tb-n::after{display:none}
+#tbar .tb-n.hit{background:#5ad0ff;box-shadow:0 0 0 2px #fff,0 0 20px #5ad0ff}#tbar .tb-n.hit::before{border-top-color:#5ad0ff}
+#tbar .tb-t{z-index:5;top:-7px;height:calc(var(--h) + 18px);width:4px}
+#tbar.back .tb-t{opacity:0}#tbar.back .tb-fill{opacity:.3}#tbar.back .tb-n3,#tbar.back .tb-q{opacity:.25}
+#tbar .tb-g{background:linear-gradient(#a6ecff 0 40%,#28b0f4 40%)}
+#tbar.back .tb-g{z-index:3;background:#3cc4ff;box-shadow:0 0 0 3px #fff,0 0 16px #5ad0ff;animation:tbStop .3s steps(2) infinite}@keyframes tbStop{50%{background:#a6ecff}}body.reduce #tbar.back .tb-g{animation:none}
 </style>
 </head>
 <body data-input="kb">

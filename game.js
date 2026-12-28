@@ -1373,7 +1373,7 @@ function tbarFx(el, kind, going) {
   const cv = el.querySelector('.tb-fx'); if (!cv || settings.reduce) return; const pill = el.querySelector('.tb-pill'), pw = pill.offsetWidth, ph = pill.offsetHeight, K = 3, cw = Math.ceil((pw + 80) / K), chh = Math.ceil((ph + 70) / K);
   if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; cv.style.height = chh * K + 'px'; }
   const x = cv.getContext('2d'); x.clearRect(0, 0, cw, chh); TBX.t += 1 / 60; const base = chh - Math.ceil((ph + 6) / K) + 2, x0 = Math.round((40 + pw * A0) / K), x1 = Math.round((40 + pw * (A0 + (1 - A0) * P)) / K);
-  if (lv > 0 && x1 > x0) { // flames: chunky pixel tongues along the top of the fill, taller with each level
+  if (lv > 0 && x1 > x0 && G.phase !== 'return') { // flames (out of the way while you time the stop): chunky pixel tongues along the top of the fill, taller with each level
     const hMax = [0, 5, 9, 14][lv];
     for (let i = x0; i < x1; i++) { const n = Math.sin(i * .9 + TBX.t * 14) * .5 + Math.sin(i * .37 - TBX.t * 9) * .5, h = Math.max(1, Math.round(hMax * (.55 + .45 * n) * Math.min(1, (x1 - i) / 4 + .3)));
       for (let k = 0; k < h; k++) { const f = k / h; x.fillStyle = f < .3 ? '#e8194a' : f < .6 ? '#ff6a1a' : f < .85 ? '#ffb04a' : '#fff3a0'; x.fillRect(i, base - k, 1, 1); } }
@@ -1386,7 +1386,7 @@ function tbarSync() {
   const el = $('#tbar'), p = TB.want; TB.want = null; if (!el) return; const show = !!p && $('#game').classList.contains('on') && !BL.on;
   el.classList.toggle('on', show); $('#tlab').hidden = !show; if (!show) return;
   const kind = shotKind(p), sp = meterSpec(kind), w = sp.w, x = Math.round(W / 2 - w / 2), y = PH - 32, zw = zoneW(p, kind) * EW, u = parseFloat($('#stage').style.getPropertyValue('--u')) || 1;
-  const pc = v => (clamp(v, 0, 1) * 100).toFixed(2) + '%', fs = Math.max(11, Math.round(7.5 * u)), h = isPort() ? Math.max(20, Math.round(14 * u)) : Math.max(12, Math.round(9 * u));
+  const pc = v => (clamp(v, 0, 1) * 100).toFixed(2) + '%', fs = Math.max(11, Math.round(7.5 * u)), h = isPort() ? Math.max(28, Math.round(19 * u)) : Math.max(18, Math.round(12 * u));
   // stands upright: power climbs. The element is laid out lying down (left = empty, right = full) and turned by CSS, flames toward the golfer.
   const hl = $('#hud .ll'), top0 = isPort() ? hl.offsetTop + hl.offsetHeight + 34 : Math.round(PH * .16 * u), bot = Math.round((OY + PH - (isPort() ? 34 : 30)) * u), len = Math.max(120, Math.min(Math.round(w * u), bot - top0 - 10)), bx = isPort() ? 16 : Math.round((W / 2 - 150) * u); void x; void y;
   el.style.left = bx + h + 6 + 'px'; el.style.top = bot + 'px'; el.style.width = len + 'px'; const tl = $('#tlab'); tl.style.top = Math.round((OY + PH - 20) * u) + 'px'; tl.style.fontSize = fs + 'px';
@@ -1396,9 +1396,9 @@ function tbarSync() {
   const going = G.phase === 'power' || G.phase === 'return' || G.phase === 'swing';
   fill.style.width = going ? pc((1 - A0) * M.P) : '0%'; tbarFx(el, kind, going);
   t.style.left = pc(A0 + clamp(G.tgt / carryMax(p), 0, 1) * (1 - A0));
-  el.classList.toggle('go', G.phase !== 'aim'); n.style.left = pc(M.u);
+  el.classList.toggle('go', G.phase !== 'aim'); n.style.left = pc(M.u); const back = G.phase === 'return'; el.classList.toggle('back', back); n.classList.toggle('hit', back && Math.abs(M.u - A0) <= zw);
   el.classList.toggle('pres', isPressure(p) && going);
-  const lab = { aim: p.human ? (kind === 'putt' ? 'Start the putt' : kind === 'chip' ? 'Start the chip' : 'Start the swing') : 'CPU reading it', power: 'Lock the power', return: 'Hit the green window!', swing: '' }[G.phase] || '';
+  const lab = { aim: p.human ? (kind === 'putt' ? 'Start the putt' : kind === 'chip' ? 'Start the chip' : 'Start the swing') : 'CPU reading it', power: 'Lock the power', return: 'Stop in the blue!', swing: '' }[G.phase] || '';
   const club = kind === 'putt' ? 'PUTT' : kind === 'chip' ? 'CHIP' : CLUBS[p.club].id; if (TB.key !== lab + club) { TB.key = lab + club; $('#tlab').textContent = lab; q('.tb-club').textContent = club; }
 }
 function press() {
