@@ -1101,7 +1101,7 @@ function drawBall(b) { // true 42.7 mm ball; a 2 px floor and a flight marker ke
 function drawTrail(tr) { ctx.fillStyle = G.spTrail || (G.pureTrail ? 'rgba(255,230,110,.95)' : 'rgba(255,255,255,.75)'); for (let i = 0; i < tr.length; i += 3) { const p = proj(tr[i][0], tr[i][1], tr[i][2]); if (p) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } }
 
 /* golfer + separate club layer + swing effect */
-const golferSheet = p => (['swing', 'flight', 'result'].includes(G.phase) ? G.shotKind === 'putt' : shotKind(p) === 'putt') && PUTT[p.name] || REAR[p.name];
+const golferSheet = p => (shotKind(p) !== 'putt' || ['swing', 'flight', 'result'].includes(G.phase) && G.shotKind !== 'putt') && powSheet(p) || (['swing', 'flight', 'result'].includes(G.phase) ? G.shotKind === 'putt' : shotKind(p) === 'putt') && PUTT[p.name] || REAR[p.name];
 const moodSrc = n => 'sprites/react/' + n.toLowerCase().replace(/ /g, '-') + '.png';
 function moodFrame(p) { // once the ball is down (or gone) he turns round and lets you know how he feels: fist pump, arms up, hands on head, head down
   if (G.phase !== 'result' || !MOOD[p.name] || settledId !== shotId) return -1; const d = p.strokes - hole().par, t = Math.floor(performance.now() / 260) % 2; if (p.holed) return p.strokes >= PICKUP ? 3 : d < 0 ? (settings.reduce ? 1 : t ? 1 : 0) : d === 0 ? 0 : d === 1 ? 3 : 3; return G.lastPen || (G.shotKind === 'putt' && G.shotFrom < yd(6)) ? 2 : -1; }
@@ -1135,10 +1135,10 @@ function golferPlacement(p) { // live during aim; frozen in the world once the s
 }
 function drawGolfer(lit) { // lit: a second pass at night, no shadow
   const p = curP(), pl = golferPlacement(p); if (!pl || pl.q.y > H + 120 || pl.q.y < -40) return;
-  const { R, q, k, ox, oy } = pl, f = R.frames[rearFrame(p)], L = hole().shadow || 1.8, Hpx = (SPR[p.name].Hm || ADULT_M) / MPR;
+  const { R, q, k, ox, oy } = pl, pw = R.pow, f = R.frames[pw === 'caddie' ? Math.max(0, powAt(POW_MS.caddie, performance.now() - DASH.racers[G.cur].powT)) : rearFrame(p)], S_ = R.sh || R, sf = pw === 'caddie' ? S_.frames[0] : S_.frames[rearFrame(p)], L = hole().shadow || 1.8, Hpx = (SPR[p.name].Hm || ADULT_M) / MPR;
   // shadow: the same silhouette laid on the turf toward the sun's shadow direction, projected through the camera
   const tip = projG(p.feet.x + SUN[0] * L * (SPR[p.name].Hm || ADULT_M), p.feet.y + SUN[1] * L * (SPR[p.name].Hm || ADULT_M));
-  if (tip && !lit) { const c = -(tip.x - q.x) / Hpx, d = -(tip.y - q.y) / Hpx; ctx.save(); ctx.globalAlpha = .34; ctx.setTransform(k, 0, c, d, q.x - k * R.pivot.x - c * R.pivot.y, q.y - d * R.pivot.y); ctx.drawImage(R.sil, f.x, f.y, f.width, f.height, 0, 0, f.width, f.height); ctx.restore(); }
+  if (tip && !lit) { const c = -(tip.x - q.x) / Hpx, d = -(tip.y - q.y) / Hpx; ctx.save(); ctx.globalAlpha = .34; ctx.setTransform(k, 0, c, d, q.x - k * S_.pivot.x - c * S_.pivot.y, q.y - d * S_.pivot.y); ctx.drawImage(S_.sil, sf.x, sf.y, sf.width, sf.height, 0, 0, sf.width, sf.height); ctx.restore(); }
   if (k === 1) ctx.drawImage(R.img, f.x, f.y, f.width, f.height, ox, oy, f.width, f.height);
   else ctx.drawImage(R.img, f.x, f.y, f.width, f.height, ox, oy, Math.max(1, Math.round(f.width * k)), Math.max(1, Math.round(f.height * k)));
 }
@@ -1211,7 +1211,7 @@ function drawHUD() {
     if (['aim', 'power', 'return', 'swing'].includes(G.phase)) drawMeter(p);
   }
   if (G.banner) { const b = G.banner, a = clamp(b.t / .2, 0, 1) * clamp((b.life - b.t) / .3, 0, 1); ctx.globalAlpha = a;
-    const sm = b.small ? wrapW(b.small, Math.floor((W - 24) / 8)) : [], n = Math.max(1, sm.length); ctx.font = '22px "Lilita One", sans-serif'; const bw = Math.min(W - 6, Math.max(ctx.measureText(b.big).width, ...sm.map(l => l.length * 8), 0) + 30), up = p && G.mode !== 'dash' && moodFrame(p) >= 0 ? 56 : 0; // leave room for the golfer's reaction
+    const sm = b.small ? wrapW(b.small, Math.floor((W - 24) / 8)) : [], n = Math.max(1, sm.length); ctx.font = '22px "Lilita One", sans-serif'; const bw = Math.min(W - 6, Math.max(ctx.measureText(b.big).width, ...sm.map(l => l.length * 8), 0) + 30), up = p && (G.mode === 'dash' ? G.phase === 'aim' && DASH.on && DASH.racers[G.cur].powFx : moodFrame(p) >= 0) ? 56 : 0; // leave room for the golfer's reaction
     plate(W / 2 - bw / 2, 106 - up, bw, b.small ? 38 + n * 12 : 34); chunk(b.big, W / 2, 110 - up, 22, b.col || '#ffd23f'); sm.forEach((l, i) => txt(l, W / 2, 140 - up + i * 12, 8, '#fff', 'center')); ctx.globalAlpha = 1; }
   if (G.phase === 'flyover') drawFlyoverLabels();
   if (p && G.mode !== 'dash' && !G.calib && ['aim', 'power', 'return'].includes(G.phase) && shotKind(p) === 'putt') try { drawGreenRead(p); } catch (e) { console.warn(e); }
@@ -2068,6 +2068,7 @@ function impactFx(p, shot) {
 }
 function landFx(e, b) {
   try { skLand(e, b); } catch (e2) { }
+  if (b.soft && !b.touched && e !== 'splash' && DASH.on) { b.touched = true; DASH.touch = { x: b.x, y: b.y, t: performance.now() }; }
   const t = typeAt(b.x, b.y), z = gz(b.x, b.y), c = DIRT[t] || DIRT[T.DESERT];
   if (e === 'splash') { burst(b.x, b.y, z, 30, ['#ffffff', '#bfe8f4', '#5fb4d8'], 2.6, 7, .11, .9); burst(b.x, b.y, z, 14, ['#e8fbff', '#8fd0e8'], 5, 2.5, .08, .6); }
   else if (e === 'sand') { fx('pebble2', b.x, b.y, z, { scale: .8 }); burst(b.x, b.y, z, 24, c, 3, 5, .12, .9); }
@@ -2711,14 +2712,22 @@ const fmtT0 = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) +
 const adjT = r => (r.finish != null ? r.finish : DASH.t) + STROKE_S * r.p.strokes;
 
 /* ---------- icons (drawn once, pixel style) ---------- */
-const PU_ICON = {};
-function puIcon(k) { if (PU_ICON[k]) return PU_ICON[k]; const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d'), R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
-  if (k === 'turbo') { R(6, 5, 12, 16, '#17121f'); R(7, 6, 10, 14, '#3fd04a'); R(9, 3, 6, 3, '#17121f'); R(10, 4, 4, 2, '#c8cee0'); R(11, 8, 3, 4, '#ffe680'); R(9, 11, 6, 2, '#ffe680'); R(10, 13, 3, 4, '#ffe680'); }
-  else if (k === 'sand') { R(4, 4, 16, 16, '#17121f'); R(5, 5, 14, 14, '#3a3448'); R(8, 8, 8, 8, '#17121f'); R(9, 9, 6, 6, '#c8cee0'); for (let i = 0; i < 4; i++) { R(5 + i * 4, 5, 2, 2, '#ffd27a'); R(5 + i * 4, 17, 2, 2, '#ffd27a'); } }
-  else if (k === 'caddie') { R(5, 3, 14, 18, '#17121f'); R(6, 4, 12, 16, '#e8f4ff'); R(8, 7, 2, 9, '#17121f'); R(10, 7, 5, 3, '#ff3a1a'); R(7, 16, 10, 2, '#7ae8ff'); R(15, 12, 2, 2, '#7ae8ff'); }
-  else if (k === 'steady') { R(6, 4, 12, 16, '#17121f'); R(7, 5, 10, 14, '#f4f0e6'); R(7, 5, 2, 7, '#d9cfbb'); R(10, 5, 2, 7, '#d9cfbb'); R(13, 5, 2, 7, '#d9cfbb'); R(7, 15, 10, 2, '#ffb04a'); }
-  else if (k === 'soft') { R(3, 9, 18, 9, '#17121f'); R(4, 10, 16, 7, '#ff9ad8'); R(5, 11, 14, 2, '#ffd6ee'); R(7, 6, 2, 3, '#17121f'); R(15, 6, 2, 3, '#17121f'); }
-  return (PU_ICON[k] = c.toDataURL()); }
+const puIcon = k => 'sprites/pow/icon-' + k + '.png';
+/* ---------- power-up art (tools/make_powerups.py): strips of six frames for each golfer, loaded when he joins a race ----------
+   rear: he uses it at the ball, seen from the shot camera (Steady Grip and Soft Landing run through his whole swing); front: the same for the CPU golfers; cart: him at the wheel, for the cut-in. */
+const POW_MS = { shot: [140, 110, 170, 60, 110, 410], caddie: [120, 140, 140, 140, 180, 280], cart: [130, 130, 110, 110, 110, 220], touch: [85, 90, 100, 120, 160] }, POWS = {}, POWI = {};
+const powAt = (L, ms) => { let i = 0, a = 0; for (; i < L.length; i++) { a += L[i]; if (ms < a) return i; } return -1; };
+function powImg(f) { if (POWI[f]) return POWI[f].naturalWidth ? POWI[f] : null; const im = POWI[f] = new Image(); im.src = 'sprites/pow/' + f + '.png'; return null; }
+function powLoad(n, human) { const id = n.toLowerCase().replace(/ /g, '-'); for (const k of ['caddie', 'steady', 'soft']) powImg(id + '-' + k + (human ? '-rear' : '-front')); if (human) for (const k of ['turbo', 'sand']) powImg(id + '-' + k + '-cart'); for (const k in PU) powImg('icon-' + k); powImg('touchdown'); }
+function powSheet(p) { // stands in for his swing sheet while the item is in play
+  if (G.mode !== 'dash' || !DASH.on) return null; const r = DASH.racers[G.cur], k = r && r.p === p && r.powFx; if (!k) return null; if (k === 'caddie' && (G.phase !== 'aim' || powAt(POW_MS.caddie, performance.now() - r.powT) < 0)) return null;
+  const R = REAR[p.name], im = R && powImg(p.name.toLowerCase().replace(/ /g, '-') + '-' + k + '-rear'); if (!im) return null; const id = p.name + k; if (POWS[id]) return POWS[id]; const P = { x: 72, y: 109 };
+  return (POWS[id] = { img: im, sh: R, pow: k, pivot: P, contact: { x: P.x + R.contact.x - R.pivot.x, y: P.y + R.contact.y - R.pivot.y }, frames: [0, 1, 2, 3, 4, 5].map(i => ({ x: i * 144, y: 0, width: 144, height: 128 })) }); }
+function drawPow() { // race extras over the course: the item popping up over a cart, Soft Landing's touchdown, and the driver cut-in
+  const now = performance.now(); if (DASH.touch) { const D = DASH.touch, i = powAt(POW_MS.touch, now - D.t), im = powImg('touchdown'), q = i >= 0 && projG(D.x, D.y); if (i < 0) DASH.touch = null; else if (q && im) { const w = clamp(Math.round(q.s * 5), 48, 144), k = w / 96; ctx.drawImage(im, i * 96, 0, 96, 56, Math.round(q.x - 48 * k), Math.round(q.y - 42 * k), w, Math.round(56 * k)); } }
+  for (const r of DASH.racers) { const t = (now - (r.popT || -9e9)) / 1000; if (t > 1) continue; const im = powImg('icon-' + r.popK), at = r.st === 'drive' || r.st === 'enter' ? r.cart : r.pos, q = im && projG(at.x, at.y, CART.h + .7); if (!q) continue; const k = clamp(q.s / 26, .35, 1.1) * (t < .12 ? t / .12 : 1); ctx.globalAlpha = clamp((1 - t) / .25, 0, 1); ctx.drawImage(im, Math.round(q.x - 20 * k), Math.round(q.y - 36 * k - 10 * Math.min(1, t * 2)), Math.round(40 * k), Math.round(36 * k)); ctx.globalAlpha = 1; }
+  const c = DASH.cut; if (c) { const ms = now - c.t, tot = 1250, im = powImg(c.f); if (ms > tot) DASH.cut = null; else if (im) { const i = powAt(POW_MS.cart, ms * .81), e = settings.reduce ? 1 : Math.min(1, ms / 130, (tot - ms) / 160), w = 138, h = 104, x = Math.round(5 - (1 - e) * (w + 12)), y = isPort() ? 152 : 92, col = PU[c.k].col; ctx.save(); ctx.fillStyle = '#17121f'; ctx.fillRect(x - 3, y - 3, w + 6, h + 22); ctx.fillStyle = col; ctx.fillRect(x - 1, y - 1, w + 2, h + 18); ctx.fillStyle = '#232a52'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+      ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.16)'; for (let k = 0; k < 9; k++) ctx.fillRect(x + w - ((ms * (.35 + k % 3 * .12) + k * 47) % (w + 60)), y + 6 + k * 11, 26 + k % 4 * 9, 2); ctx.drawImage(im, (i < 0 ? 5 : i) * 160, 0, 160, 116, x - 10, y - 4, 160, 116); ctx.restore(); txt(PU[c.k].name.toUpperCase(), x + w / 2, y + h + 5, 8, '#17121f', 'center', null); } } }
 
 /* ---------- setup ---------- */
 function dashCourseList(mode = DASH.mode) { const L = courseNow().holes, yds = i => toYd(Math.hypot(HOLES[i].pin[0], HOLES[i].pin[1])), best = L.filter(i => HOLES[i].par === 4).concat(L).sort((a, b) => (HOLES[a].par !== 4) - (HOLES[b].par !== 4) || Math.abs(yds(a) - 350) - Math.abs(yds(b) - 350)); return mode === 'cup' ? [...new Set(best)].slice(0, 3).sort((a, b) => a - b) : [best[0]]; }
@@ -2744,6 +2753,7 @@ function dashStartHole() {
     if (!r.human) { r.cpu = { wait: 1 + Math.random() * 2.2 + i * .35, skill: (p.g.power + p.g.accuracy + p.g.shortGame) / 3 }; }
     return r; });
   Object.assign(ball, newBall(DASH.racers[G.cur].p.x, DASH.racers[G.cur].p.y));
+  DASH.racers.forEach(r => powLoad(r.p.name, r.human)); DASH.cut = DASH.touch = null;
   DASH.boxes = dashBoxSpots(h).map((q, k) => ({ x: q[0], y: q[1], t: 0, gone: 0, ph: k * .7 }));
   DASH.blItems = DASH.blOn && itemsOn() ? dashBlSpots(h).map((q, k) => ({ x: q[0], y: q[1], kind: ['joint', 'bud', 'focus', 'mystery'][k % 4], taken: false })) : [];
   G.players.forEach(q => { q.item = null; q.hazy = 0; q.focus = 0; });
@@ -2784,7 +2794,7 @@ function dashHuman(r, dt) {
   else if (r.st === 'exit') { if (r.t > .4) { const d = Math.hypot(r.p.x - r.cart.x, r.p.y - r.cart.y); r.pos = { x: r.cart.x + Math.cos(r.cart.yaw) * 1.1, y: r.cart.y - Math.sin(r.cart.yaw) * 1.1 }; dashWalkTo(r, r.p.x, r.p.y, 'ball'); if (d > 60) banner('LONG WALK', 'PARK CLOSER NEXT TIME', 1, '#ff8a5a'); } }
   else if (r.st === 'drive') dashDriveInput(r, dt);
 }
-function dashToAim(r) { const p = r.p; r.st = 'shot'; r.walk = null; G.phase = 'aim'; Object.assign(ball, newBall(p.x, p.y)); p.feet = null; defaultSetup(p); frameFor(p); aimCamTarget(); M.P = 0; M.u = A0; M.launched = false; EST = null; syncControls(); dashSyncCtl();
+function dashToAim(r) { const p = r.p; r.powFx = null; r.st = 'shot'; r.walk = null; G.phase = 'aim'; Object.assign(ball, newBall(p.x, p.y)); p.feet = null; defaultSetup(p); frameFor(p); aimCamTarget(); M.P = 0; M.u = A0; M.launched = false; EST = null; syncControls(); dashSyncCtl();
   if (r.shotItem === 'caddie') banner('CADDIE CHIP', 'LANDING AREA SHOWN WITH WIND', 1, PU.caddie.col); }
 function dashWalkTo(r, x, y, then) { r.walk = { x, y, then }; r.st = 'walk'; r.t = 0; dashSyncCtl(); }
 function dashWalk(r, dt) { const w = r.walk, dx = w.x - r.pos.x, dy = w.y - r.pos.y, d = Math.hypot(dx, dy), sp = 3.1; // a brisk jog
@@ -2870,7 +2880,7 @@ function dashBoxesTick(dt) {
   for (const b of DASH.boxes) { b.t += dt; if (b.gone > 0) { b.gone -= dt; continue; }
     for (const r of DASH.racers) { if (r.st !== 'drive') continue; if (Math.hypot(r.cart.x - b.x, r.cart.y - b.y) > 1.9) continue;
       if (r.item) { if (r.human && !b.fullWarn) { b.fullWarn = true; banner('ITEM SLOT FULL', 'USE ' + dashItemName(r.item).toUpperCase() + ' FIRST', .8, '#c9d6ff'); } continue; }
-      r.item = PU_BAG[Math.floor(Math.random() * PU_BAG.length)]; b.gone = 9; b.fullWarn = false; if (r.human) { Snd.play('pickup'); banner('GOT ' + PU[r.item].name.toUpperCase(), PU[r.item].desc.toUpperCase(), 1.2, PU[r.item].col); dashSyncCtl(); } break; } }
+      r.item = PU_BAG[Math.floor(Math.random() * PU_BAG.length)]; b.gone = 9; b.fullWarn = false; r.popK = r.item; r.popT = performance.now(); if (r.human) { Snd.play('pickup'); banner('GOT ' + PU[r.item].name.toUpperCase(), PU[r.item].desc.toUpperCase(), 1.2, PU[r.item].col); dashSyncCtl(); } break; } }
   if (DASH.blOn && itemsOn()) for (const it of DASH.blItems) { if (it.taken) continue; for (const r of DASH.racers) { const at = r.st === 'drive' ? r.cart : r.pos; if (Math.hypot(at.x - it.x, at.y - it.y) > 1.6 || r.item) continue;
       it.taken = true; r.item = 'bl:' + it.kind; if (r.human) { Snd.play('pickup'); banner('GOT ' + ITEMS[it.kind].name.toUpperCase(), 'BACK LOT ITEM', 1.2, ITEMS[it.kind].col); dashSyncCtl(); } break; } }
 }
@@ -2881,10 +2891,10 @@ function dashUseItem(r) { // ITEM button / I / L3
   const shotReady = r.st === 'shot' && G.phase === 'aim' || !r.human && r.st === 'aim', driving = r.st === 'drive';
   if (when === 'drive' && !driving) { if (r.human) banner(PU[k].name.toUpperCase(), 'USE IT WHILE DRIVING', .9, '#c9d6ff'); return false; }
   if (when === 'shot' && !shotReady) { if (r.human) banner(dashItemName(k).toUpperCase(), 'USE IT WHEN YOU\'RE AT YOUR BALL', .9, '#c9d6ff'); return false; }
-  r.item = null;
+  r.item = null; if (PU[k]) { r.popK = k; r.popT = performance.now(); if (when === 'shot') { r.powFx = k; r.powT = r.popT; if (r.human) r.popT = null; } else if (r.human) { DASH.cut = { k, t: r.popT, f: r.p.name.toLowerCase().replace(/ /g, '-') + '-' + k + '-cart' }; r.popT = null; } }
   if (k.startsWith('bl:')) { r.p.item = k.slice(3); if (r.human) activateItem(r.p); else { const q = k.slice(3); if (q === 'joint' || q === 'bud') r.p.hazy = 2; else if (q === 'focus') r.p.focus = 1; r.p.item = null; } }
-  else if (k === 'turbo') { r.cart.turbo = 2.8; r.cart.boost = 1; r.cart.v = Math.max(r.cart.v, 8); dashBoostFx(r, true); if (r.human) banner('TURBO BATTERY!', 'SUPER BOOST + FULL TANK', .9, PU.turbo.col); }
-  else if (k === 'sand') { r.cart.sand = 5.5; if (r.human) { Snd.play('kitem'); banner('SAND TIRES', 'ROUGH AND SAND DON\'T SLOW YOU · 5s', 1, PU.sand.col); } }
+  else if (k === 'turbo') { r.cart.turbo = 2.8; r.cart.boost = 1; r.cart.v = Math.max(r.cart.v, 8); dashBoostFx(r, true); }
+  else if (k === 'sand') { r.cart.sand = 5.5; if (r.human) { Snd.play('kitem'); } }
   else { r.shotItem = k; if (k === 'steady') r.p.dashSteady = true; EST = null; if (r.human) { Snd.play('kitem'); banner(PU[k].name.toUpperCase(), PU[k].desc.toUpperCase(), 1.1, PU[k].col); } }
   if (r.human) dashSyncCtl(); return true;
 }
@@ -2897,14 +2907,14 @@ function withPlayer(p, fn) { const save = { cur: G.cur, aim: G.aim, tgt: G.tgt, 
 function dashCpu(r, dt) {
   const c = r.cpu, p = r.p; r.t += dt;
   if (r.st === 'tee' || r.st === 'aim') {
-    if (!c.plan) { c.plan = withPlayer(p, () => { defaultSetup(p); if (r.item && dashItemWhen(r.item) === 'shot' && Math.random() < .85) dashUseItem(Object.assign(r, { st: 'aim' })); const pl = planCPU0(p); pl.puttMax = G.puttMax; return pl; }); r.st = 'aim'; r.face = c.plan.yaw; c.wait = Math.max(c.wait || 0, .9 + Math.random() * .9); }
+    if (!c.plan) { r.powFx = null; c.plan = withPlayer(p, () => { defaultSetup(p); if (r.item && dashItemWhen(r.item) === 'shot' && Math.random() < .85) dashUseItem(Object.assign(r, { st: 'aim' })); const pl = planCPU0(p); pl.puttMax = G.puttMax; return pl; }); r.st = 'aim'; r.face = c.plan.yaw; c.wait = Math.max(c.wait || 0, .9 + Math.random() * .9); }
     c.wait -= dt; if (c.wait <= 0) { r.st = 'swing'; r.t = 0; r.lastStand = { x: r.pos.x, y: r.pos.y }; } return; }
   if (r.st === 'swing') { if (r.t >= .42 && !c.launched) { c.launched = true; const pl = c.plan;
       withPlayer(p, () => { p.club = pl.club; p.low = pl.low; G.puttMax = pl.puttMax || G.puttMax; G.tgt = pl.tgt; const kind = shotKind(p, pl.club, pl.tgt);
         p.prevX = p.x; p.prevY = p.y; p.prevLie = p.lie; const shot = resolveShot(p, kind, pl.execP, pl.execE, pl.yaw, false); r.ball = newBall(p.x, p.y); r.ball.putt = !!shot.putt; r.ball.trail = [];
         launchBall(r.ball, shot, wind()); dashOnLaunch(r, r.ball); p.strokes++; p.teed = true; if (kind === 'full' && p.hazy > 0) p.hazy--; if (kind === 'full') p.focus = 0; });
       r.st = 'flight'; r.t = 0; c.settle = 0; } return; }
-  if (r.st === 'flight') { const b = r.ball; let acc = dt; while (acc > 1e-6) { const h = Math.min(acc, 1 / 120); stepBall(b, h, COURSE, null); acc -= h; if (b.mode === 'rest' || b.mode === 'cup' || b.t > 40) break; } if (b.t > 40) b.mode = 'rest';
+  if (r.st === 'flight') { const b = r.ball; let acc = dt; while (acc > 1e-6) { const h = Math.min(acc, 1 / 120); stepBall(b, h, COURSE, null); acc -= h; if (b.soft && b.land && !b.touched) { b.touched = true; if (!DASH.touch) DASH.touch = { x: b.land[0], y: b.land[1], t: performance.now() }; } if (b.mode === 'rest' || b.mode === 'cup' || b.t > 40) break; } if (b.t > 40) b.mode = 'rest';
     if (b.mode === 'rest' || b.mode === 'cup') { c.settle += dt; if (c.settle > .45) dashCpuSettle(r); } return; }
   if (r.st === 'walk') { if (dashWalk(r, dt)) { if (r.walk.then === 'cart') { r.st = 'enter'; r.t = 0; } else { r.st = 'tee'; c.plan = null; c.launched = false; c.wait = .4; } } return; }
   if (r.st === 'enter') { if (r.t > .55) { r.st = 'drive'; r.t = 0; r.cpu.driveT = 0; dashCpuRoute(r); } return; }
@@ -3011,6 +3021,7 @@ function dashDrawCart(r, p, inCart) { const c = r.cart; if (p.z < 5.5 && G.phase
   if (c.turbo > 0 && Math.random() < .7) emit(c.x - Math.sin(c.yaw) * 1.3, c.y - Math.cos(c.yaw) * 1.3, gz(c.x, c.y) + .3, (Math.random() - .5), (Math.random() - .5), .3, .35, .1, Math.random() < .5 ? '#7ae06a' : '#ffffff', 0);
 }
 function dashDrawGolfer(r, p) { const W_ = LOTSPR && LOTSPR.walk[r.p.name];
+  if (r.powFx && !r.human && ['swing', 'aim', 'tee', 'flight'].includes(r.st)) { const ca = r.powFx === 'caddie', i = ca ? powAt(POW_MS.caddie, performance.now() - r.powT) : r.st === 'swing' ? Math.max(0, powAt(POW_MS.shot, r.t * 1000)) : r.st === 'flight' ? 5 : 0, im = i >= 0 && !(ca && r.st === 'flight') && powImg(r.p.name.toLowerCase().replace(/ /g, '-') + '-' + r.powFx + '-front'); if (im) { const k = p.s * MPF; if (256 * k < 3) return; ctx.drawImage(im, i * 288, 0, 288, 256, Math.round(p.x - 144 * k), Math.round(p.y - 218 * k), Math.round(288 * k), Math.round(256 * k)); return; } }
   if ((r.st === 'swing' || r.st === 'aim' || r.st === 'tee' || r.st === 'flight') && FRONT_SWING) { const fg = FRONT_SWING.golfers.find(g => g.name === r.p.name), im = FS_IMG[r.p.name];
     if (fg && !im && !FS_IMG['_' + r.p.name]) { FS_IMG['_' + r.p.name] = 1; const i2 = new Image(); i2.onload = () => { FS_IMG[r.p.name] = i2; }; i2.src = 'sprites/' + fg.sheet; }
     if (fg && im) { const ms = r.st === 'swing' ? r.t * 1000 : r.st === 'flight' ? 2000 : 0; let i = 0, acc = 0; if (ms > 0) { for (i = 0; i < fg.frames.length - 1; i++) { acc += fg.frames[i].durationMs; if (ms < acc) break; } }
@@ -3029,7 +3040,7 @@ function dashDrawBox(b, p) { const s = Math.max(4, Math.round(.95 * p.s)), bob =
 
 /* ---------- HUD + controls ---------- */
 const dashHold = { gas: false, brake: false, l: false, r: false, hb: false, boost: false }, padDash = { gas: false, brake: false, hb: false, steer: 0, boost: false }, dashTouch = { on: false, id: null, steer: 0, x: 0, y: 0 };
-function dashHud() { if (!DASH.on) return; const me = DASH.racers[G.cur]; if (!me) return; const el = $('#dashHud');
+function dashHud() { if (!DASH.on) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); try { drawPow(); } catch (e) { console.warn(e); } ctx.restore(); const me = DASH.racers[G.cur]; if (!me) return; const el = $('#dashHud');
   if (DASH.count > 0) { const n = Math.ceil(DASH.count); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const s = 1 + (DASH.count % 1) * .6; ctx.translate(W / 2, OY + PH * .6); ctx.scale(s, s); chunk(String(n), 0, -20, 44, '#ffd23f'); ctx.restore(); }
   // minimap with every golfer, ball and item box
   try { const C = COURSE, pt = isPort(), M_ = pt ? { mm: C.mm, mw: C.mmW, mh: C.mmH } : C.mmBig, mw = M_.mw, mh = M_.mh, mx = W - 6 - mw, my = pt ? (() => { const st = $('#stage').getBoundingClientRect(), ur = $('#hud .ur').getBoundingClientRect(), u = st.width / W; return Math.round((Math.max(ur.bottom, st.top + 110) - st.top) / u) + 6; })() : OY + 56, sc = mw / C.mb.w; if (G.phase !== 'aim' || pinFar()) {
