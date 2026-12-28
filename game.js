@@ -43,15 +43,19 @@ const Snd = {
     } catch (e) { this.ctx = null; }
   },
   apply() { if (!this.ctx) return; const m = settings.mute ? 0 : 1; this.sfx.gain.value = settings.sfx ? .5 * m : 0; this.mus.gain.value = settings.music ? (this.amb ? .05 : .14) * m : 0; this.trackSync(); if (this.ambG) this.ambG.gain.value = this.amb && !settings.mute && settings.sfx ? .22 : 0; if (this.windG) this.setEnv(this.env); },
-  /* Soundtrack: the Bluenote '96 live set streams under everything (replaces the chiptune loop); it picks up where it left off. */
+  /* Soundtrack: the Blue Note live set, cut into its 16 songs (tools/cut_mix.py). They play in order and pick up where they left off. */
   track: null, trackOk: false, open: false, // open: loading is done, so music may play
   /* As soon as loading ends. Browsers can refuse sound until the first tap: 'blocked' tells the loading screen to ask for one. */
   async musicStart() { this.open = true; this.trackInit(); const a = this.track; if (!a || !settings.music || settings.mute || G.mute || document.hidden) return 'off'; a.volume = .55; return Promise.race([a.play().then(() => 'on', e => e && e.name === 'NotAllowedError' ? 'blocked' : 'off'), new Promise(q => setTimeout(q, 900, 'slow'))]); },
-  trackInit() { if (this.track) return; const a = new Audio(); a.src = 'music/bluenote-1996.mp3'; a.loop = true; a.preload = 'auto'; this.track = a;
-    a.addEventListener('playing', () => { this.trackOk = true; }); a.addEventListener('error', () => { this.trackOk = false; this.track = null; });
-    a.addEventListener('loadedmetadata', () => { const t = +store.get('gfTrackT', 0) || 0; a.currentTime = t > 2 && t < a.duration - 5 ? t : 2; }); // the recording opens with two silent seconds
-    setInterval(() => { if (this.track && !this.track.paused) store.set('gfTrackT', Math.floor(this.track.currentTime)); }, 5000);
+  TRACKS: 16, no: 0, bad: 0, // no: which song is on; bad: songs in a row that would not load
+  trackInit() { if (this.track) return; const a = new Audio(), sv = store.get('gwt:track', null) || {}; a.preload = 'auto'; this.track = a; this.no = clamp(Math.floor(+sv.i || 0), 0, this.TRACKS - 1); let from = +sv.t || 0;
+    a.addEventListener('playing', () => { this.trackOk = true; this.bad = 0; }); a.addEventListener('ended', () => this.trackGo(1)); a.addEventListener('error', () => { this.trackOk = false; if (++this.bad < 3) setTimeout(() => this.trackGo(1), 1500); });
+    a.addEventListener('loadedmetadata', () => { if (from > 2 && from < a.duration - 5) a.currentTime = from; from = 0; }); this.trackLoad();
+    setInterval(() => { if (!a.paused) this.trackSave(); }, 5000);
     document.addEventListener('visibilitychange', () => this.trackSync()); },
+  trackLoad() { this.track.src = 'music/track-' + String(this.no + 1).padStart(2, '0') + '.mp3'; const l = $('#trkNo'); if (l) l.textContent = `Song ${this.no + 1} of ${this.TRACKS}`; },
+  trackSave() { store.set('gwt:track', { i: this.no, t: Math.floor(this.track.currentTime) }); },
+  trackGo(d) { if (!this.track) return; this.no = (this.no + d + this.TRACKS) % this.TRACKS; this.trackLoad(); store.set('gwt:track', { i: this.no, t: 0 }); this.trackSync(); },
   trackSync() { const a = this.track; if (!a || !this.open) return; const on = settings.music && !settings.mute && !G.mute && !document.hidden;
     a.volume = this.amb ? .18 : .55; if (on && a.paused) a.play().catch(() => { }); else if (!on && !a.paused) a.pause(); },
   ambStart() { if (!this.ctx) return; this.amb = true; this.trackSync(); if (this.windG) this.setEnv(this.env); if (!this.ambG) { const c = this.ctx, n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * .985 + (Math.random() * 2 - 1) * .1; a[i] = v; }
@@ -3032,7 +3036,7 @@ function bind() { bindOpts(); syncAura();
   $('#rGo').onclick = () => { Snd.play('ui'); closeOv(); resumeTournament(store.get(TKEY, null)); };
   $('#rNew').onclick = () => { Snd.play('ui'); store.del(TKEY); closeOv(); modeMap('play'); };
   $('#tFull').onclick = $('#mFull').onclick = () => { Snd.play('ui'); fullAsked = true; goFull(); }; syncFull();
-  $('#tSfx').onclick = $('#mSfx').onclick = () => toggle('sfx'); $('#tMus').onclick = $('#mMus').onclick = () => toggle('music');
+  $('#tSfx').onclick = $('#mSfx').onclick = () => toggle('sfx'); $('#tMus').onclick = $('#mMus').onclick = () => toggle('music'); [['#trkP', -1], ['#trkN', 1]].forEach(([q, d]) => { $(q).onclick = () => { Snd.play('tick'); Snd.bad = 0; if (d < 0 && Snd.track && Snd.track.currentTime > 4) Snd.track.currentTime = 0; else Snd.trackGo(d); if (!settings.music) toggle('music'); }; });
   $('#bMute').onclick = $('#mMute').onclick = () => toggle('mute'); $('#mReduce').onclick = () => toggle('reduce'); $('#mLive').onclick = () => toggle('liveSky'); $('#mLight').onclick = () => { LT_.cap = 2; toggle('light'); };
   $('#bSpecial').onclick = toggleSpecial; $('#bItem').onclick = () => { if (G.mode === 'dash' && DASH.on) dashUseItem(DASH.racers[G.cur]); else activateItem(curP()); };
   $('#bRange').onclick = () => { G.range = !G.range; Snd.play('tick'); syncControls(); };
