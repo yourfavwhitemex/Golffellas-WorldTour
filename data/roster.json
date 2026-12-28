@@ -1,5 +1,5 @@
 {
-  "note": "Fictional arcade ratings, 1-10 scale, 35 points per golfer. Single source for character select AND shot calculations.",
+  "note": "Fictional arcade ratings, 1-10 scale, 35 points per golfer except Joel, the best player in the crew. Single source for character select AND shot calculations.",
   "stats": [
     {
       "key": "power",
@@ -193,17 +193,18 @@
     },
     {
       "name": "Joel",
-      "power": 6,
-      "accuracy": 7,
-      "shortGame": 7,
-      "putting": 9,
-      "nerves": 6,
-      "style": "Long putt specialist. If he can see it, he can make it.",
+      "power": 8,
+      "accuracy": 9,
+      "shortGame": 8,
+      "putting": 10,
+      "nerves": 9,
+      "style": "Best player in the crew, when he shows up.",
       "special": {
         "id": "tiger-read",
         "name": "Tiger Read",
         "desc": "Use it on one putt from the green. Shows the full break at the power you pick, and the perfect timing window is 20% wider."
-      }
+      },
+      "shows": 0.12
     }
   ],
   "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."
