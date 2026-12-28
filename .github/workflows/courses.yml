@@ -13,13 +13,13 @@ concurrency: { group: courses }
 jobs:
   courses:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: node tools/fetch_courses.mjs
-        timeout-minutes: 100
+        timeout-minutes: 180
         continue-on-error: true
       - name: Save what arrived
         env: { GH_TOKEN: '${{ github.token }}' }

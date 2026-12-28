@@ -23,7 +23,7 @@ window.ENV = (() => {
   function climate(C, lat) {
     const T = C.t, P = C.p, ann = T.reduce((a, b) => a + b) / 12, rain = P.reduce((a, b) => a + b), lo = Math.min(...T), hi = Math.max(...T), sum = lat >= 0 ? [3, 4, 5, 6, 7, 8] : [9, 10, 11, 0, 1, 2], win = [...Array(12).keys()].filter(m => !sum.includes(m)), ps = sum.reduce((a, m) => a + P[m], 0) / (rain || 1);
     if (hi < 10) return 'tundra'; const th = 20 * ann + (ps >= .7 ? 280 : ps >= .3 ? 140 : 0); if (rain < th * .5) return 'desert'; if (rain < th) return 'steppe'; if (lo >= 18) return 'tropical';
-    const warm = T.filter(t => t >= 10).length, sMin = Math.min(...sum.map(m => P[m])), wMax = Math.max(...win.map(m => P[m])); if (warm < 4) return 'boreal'; if (lo <= -3) return 'contin'; if (sMin < 40 && sMin < wMax / 3) return 'med'; if (hi >= 22 && lo > 2) return 'subtrop'; return 'temperate';
+    const warm = T.filter(t => t >= 10).length, sMin = Math.min(...sum.map(m => P[m])), wMax = Math.max(...win.map(m => P[m])); if (warm < 4) return 'boreal'; if (lo <= -3) return 'contin'; const dry = sum.slice(2, 5).concat(sum[1], sum[5]).reduce((a, m) => a + P[m], 0) / 5, wet = win.reduce((a, m) => a + P[m], 0) / 6; if (sMin < 40 && sMin < wMax / 3 && dry < wet * .6) return 'med'; /* one dry month in a wet summer is not a Mediterranean climate */ if (hi >= 22 && lo > 2) return 'subtrop'; return 'temperate';
   }
   function guess(la, lo) { const a = Math.abs(la); // no climate data: go by the map
     if (inb(la, lo, 22, 37, -118, -103) || inb(la, lo, 14, 34, -17, 60) || inb(la, lo, -31, -19, 114, 142) || inb(la, lo, -30, -15, -76, -68)) return 'desert';
@@ -41,7 +41,7 @@ window.ENV = (() => {
     const lf = o.leaf; if (lf && k.wood) { const t = lf.n + lf.b + lf.p; if (t > 2) { if (lf.p > t * .4) E.trees = ['palm']; else if (lf.n > t * .75) E.trees = E.trees.filter(x => /pine|spruce|cypress|monterey|umbrella/.test(x)).concat(id === 'boreal' || id === 'contin' ? 'spruce' : 'pine'); else if (lf.b > t * .85) E.trees = E.trees.filter(x => /oak|birch|gum|banyan/.test(x)).concat(E.trees.some(x => /oak|birch|gum|banyan/.test(x)) ? [] : ['oak']); } }
     const m = (new Date().getMonth() + s) % 12, tm = o.clim ? o.clim.t[new Date().getMonth()] : null; E.season = !/^(temperate|contin|boreal)$/.test(id) ? '' : (m === 9 || m === 10) && (tm == null || tm < 14) ? 'fall' : (tm != null ? tm < 5 : m === 11 || m < 2) && (m > 9 || m < 4) ? 'winter' : ''; return E;
   }
-  function pick(o) { let id = o.force || (o.clim ? climate(o.clim, o.lat) : guess(o.lat, o.lon)); if (!o.force && o.coast && /^(temperate|boreal|tundra)$/.test(id) && (o.lat > 49 || o.lat < -38)) id = 'links'; return make(K[id] ? id : 'temperate', o); }
+  function pick(o) { let id = o.force || (o.clim ? climate(o.clim, o.lat) : guess(o.lat, o.lon)); if (!o.force && id === 'steppe' && inb(o.lat, o.lon, 27, 34.4, -114.6, -109)) id = 'desert'; if (!o.force && o.coast && /^(temperate|boreal|tundra)$/.test(id) && (o.lat > 49 || o.lat < -38) || !o.force && o.coast && /^(med|temperate|contin|boreal)$/.test(id) && Math.max(...(o.clim ? o.clim.t : [99])) < (id === 'med' ? 19 : 22) && (id === 'med' ? Math.abs(o.lat) > 38 : /\b(links|dunes)\b/i.test(o.name || ''))) id = 'links'; return make(K[id] ? id : 'temperate', o); }
   /* ---------- ground ---------- */
   const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const ground = E => (E.gc || (E.gc = E.ground.map(hx)));

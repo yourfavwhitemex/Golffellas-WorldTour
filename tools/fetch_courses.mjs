@@ -19,15 +19,17 @@ for (const f of ['env.js', 'whole.js', 'world.js', 'tour.js']) vm.runInThisConte
 const { WORLD, TOUR } = globalThis, again = process.argv.includes('--again') ? (process.argv[process.argv.indexOf('--again') + 1] || '').toLowerCase() : null;
 const index = read('index.json', []), report = [], hold = () => { try { return Math.min(...['overpass-api.de', 'overpass.private.coffee'].map(k => (JSON.parse(kv.get('gwt:mapLimit') || '{}')[k] || 0) - Date.now())); } catch { return 0; } };
 const slug = s => s.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
-fs.mkdirSync(OUT, { recursive: true }); let stop = false;
-for (const p of TOUR.STOPS) {
-  const have = index.findIndex(q => q.stop === p.name && fs.existsSync(path.join(OUT, q.file))); if (have >= 0 && !(again && p.name.toLowerCase().includes(again))) continue;
+fs.mkdirSync(OUT, { recursive: true }); for (let i = index.length - 1; i >= 0; i--) if (!TOUR.STOPS.some(p => p.name === index[i].stop)) { fs.rmSync(path.join(OUT, index[i].file), { force: true }); index.splice(i, 1); }
+write('index.json', index); let stop = false; const START = Date.now(), LATE = 165 * 60000, fresh = e => e.q === 2; // q 2: fetched with full boundaries
+const rankOf = p => { const e = index.find(q => q.stop === p.name); return !e ? 0 : e.t === 'N' ? 1 : e.t === 'R' ? 2 : 3; }; // missing courses first
+for (let pass = 0; pass < 2; pass++) for (const p of TOUR.STOPS.slice().sort((a, b) => rankOf(a) - rankOf(b))) { if (pass && !report.some(r => r.stop === p.name && r.error)) continue;
+  const have = index.findIndex(q => q.stop === p.name && fs.existsSync(path.join(OUT, q.file))); if (have >= 0 && (pass || !(again && p.name.toLowerCase().includes(again))) && fresh(index[have])) continue; if (Date.now() - START > LATE) stop = true; { const i = report.findIndex(r => r.stop === p.name); if (i >= 0) { if (stop) continue; report.splice(i, 1); } }
   if (stop) { report.push({ stop: p.name, error: 'not tried' }); continue; }
-  let err = '', saw = []; for (let k = 0; k < 3; k++) { err = ''; try {
-    const c = await WORLD.resolve(p, null, L => saw = L.slice(0, 8).map(q => q.name + ' ' + q.t + q.id)), M = await WORLD.fetchCourse(c); if (!M.holes.length && !M.outline) throw new Error('empty'); M.name = p.name; M.where = p.where;
-    const W = WORLD.routes(M), e = { stop: p.name, file: slug(p.name) + '.json', t: c.t, id: c.id, lat: c.lat, lon: c.lon, osm: c.name, rounds: W.map(r => [r.grp || '', r.h.length]), fair: M.fair.length, green: M.green.length, extras: [M.elev, M.clim, M.skyline].map(v => v ? 1 : 0).join('') };
+  let err = '', saw = []; for (let k = 0; k < 1; k++) { err = ''; try {
+    const old = have >= 0 && (index[have].t !== 'N' || p.name === 'Bethpage Black Course') ? index[have] : null, c = old ? { t: old.t, id: old.id, name: old.osm, where: p.where, lat: old.lat, lon: old.lon } : await WORLD.resolve(p, null, L => saw = L.slice(0, 8).map(q => q.name + ' ' + q.t + q.id)), M = await WORLD.fetchCourse(c); if (!M.holes.length && !M.outline) throw new Error('empty'); M.name = p.name; M.where = p.where;
+    const W = WORLD.routes(M), e = { stop: p.name, file: slug(p.name) + '.json', q: 2, t: c.t, id: c.id, lat: c.lat, lon: c.lon, osm: c.name, rounds: W.map(r => [r.grp || '', r.h.length]), fair: M.fair.length, green: M.green.length, extras: [M.elev, M.clim, M.skyline].map(v => v ? 1 : 0).join('') };
     write(e.file, M); if (have >= 0) index[have] = e; else index.push(e); write('index.json', index); report.push({ stop: p.name, osm: c.name, saw }); console.log('saved', p.name, '<-', c.name, JSON.stringify(e.rounds), e.extras); break;
   } catch (x) { err = x.message; console.log('  ', p.name, x.message); if (err === 'empty' || err === 'too big' || err === 'not found') break; const h = hold(); if (h > 6e5) { stop = true; console.log('Both map servers asked us to stop. Run again later.'); break; } await wait(GAP ? Math.max(30000, h + 15000) : 0); } }
-  if (err) report.push({ stop: p.name, error: err, saw });
+  if (err) report.push({ stop: p.name, error: err, saw }); write('report.json', report);
 }
 write('report.json', report); console.log(index.length + ' of ' + TOUR.STOPS.length + ' famous courses saved');

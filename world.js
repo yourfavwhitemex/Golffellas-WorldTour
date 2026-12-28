@@ -44,28 +44,28 @@ window.WORLD = (() => {
   let list = null; const kept = async f => { if (!list) list = getJSON('data/courses/index.json', 9000).catch(() => { list = null; return []; }); return (await list).find(f); };
   async function resolve(p, note, saw) { // a famous stop is a name and a spot: ask the map which course that is
     if (p.ref) return p.ref; if (!saw) { const K = await kept(q => q.stop === p.name); if (K) return { t: K.t, id: K.id, name: K.stop, where: p.where, lat: K.lat, lon: K.lon }; }
-    const words = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').split(' ').filter(w => (w.length > 2 || /^\d+$/.test(w)) && !/^(golf|club|course|links|the|and|country)$/.test(w)), W = words(p.name), score = c => words(c.name).filter(w => W.includes(w)).length;
+    const words = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').split(' ').filter(w => (w.length > 2 || /^\d+$/.test(w)) && !/^(golf|club|course|links|the|and|country)$/.test(w)), W = words(p.name), all = s => s.toLowerCase().split(/[^a-z0-9]+/), A = all(p.name), hit = c => words(c.name).filter(w => W.includes(w)).length, score = c => { const h = hit(c); return h ? h + (c.t === 'N' ? 0 : .3) + .1 * all(c.name).filter(w => /^(golf|club|course|links|country)$/.test(w) && A.includes(w)).length : 0; }; // a drawn boundary beats a bare point
     let L = []; try { L = await near(p.lat, p.lon, 7, note); } catch (e) { if (saw) throw e; } let c = L.slice().sort((a, b) => score(b) - score(a) || a.d - b.d)[0];
     if (!c || !score(c)) { const S = await search(p.name, note); c = S.filter(q => Math.hypot(q.lat - p.lat, q.lon - p.lon) < 1.5).sort((a, b) => score(b) - score(a))[0] || c || S[0]; L = L.concat(S); }
     if (saw) saw(L); if (!c) throw new Error('not found'); return Object.assign({}, c, { where: p.where || c.where }); }
   /* ---------- loading and trimming its map ---------- */
   function rings(e) { // closed rings of a way or multipolygon, as [lat, lon] lists; outers and inners together (filled even-odd)
-    const g = a => (a || []).filter(Boolean).map(p => [p.lat, p.lon]); if (e.type === 'way') { const r = g(e.geometry); return r.length > 2 ? [r] : []; }
+    const g = a => (a || []).filter(Boolean).map(p => [p.lat, p.lon]); const shut = r => r.length > 3 && Math.abs(r[0][0] - r[r.length - 1][0]) < 2e-5 && Math.abs(r[0][1] - r[r.length - 1][1]) < 2e-5; if (e.type === 'way') { const r = g(e.geometry); return shut(r) ? [r] : []; } // an open line is not a shape: filling one floods the course
     const parts = (e.members || []).filter(m => m.type === 'way' && m.geometry).map(m => g(m.geometry)).filter(r => r.length > 1), same = (a, b) => Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7, out = [];
-    while (parts.length) { let r = parts.pop(), go = true; while (go && !same(r[0], r[r.length - 1])) { go = false; for (let i = 0; i < parts.length; i++) { const p = parts[i], e1 = r[r.length - 1]; if (same(p[0], e1)) r = r.concat(p.slice(1)); else if (same(p[p.length - 1], e1)) r = r.concat(p.slice().reverse().slice(1)); else continue; parts.splice(i, 1); go = true; break; } } if (r.length > 2) out.push(r); }
+    while (parts.length) { let r = parts.pop(), go = true; while (go && !same(r[0], r[r.length - 1])) { go = false; for (let i = 0; i < parts.length; i++) { const p = parts[i], e1 = r[r.length - 1]; if (same(p[0], e1)) r = r.concat(p.slice(1)); else if (same(p[p.length - 1], e1)) r = r.concat(p.slice().reverse().slice(1)); else continue; parts.splice(i, 1); go = true; break; } } if (shut(r)) out.push(r); }
     return out;
   }
-  const SHELF = 'gwt-courses-2', shelfKey = c => 'https://course.local/' + c.t + c.id, shelf = async () => { try { return window.caches ? await caches.open(SHELF) : null; } catch (e) { return null; } };
+  const SHELF = 'gwt-courses-3', shelfKey = c => 'https://course.local/' + c.t + c.id, shelf = async () => { try { return window.caches ? await caches.open(SHELF) : null; } catch (e) { return null; } };
   async function load(c, note) { const S = await shelf(); if (S) try { const h = await S.match(shelfKey(c)); if (h) { const M = await h.json(); if (M.v === 2 && Date.now() - (M.at || 0) < 90 * 864e5) return M; } } catch (e) { }
     let M = null; const K = await kept(q => q.t === c.t && q.id === c.id); if (K) try { M = await getJSON('data/courses/' + K.file, 20000); } catch (e) { }
     if (!M) M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
   async function fetchCourse(c, note) {
     const T_ = { N: 'node', W: 'way', R: 'rel' }[c.t], cos = Math.cos(c.lat * Math.PI / 180); note && note('Finding the course on the map…');
-    let s, w, n, e, outline = null; if (T_ !== 'node') { const o = (await overpass(`[out:json][timeout:30];${T_}(${c.id});out tags geom;`, note))[0]; outline = o && rings(o); if (outline && !outline.length) outline = null; }
+    let s, w, n, e, outline = null; if (T_ !== 'node') { const o = (await overpass(`[out:json][timeout:30];${T_}(${c.id});out geom;`, note))[0]; outline = o && rings(o); if (outline && !outline.length) outline = null; }
     if (outline) { const p = outline.flat(); s = Math.min(...p.map(q => q[0])); n = Math.max(...p.map(q => q[0])); w = Math.min(...p.map(q => q[1])); e = Math.max(...p.map(q => q[1])); if ((n - s) * 111 > 9 || (e - w) * 111 * cos > 9) throw new Error('too big'); }
-    else { s = c.lat - .009; n = c.lat + .009; w = c.lon - .009 / cos; e = c.lon + .009 / cos; }
+    else { s = c.lat - .013; n = c.lat + .013; w = c.lon - .013 / cos; e = c.lon + .013 / cos; }
     const pad = .0014, bb = [s - pad, w - pad / cos, n + pad, e + pad / cos].map(v => v.toFixed(5)).join(','); note && note('Pulling holes, greens, bunkers and water…');
-    const el = await overpass(`[out:json][timeout:40][maxsize:134217728][bbox:${bb}];(way[golf];rel[golf];way[natural~"^(water|coastline|wood|sand|beach)$"];rel[natural=water];way[landuse=forest];way[waterway~"^(river|stream|canal)$"];way[golf_cart~"^(yes|designated)$"];);out tags geom;node[natural=tree];out 1500;way[building];out ids center 500;`, note);
+    const el = await overpass(`[out:json][timeout:40][maxsize:134217728][bbox:${bb}];(way[golf];rel[golf];way[natural~"^(water|coastline|wood|sand|beach)$"];rel[natural=water];way[landuse=forest];way[waterway~"^(river|stream|canal)$"];way[golf_cart~"^(yes|designated)$"];);out geom;node[natural=tree];out 1500;way[building];out ids center 500;`, note);
     const la0 = (s + n) / 2, lo0 = (w + e) / 2, kx = 111320 * Math.cos(la0 * Math.PI / 180) * YD, ky = 110950 * YD, XY = p => [Math.round((p[1] - lo0) * kx * 10) / 10, Math.round((p[0] - la0) * ky * 10) / 10]; // local yards, x east, y north
     const M = { v: 2, leaf: { n: 0, b: 0, p: 0 }, clim: null, skyline: null, id: c.t + c.id, name: c.name, where: c.where || '', lat: la0, lon: lo0, outline: outline ? outline.map(r => r.map(XY)) : null, holes: [], fair: [], green: [], tee: [], sand: [], water: [], wood: [], path: [], stream: [], coast: [], trees: [], houses: [], elev: null };
     for (const q of el) { const t = q.tags || {}, g = t.golf; { const d = [t.leaf_type, t.genus, t.species, t['genus:en'], t['species:en']].join(' ').toLowerCase(), w8 = q.type === 'node' ? 1 : 3; if (q.type === 'node' || t.natural === 'wood' || t.landuse === 'forest') { if (/palm|phoenix|washingtonia|arecaceae|cocos/.test(d)) M.leaf.p += w8; else if (/needle|pinus|picea|abies|pine|spruce|cedar|cupress/.test(d)) M.leaf.n += w8; else if (/broad|quercus|acer|betula|oak|maple|birch|eucal/.test(d)) M.leaf.b += w8; } }
@@ -75,6 +75,7 @@ window.WORLD = (() => {
       else if (g === 'fairway') poly('fair'); else if (g === 'green') poly('green'); else if (g === 'tee') { if (q.type === 'way') poly('tee'); } else if (g === 'bunker' || (!g && (t.natural === 'sand' || t.natural === 'beach'))) poly('sand');
       else if (/water_hazard/.test(g || '') || t.natural === 'water') poly('water'); else if (t.natural === 'coastline') M.coast.push(line()); else if (t.natural === 'wood' || t.landuse === 'forest') poly('wood');
       else if (t.waterway) M.stream.push(line()); else if (g === 'cartpath' || g === 'path' || t.golf_cart) M.path.push(line()); }
+    { const pre = h => { const m = /^(.+?)\s+(?:hole\s*)?(?:no\.?\s*|#\s*)?\d+$/i.exec(h.name.trim()); return m && !/^(hole|no\.?|the)$/i.test(m[1]) ? m[1].replace(/\s+/g, ' ') : ''; }, n = {}; M.holes.forEach(h => { const p = pre(h); if (p) n[p] = (n[p] || 0) + 1; }); M.holes.forEach(h => { const p = pre(h); if (!h.grp && n[p] >= 6) h.grp = p; }); } // "Pacific Dunes Hole 5": the course is in the hole's name
     note && note('Reading the hills, climate and skyline…');
     const hills = async () => { try { const N = 10, la = [], lo = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { la.push((s - pad + (n - s + 2 * pad) * j / (N - 1)).toFixed(5)); lo.push((w - pad / cos + (e - w + 2 * pad / cos) * i / (N - 1)).toFixed(5)); }
       const j = await getJSON(`https://api.open-meteo.com/v1/elevation?latitude=${la}&longitude=${lo}`, 9000); if (j.elevation && j.elevation.length === N * N) { const a = XY([s - pad, w - pad / cos]), b = XY([n + pad, e + pad / cos]); M.elev = { n: N, x0: a[0], y0: a[1], x1: b[0], y1: b[1], z: j.elevation.map(v => Math.round(v * YD * 10) / 10) }; } } catch (er) { } };
@@ -104,7 +105,8 @@ window.WORLD = (() => {
       const dup = L.some(h => h.ref && L.some(q => q !== h && q.ref === h.ref)); let guard = 0; while (L.some(h => h.ref) && guard++ < 8) { const lo = Math.min(...L.filter(h => h.ref).map(h => h.ref)); let cur = L.find(h => h.ref === lo); const o = [cur]; L.splice(L.indexOf(cur), 1);
         for (let k = lo + 1; k <= 36; k++) { const e = cur.l[cur.l.length - 1], c = L.filter(h => h.ref === k).sort((a, b) => hyp(a.l[0], e) - hyp(b.l[0], e))[0]; if (!c || (dup && hyp(c.l[0], e) > 500)) continue; o.push(c); L.splice(L.indexOf(c), 1); cur = c; }
         if (o.length >= 3 || !R.length) R.push({ grp: g, h: o }); } }
-    return R.sort((a, b) => b.h.length - a.h.length).slice(0, 4);
+    const nm = (M.name || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !/^(golf|club|course|links|the|and|country|royal)$/.test(w)), fit = r => r.h.length >= 9 ? (r.grp || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => nm.includes(w)).length : 0;
+    return R.sort((a, b) => fit(b) - fit(a) || b.h.length - a.h.length).slice(0, 4);
   }
   function invent(M) { // only the outline is mapped: lay nine holes inside the real boundary, around the real water
     const O = M.outline; if (!O) return []; const r = rng(seedOf(M.id)), all = O.flat(), x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), y0 = Math.min(...all.map(p => p[1])), y1 = Math.max(...all.map(p => p[1]));
@@ -114,7 +116,7 @@ window.WORLD = (() => {
         const s = bad * 60 + (at ? hyp(a, at) * .25 : 0) + (1 - sc) * 160; if (s < bs) { bs = s; best = [a, b]; } } if (!best) continue; out.push({ l: best, ref: out.length + 1, par: par[k], name: '', grp: '' }); at = best[1]; }
     return out.length >= 3 ? [{ grp: '', h: out, made: true }] : [];
   }
-  const envOf = (M, force) => window.ENV.pick({ key: M.id, lat: M.lat, lon: M.lon, clim: M.clim, coast: M.coast.length > 0, leaf: M.leaf, skyline: M.skyline, force });
+  const envOf = (M, force) => window.ENV.pick({ key: M.id, name: M.name, lat: M.lat, lon: M.lon, clim: M.clim, coast: M.coast.length > 0, leaf: M.leaf, skyline: M.skyline, force });
   const ground = M => { const E = M.elev, el = (wx, wy) => { if (!E) return 1.6 * Math.sin(wx / 90) * Math.cos(wy / 110) + 1.1 * Math.sin((wx + wy) / 57); const u = Math.max(0, Math.min(E.n - 1.001, (wx - E.x0) / (E.x1 - E.x0) * (E.n - 1))), v = Math.max(0, Math.min(E.n - 1.001, (wy - E.y0) / (E.y1 - E.y0) * (E.n - 1))), i = Math.floor(u), j = Math.floor(v), q = t => t * t * (3 - 2 * t), a = q(u - i), b = q(v - j), z = E.z, k = j * E.n + i; return (z[k] * (1 - a) + z[k + 1] * a) * (1 - b) + (z[k + E.n] * (1 - a) + z[k + E.n + 1] * a) * b + .7 * Math.sin(wx / 38) * Math.cos(wy / 45); }; return el; };
   /* ---------- one hole: real shapes painted into a terrain grid ---------- */
   function build(M, h, n, made, env) {
