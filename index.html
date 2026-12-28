@@ -655,6 +655,7 @@ body.port:not(.dash) #hud .ll{top:calc(max(8px,env(safe-area-inset-top)) + var(-
 @media (orientation:portrait){#loading{background-size:auto 128%;padding-top:63vh}}
 /* parties: pixelfx confetti and fireworks over a result card */
 .party-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:3}
+@media (min-width:760px){.mslots #dashBtn{grid-column:auto}.mslots #pracBtn{grid-column:1/-1;justify-self:center;width:50%}}
 /* season mode */
 table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
 .sea td{padding-top:5px;padding-bottom:5px}.sea .me td{background:rgba(255,200,80,.16)}.sea .pts{color:var(--gold);text-align:right;font-weight:700}.sea td:nth-child(2){width:100%;text-align:left}.seaChamp{width:152px;height:212px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#ffe28a,#f3a04a 60%,#c0602a);border:3px solid var(--gold);border-radius:6px}
@@ -691,6 +692,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
   <div class="mslots">
     <button class="mart" id="dashBtn" aria-label="Cart Dash: race four carts to the cup"><img src="ui/mode/dash.webp" alt=""></button>
     <button class="mart" id="playBtn" aria-label="Tournament: play a round"><img src="ui/mode/tour.webp" alt=""></button>
+    <button class="mart" id="seasBtn" aria-label="Season: tour the world for points"><img src="ui/mode/season.webp" alt=""></button>
     <button class="mart" id="ringBtn" aria-label="Golf Adventure: ring shot challenges"><img src="ui/mode/adv.webp" alt=""></button>
     <button class="mart" id="pracBtn" aria-label="Practice: free swings on any hole"><img src="ui/mode/prac.webp" alt=""></button>
   </div>

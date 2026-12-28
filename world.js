@@ -56,9 +56,9 @@ window.WORLD = (() => {
     return out;
   }
   const SHELF = 'gwt-courses-3', shelfKey = c => 'https://course.local/' + c.t + c.id, shelf = async () => { try { return window.caches ? await caches.open(SHELF) : null; } catch (e) { return null; } };
-  async function load(c, note) { const S = await shelf(); if (S) try { const h = await S.match(shelfKey(c)); if (h) { const M = await h.json(); if (M.v === 2 && Date.now() - (M.at || 0) < 90 * 864e5) return M; } } catch (e) { }
-    let M = null; const K = await kept(q => q.t === c.t && q.id === c.id); if (K) try { M = await getJSON('data/courses/' + K.file, 20000); } catch (e) { }
-    if (!M) M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
+  async function load(c, note) { const K = await kept(q => q.t === c.t && q.id === c.id); if (K) try { return await getJSON('data/courses/' + K.file, 20000); } catch (e) { }
+    const S = await shelf(); if (S) try { const h = await S.match(shelfKey(c)); if (h) { const M = await h.json(); if (M.v === 2 && Date.now() - (M.at || 0) < 90 * 864e5) return M; } } catch (e) { }
+    const M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
   async function fetchCourse(c, note) {
     const T_ = { N: 'node', W: 'way', R: 'rel' }[c.t], cos = Math.cos(c.lat * Math.PI / 180); note && note('Finding the course on the map…');
     let s, w, n, e, outline = null; if (T_ !== 'node') { const o = (await overpass(`[out:json][timeout:30];${T_}(${c.id});out geom;`, note))[0]; outline = o && rings(o); if (outline && !outline.length) outline = null; }
@@ -66,6 +66,7 @@ window.WORLD = (() => {
     else { s = c.lat - .013; n = c.lat + .013; w = c.lon - .013 / cos; e = c.lon + .013 / cos; }
     const pad = .0014, bb = [s - pad, w - pad / cos, n + pad, e + pad / cos].map(v => v.toFixed(5)).join(','); note && note('Pulling holes, greens, bunkers and water…');
     const el = await overpass(`[out:json][timeout:40][maxsize:134217728][bbox:${bb}];(way[golf];rel[golf];way[natural~"^(water|coastline|wood|sand|beach)$"];rel[natural=water];way[landuse=forest];way[waterway~"^(river|stream|canal)$"];way[golf_cart~"^(yes|designated)$"];);out geom;node[natural=tree];out 1500;way[building];out ids center 500;`, note);
+    const clipR = (r, x0, y0, x1, y1) => { const side = [[p => p[0] >= x0, 0, x0], [p => p[0] <= x1, 0, x1], [p => p[1] >= y0, 1, y0], [p => p[1] <= y1, 1, y1]]; for (const [ok, ax, v] of side) { const o = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], A = ok(a), B = ok(b); if (A) o.push(a); if (A !== B) { const t = (v - a[ax]) / (b[ax] - a[ax]), k = 1 - ax, q = []; q[ax] = v; q[k] = Math.round((a[k] + (b[k] - a[k]) * t) * 10) / 10; o.push(q); } } r = o; if (!r.length) break; } return r; };
     const la0 = (s + n) / 2, lo0 = (w + e) / 2, kx = 111320 * Math.cos(la0 * Math.PI / 180) * YD, ky = 110950 * YD, XY = p => [Math.round((p[1] - lo0) * kx * 10) / 10, Math.round((p[0] - la0) * ky * 10) / 10]; // local yards, x east, y north
     const M = { v: 2, leaf: { n: 0, b: 0, p: 0 }, clim: null, skyline: null, id: c.t + c.id, name: c.name, where: c.where || '', lat: la0, lon: lo0, outline: outline ? outline.map(r => r.map(XY)) : null, holes: [], fair: [], green: [], tee: [], sand: [], water: [], wood: [], path: [], stream: [], coast: [], trees: [], houses: [], elev: null };
     for (const q of el) { const t = q.tags || {}, g = t.golf; { const d = [t.leaf_type, t.genus, t.species, t['genus:en'], t['species:en']].join(' ').toLowerCase(), w8 = q.type === 'node' ? 1 : 3; if (q.type === 'node' || t.natural === 'wood' || t.landuse === 'forest') { if (/palm|phoenix|washingtonia|arecaceae|cocos/.test(d)) M.leaf.p += w8; else if (/needle|pinus|picea|abies|pine|spruce|cedar|cupress/.test(d)) M.leaf.n += w8; else if (/broad|quercus|acer|betula|oak|maple|birch|eucal/.test(d)) M.leaf.b += w8; } }
@@ -75,6 +76,7 @@ window.WORLD = (() => {
       else if (g === 'fairway') poly('fair'); else if (g === 'green') poly('green'); else if (g === 'tee') { if (q.type === 'way') poly('tee'); } else if (g === 'bunker' || (!g && (t.natural === 'sand' || t.natural === 'beach'))) poly('sand');
       else if (/water_hazard/.test(g || '') || t.natural === 'water') poly('water'); else if (t.natural === 'coastline') M.coast.push(line()); else if (t.natural === 'wood' || t.landuse === 'forest') poly('wood');
       else if (t.waterway) M.stream.push(line()); else if (g === 'cartpath' || g === 'path' || t.golf_cart) M.path.push(line()); }
+    { const a = XY([s - pad, w - pad / cos]), b = XY([n + pad, e + pad / cos]); for (const k of ['water', 'wood', 'sand']) M[k] = M[k].map(P => P.map(r => clipR(r, a[0] - 250, a[1] - 250, b[0] + 250, b[1] + 250)).filter(r => r.length > 2)).filter(P => P.length); } // big lakes and forests: keep only what is near the course
     { const pre = h => { const m = /^(.+?)\s+(?:hole\s*)?(?:no\.?\s*|#\s*)?\d+$/i.exec(h.name.trim()); return m && !/^(hole|no\.?|the)$/i.test(m[1]) ? m[1].replace(/\s+/g, ' ') : ''; }, n = {}; M.holes.forEach(h => { const p = pre(h); if (p) n[p] = (n[p] || 0) + 1; }); M.holes.forEach(h => { const p = pre(h); if (!h.grp && n[p] >= 6) h.grp = p; }); } // "Pacific Dunes Hole 5": the course is in the hole's name
     note && note('Reading the hills, climate and skyline…');
     const hills = async () => { try { const N = 10, la = [], lo = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { la.push((s - pad + (n - s + 2 * pad) * j / (N - 1)).toFixed(5)); lo.push((w - pad / cos + (e - w + 2 * pad / cos) * i / (N - 1)).toFixed(5)); }
@@ -97,7 +99,7 @@ window.WORLD = (() => {
   /* ---------- putting the holes in playing order ---------- */
   function routes(M) { // one or more rounds: resorts have several courses with the same hole numbers side by side
     const G = M.green.map(P => cen(P[0])), gd = p => G.reduce((d, g) => Math.min(d, hyp(g, p)), 1e9), inC = h => !M.outline || inP(M.outline, ...along(h.l, len(h.l) / 2));
-    let H = M.holes.filter(h => len(h.l) > 45 && len(h.l) < 800); const ins = H.filter(inC); if (ins.length >= 3) H = ins;
+    let H = M.holes.filter(h => len(h.l) > 45 && len(h.l) < 800); const ins = H.filter(inC); if (ins.length >= 3) { const out = H.filter(h => !ins.includes(h) && h.ref && !ins.some(q => q.ref === h.ref && q.grp === h.grp) && M.outline.some(r => h.l.some(p => inR(r, p[0], p[1]) || lineD(p, r) < 90)) && ins.some(q => q.grp === h.grp && (q.ref === h.ref - 1 || q.ref === h.ref + 1))); H = ins.concat(out.filter((h, i) => out.findIndex(q => q.ref === h.ref && q.grp === h.grp) === i)); } // a hole on a cliff or shore can sit just outside the drawn boundary
     H = H.map(h => { const l = h.l, a = gd(l[0]), b = gd(l[l.length - 1]); return a < 25 && b > 40 ? Object.assign({}, h, { l: l.slice().reverse() }) : h; });
     if (!H.length) return [];
     const by = {}; H.forEach(h => (by[h.grp] = by[h.grp] || []).push(h)); const R = [];

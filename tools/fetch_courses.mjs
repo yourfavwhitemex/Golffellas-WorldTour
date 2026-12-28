@@ -2,7 +2,7 @@
    The map servers are free and shared: one request at a time, a real pause between them, and a full stop if a server says we are over its limit.
    node tools/fetch_courses.mjs            fetch what is missing
    node tools/fetch_courses.mjs --again "Pebble"   fetch matching courses again
-   Map data (c) OpenStreetMap contributors, ODbL. */
+   Map data (c) OpenStreetMap contributors, ODbL. Holes that cross the drawn boundary are kept by world.js, not here. */
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(ROOT, 'data/courses'), GAP = +(process.env.GAP ?? 6000), UA = 'GolffellasWorldTour/1.0 (+https://github.com/yourfavwhitemex/Golffellas-WorldTour)';
 const wait = ms => new Promise(r => setTimeout(r, ms)), read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')); } catch { return d; } }, write = (f, o) => fs.writeFileSync(path.join(OUT, f), f === 'index.json' || f === 'report.json' ? '[\n' + o.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' : JSON.stringify(o));
