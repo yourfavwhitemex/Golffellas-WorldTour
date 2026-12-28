@@ -24,7 +24,7 @@ jobs:
       - name: Save what arrived
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          git add data/courses
+          git add data/courses data/vista-walls.js 2>/dev/null || git add data/courses
           git diff --cached --quiet && { echo 'Nothing new'; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

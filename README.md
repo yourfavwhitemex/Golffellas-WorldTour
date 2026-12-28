@@ -25,6 +25,7 @@ Plain HTML, CSS and JavaScript. No build step.
 - `tour.js` holds the map, the famous stops and the passport.
 
 - `light.js` is the lighting engine: procedural noise, normal, roughness and occlusion maps per surface, a high-range sky that lights the water, planar reflections, soft shadows, light through leaves, sun shafts, motion blur, motes and a colour grade per kind of course. The pause menu has a Rich lighting switch, and it steps down by itself if a device runs slow.
+- Walls, fences and hedges come from OpenStreetMap too. `whole.js` cuts them into panels with openings at paths and lines of play; the ball bounces off them and carts stop at them.
 - `life.js` draws birds, petals, leaves, fireflies, northern lights, the Cart Dash countdown and the win fireworks, with art packed from pixelfx by `tools/make_pixelfx.py`.
 
 Keep the OpenStreetMap credit in the search box, round setup and pause menu.

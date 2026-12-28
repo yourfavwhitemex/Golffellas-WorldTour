@@ -462,7 +462,7 @@ function buildCourse(hi) {
     objs.forEach(o => { if (o.k === 'cactus') o.h = 2.4 + hash2(Math.floor(o.x * 7), Math.floor(o.y * 7)) ** 1.7 * 8.6; // 2.4 m youngsters to 11 m old-timers
       else if (o.k === 'truck') { o.h = 1.9; o.w = 5.6; } else if (o.k === 'cart') { o.h = CART.h; o.w = CART.len; } else if (o.k === 'stake') o.h = 1; }); }
   try { C.lights = holeLights(HOLES[hi], C); for (const L of C.lights) objs.push({ k: 'tower', x: L.x, y: L.y, h: 20, w: 3.1 }); } catch (e) { C.lights = []; }
-  objs.forEach(o => o.gz = o.k === 'house' ? footZ(C, o) : gzC(C, o.x, o.y)); C.objs = objs; C.far = Q ? wholeFar(C, h) : []; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa');
+  objs.forEach(o => o.gz = o.k === 'house' ? footZ(C, o) : gzC(C, o.x, o.y)); C.objs = objs; C.far = Q ? wholeFar(C, h) : []; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa'); wallsFor(C, h);
   // minimap
   const pad = Q ? 40 : 0, mx0 = bx0 - pad, my0 = by0 - pad, mW = bx1 - bx0 + 2 * pad, mH = by1 - by0 + 2 * pad; C.mb = { x0: mx0 * U, y0: my0 * U, w: mW * U };
   const mkMap = (mxW, mxH) => { const sc = Math.min(mxW / mW, mxH / mH), mw = Math.round(mW * sc), mh = Math.round(mH * sc), [mm, mc] = cv(mw, mh), md = mc.createImageData(mw, mh), m32 = new Uint32Array(md.data.buffer);
@@ -474,6 +474,14 @@ function buildCourse(hi) {
   return (courseCache[hi] = C);
 }
 function sunFall(b) { const a = 249 * Math.PI / 180 - (b || 0); return [-Math.sin(a), -Math.cos(a)]; }
+/* ---------- walls, fences and hedges (whole.js cuts them into panels) ---------- */
+function wallsFor(C, h) { const Q = C.W; C.walls = []; C.wallAt = null; if (!Q || !Q.W.walls || !Q.W.walls.length) return; const m = C.wallAt = new Map(), key = (i, j) => i * 8191 + j;
+  for (const w of Q.W.walls) { const a = Q.f.in(w[0], w[1]), b = Q.f.in(w[2], w[3]), o = { k: 'wall', m: w[4], ax: a[0] * U, ay: a[1] * U, bx: b[0] * U, by: b[1] * U, h: w[5] * U }; o.x = (o.ax + o.bx) / 2; o.y = (o.ay + o.by) / 2; o.ga = gzC(C, o.ax, o.ay) - .12; o.gb = gzC(C, o.bx, o.by) - .12; o.gz = (o.ga + o.gb) / 2; const l = Math.hypot(o.bx - o.ax, o.by - o.ay) || 1; o.nx = (o.by - o.ay) / l; o.ny = -(o.bx - o.ax) / l; o.sd = Math.floor(hash2(Math.round(w[0]), Math.round(w[1])) * 4); C.walls.push(o);
+    for (let i = Math.floor((Math.min(o.ax, o.bx) - 1.6) / 6); i <= Math.floor((Math.max(o.ax, o.bx) + 1.6) / 6); i++) for (let j = Math.floor((Math.min(o.ay, o.by) - 1.6) / 6); j <= Math.floor((Math.max(o.ay, o.by) + 1.6) / 6); j++) { const k = key(i, j), q = m.get(k); q ? q.push(o) : m.set(k, [o]); } } }
+const wallsNear = (C, x, y) => C.wallAt && C.wallAt.get(Math.floor(x / 6) * 8191 + Math.floor(y / 6));
+function wallHit(b, C, px, py, ev) { // did the ball cross a panel below its top on this step? Stone sends it back, a hedge swallows it
+  const L = wallsNear(C, b.x, b.y); if (!L) return false; for (const o of L) { const d0 = (px - o.ax) * o.nx + (py - o.ay) * o.ny, d1 = (b.x - o.ax) * o.nx + (b.y - o.ay) * o.ny; if (d0 * d1 > 0 || (d0 === 0 && d1 === 0)) continue; const u = d0 / (d0 - d1 || 1), x = px + (b.x - px) * u, y = py + (b.y - py) * u, s = ((x - o.ax) * (o.bx - o.ax) + (y - o.ay) * (o.by - o.ay)) / ((o.bx - o.ax) ** 2 + (o.by - o.ay) ** 2 || 1); if (s < -.02 || s > 1.02 || b.z - lerp(o.ga, o.gb, clamp(s, 0, 1)) > o.h + .1) continue;
+    const vn = b.vx * o.nx + b.vy * o.ny, soft = o.m === 'h', e = soft ? .06 : o.m === 'c' ? .22 : o.m === 'f' ? .34 : .5, f = soft ? .12 : .78, tx = b.vx - vn * o.nx, ty = b.vy - vn * o.ny; b.vx = tx * f - vn * o.nx * e; b.vy = ty * f - vn * o.ny * e; if (b.vz > 0) b.vz *= .6; if (b.ax != null) b.ax = b.ay = 0; const sd = d0 >= 0 ? 1 : -1; b.x = x + o.nx * sd * .06; b.y = y + o.ny * sd * .06; b.hit = 'wall'; if (Math.abs(vn) > 1.2) ev && ev(soft ? 'hedge' : o.m === 's' || o.m === 'b' ? 'wall' : 'fence'); return true; } return false; }
 function gzC(C, x, y) { // bilinear terrain height in meters
   const fx = (x - C.x0) * TPM - .5, fy = (y - C.y0) * TPM - .5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, tw = C.tw, th = C.th, H = C.hgt;
   if (C.W && (i < 0 || j < 0 || i >= tw - 1 || j >= th - 1)) return wholeZ(C.W, x, y);
@@ -519,6 +527,21 @@ function sceneFor(W) { // boulders along the water, flower beds by tees and gree
   W.holes.forEach((h, i) => { const F = norm(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]), R = [F[1], -F[0]], P2 = (o, a, b) => [o[0] + R[0] * a + F[0] * b, o[1] + R[1] * a + F[1] * b]; const dl = Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]); for (const [a, b, n] of [[-13, 7, 'flowers'], [13, 9, 'flowers'], [-6.5, 27, 'flowers'], [7, 33, 'rock2'], [9.5, 36, 'flowers'], [-10, 46, 'rock1'], [-12.5, 49, 'flowers'], [13, 62, 'flowers'], [-17, 84, 'rock2'], [18, 104, 'flowers'], [-21, 128, 'flowers'], [22, 150, 'rock1']]) { if (b > dl - 30) continue; const q = P2(h.tee, a, b); if (okD(at(q[0], q[1])) && okD(at(...P2(h.tee, a * 1.15, b)))) put(n, q[0], q[1], n === 'flowers' ? 1.25 : 1.3, n === 'flowers' ? 3.3 : 2, 260); } for (let a = 0; a < 7; a++) { const an = -1.1 + a * .37, d = 21 + hash2(i, a) * 7, q = P2(h.pin, Math.sin(an) * d, Math.cos(an) * d); if (okD(at(q[0], q[1])) && W.holes.every((o, k) => k === i || Math.hypot(o.tee[0] - q[0], o.tee[1] - q[1]) > 14)) put(a % 3 === 1 ? 'rock1' : 'flowers', q[0], q[1], a % 3 === 1 ? 1.3 : 1.15, a % 3 === 1 ? 2 : 3, 260); } });
   const last = W.holes[Math.min(W.holes.length, 18) - 1], F = norm(last.pin[0] - last.tee[0], last.pin[1] - last.tee[1]); let best = null; for (let a = -8; a <= 8; a++) for (let d = 38; d < 120; d += 9) { const an = Math.atan2(F[0], F[1]) + a * .16, x = last.pin[0] + Math.sin(an) * d, y = last.pin[1] + Math.cos(an) * d; let ok = true; for (let q = 0; q < 12 && ok; q++) ok = okD(at(x + Math.cos(q * .52) * 9, y + Math.sin(q * .52) * 9)); if (!ok || !okD(at(x, y)) || W.holes.some(h => h.line.some((p, k, L) => k && segDist(x, y, L[k - 1], p) < 26))) continue; const s = d + Math.abs(a) * 7; if (!best || s < best.s) best = { s, x, y }; }
   if (best) { out.push({ n2: 'lodge', p: [best.x, best.y], h: 9.5, w: 12.5, max: 700, lodge: true }); W.lodge = [best.x, best.y]; } return out; }
+/* One panel, drawn a couple of pixels at a time so it keeps true perspective right up to the lens. */
+const WALLTEX = {}, WTW = 48, WTH = 20;
+function wallTex(m, lit) { const key = m + lit; if (WALLTEX[key]) return WALLTEX[key]; const [c, x] = cv(WTW, WTH), k = [.62, .82, 1.04][lit], R = (a, b, w, h, col, g = 1) => { const q = hex(col); x.fillStyle = `rgb(${q.map((v, i) => Math.min(255, Math.round(v * (k * g) + (k < .9 ? [0, 4, 16][i] : 0)))).join()})`; x.fillRect(a, b, w, h); };
+  if (m === 's') { R(0, 0, WTW, WTH, '#6a6258'); for (let y = 3, r = 0; y < WTH; r++) { const h = 3 + (r % 2); for (let a = -(r * 5 % 7), i = 0; a < WTW; i++) { const w = 5 + Math.floor(hash2(i, r + 3) * 6), g = .82 + hash2(i + 9, r) * .36, col = ['#b0a693', '#a39a8c', '#bdb29c', '#94907f'][Math.floor(hash2(r, i) * 4)]; R(a + 1, y, w - 1, h - 1, col, g); R(a + 1, y, w - 2, 1, '#d8cfb8', g); if (hash2(i, r + 40) > .86) R(a + 2, y + 1, 2, 1, '#7f9a4c'); a += w; } y += h; } for (let a = 0; a < WTW; a += 6) { R(a, 0, 6, 3, '#6a6258'); R(a, 0, 5, 2, '#cbbfa6', .9 + hash2(a, 7) * .2); } }
+  else if (m === 'b') { R(0, 0, WTW, WTH, '#d8c0a0'); for (let i = 0; i < 60; i++) R(Math.floor(hash2(i, 1) * WTW), 3 + Math.floor(hash2(i, 2) * (WTH - 4)), 2, 1, hash2(i, 3) > .5 ? '#e4cfb2' : '#c9b08e'); R(0, 0, WTW, 2, '#efe0c8'); R(0, 2, WTW, 1, '#a58c6c'); R(0, WTH - 2, WTW, 2, '#a99070'); R(0, 0, 4, WTH, '#cbb292'); R(0, 0, 4, 1, '#f4e8d4'); R(4, 3, 1, WTH - 3, '#a58c6c'); }
+  else if (m === 'f') { for (let a = 0; a < WTW; a += 4) { const g = .9 + hash2(a, 5) * .2; R(a, 1, 3, WTH - 1, '#b58a5a', g); R(a, 1, 1, WTH - 1, '#cfa674', g); R(a + 1, 0, 1, 1, '#cfa674', g); } R(0, 5, WTW, 2, '#8a6238'); R(0, 14, WTW, 2, '#8a6238'); }
+  else if (m === 'c') { for (let a = 0; a < WTW; a += 12) { R(a, 0, 2, WTH, '#4a5058'); R(a, 0, 1, WTH, '#8a929c'); } R(0, 1, WTW, 1, '#6a727c'); R(0, 10, WTW, 1, '#5a626c'); R(0, WTH - 3, WTW, 1, '#5a626c'); }
+  else { R(0, 3, WTW, WTH - 3, '#3a6426'); for (let a = 0; a < WTW; a += 3) { const h = Math.floor(hash2(a, 8) * 3); R(a, 1 + h, 4, 4, '#4d8030'); R(a, 1 + h, 2, 1, '#9acb52'); } for (let i = 0; i < 90; i++) { const a = Math.floor(hash2(i, 4) * WTW), b = 5 + Math.floor(hash2(i, 6) * (WTH - 7)), q = hash2(i, 9); R(a, b, 2, 2, q > .66 ? '#6fa23c' : q > .33 ? '#507f31' : '#2c4f1e'); } R(0, WTH - 2, WTW, 2, '#24401a'); }
+  return (WALLTEX[key] = c); }
+function wallVis(vis) { const d0 = B.d[0], d1 = B.d[1], hs = Math.hypot(d0, d1) || 1, S = [SUN[0], SUN[1]], sh = hole().shadow || 1.8, al = .3 * (1 - Math.max(LX.cloud - .3, 0) * .75) * (1 - LX.night * .5); for (const o of COURSE.walls) { const dx = o.x - cam.x, dy = o.y - cam.y, f = (dx * d0 + dy * d1) / hs; if (f < .5 || f > (o.m === 'c' ? 170 : o.m === 'f' ? 280 : 420) + cam.z * 2) continue; const p = proj(o.x, o.y, o.gz); if (!p || p.z < 1 || p.x < -90 - 4 * p.s || p.x > W + 90 + 4 * p.s || p.y < -10 || o.h * p.s < 1.2) continue;
+    if (f < 120 && o.m !== 'c') { const q = [[o.ax, o.ay, 0], [o.bx, o.by, 0], [o.bx + S[0] * o.h * sh, o.by + S[1] * o.h * sh, 0], [o.ax + S[0] * o.h * sh, o.ay + S[1] * o.h * sh, 0]].map(v => projG(v[0], v[1])); if (q.every(Boolean)) { ctx.fillStyle = `rgba(34,18,58,${al.toFixed(3)})`; ctx.beginPath(); q.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.fill(); } }
+    vis.push([o, p]); } }
+function drawWall(o, p) { let x0 = o.ax, y0 = o.ay, g0 = o.ga, x1 = o.bx, y1 = o.by, g1 = o.gb, u0 = 0, u1 = 1; const dz = (x, y, g) => (x - cam.x) * B.d[0] + (y - cam.y) * B.d[1] + (g - cam.z) * B.d[2], za = dz(x0, y0, g0), zb = dz(x1, y1, g1), near = .8; if (za < near && zb < near) return; if (za < near) { u0 = (near - za) / (zb - za); x0 = lerp(o.ax, o.bx, u0); y0 = lerp(o.ay, o.by, u0); g0 = lerp(o.ga, o.gb, u0); } if (zb < near) { u1 = (near - za) / (zb - za); x1 = lerp(o.ax, o.bx, u1); y1 = lerp(o.ay, o.by, u1); g1 = lerp(o.ga, o.gb, u1); }
+  let a = proj(x0, y0, g0), b = proj(x1, y1, g1); if (!a || !b) return; if (a.x > b.x) { const t = a; a = b; b = t; const q = u0; u0 = u1; u1 = q; } const face = ((cam.x - o.x) * o.nx + (cam.y - o.y) * o.ny) > 0 ? 1 : -1, sun = -(o.nx * SUN[0] + o.ny * SUN[1]) * face, T_ = wallTex(o.m, LX.night > .5 ? 1 : sun > .35 ? 2 : sun > -.3 ? 1 : 0), L = Math.max(0, Math.floor(a.x)), Rr = Math.min(W, Math.ceil(b.x) + .5), wpx = Math.max(.5, b.x - a.x), st = wpx > 60 ? 2 : 1, me = G.phase !== 'flyover' && G.phase !== 'dash' && curP(), pz = me && projG(me.x, me.y), veil = pz && p.z < pz.z - .4 && Math.abs(p.x - W / 2) < W * .45;
+  if (veil) ctx.globalAlpha = .28; for (let x = L; x < Rr; x += st) { const t = clamp((x + st / 2 - a.x) / wpx, 0, 1), s = lerp(a.s, b.s, t), y = lerp(a.y, b.y, t), u = u0 + (u1 - u0) * (t * b.s === 0 ? 0 : t * b.s / lerp(a.s, b.s, t) * 1), h = o.h * s; ctx.drawImage(T_, clamp(Math.floor(u * WTW), 0, WTW - 1), 0, 1, WTH, x, Math.round((y - h) * 2) / 2, st, Math.max(1, Math.round(h * 2) / 2)); } if (veil) ctx.globalAlpha = 1; }
 function wholeVis(vis) { const d0 = B.d[0], d1 = B.d[1], hs = Math.hypot(d0, d1) || 1; for (const o of COURSE.far) { const dx = o.x - cam.x, dy = o.y - cam.y, f = (dx * d0 + dy * d1) / hs; if (f < 1 || f > o.max + cam.z * 2) continue; const p = proj(o.x, o.y, o.gz); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10 || (o.h && o.h * p.s < 1.5)) continue; if (f < 130 && o.k !== 'marker' && o.k !== 'oflag') drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'cart' ? .62 : .4, o.k); vis.push([o, p]); } }
 function wholeFlag(o, p) { const h = Math.max(6, Math.round(FLAG_M * p.s)), x = Math.round(p.x), y = Math.round(p.y), w = Math.max(3, Math.round(h * .3)); ctx.fillStyle = '#e8e4da'; ctx.fillRect(x, y - h, 1, h); ctx.fillStyle = '#e8262f'; const fh = Math.max(2, Math.round(w * .75)); for (let i = 0; i < w; i++) { const q = Math.max(1, Math.round(fh * (1 - i / w))); ctx.fillRect(x + 1 + i, y - h + ((fh - q) >> 1), 1, q); } }
 function wholeLabels() { const W_ = COURSE.W; if (!W_) return; for (const o of COURSE.far) { if (o.k !== 'oflag' || !o.n) continue; const p = proj(o.x, o.y, o.gz + 2.4); if (!p || p.z > 620 || p.x < 8 || p.x > W - 8) continue; const y = p.y - OY; if (y < 40 || y > 190) continue; const s = String(o.n), w = 6 + s.length * 8; plate(p.x - w / 2, y - 15, w, 12); txt(s, Math.round(p.x) + 1, Math.round(y) - 13, 8, '#ffe680', 'center'); }
@@ -587,9 +610,9 @@ function cupCheck(b, C, ev) {
   return false;
 }
 function stepBall(b, dt, C, ev) {
-  b.t += dt;
+  b.t += dt; const wx0 = b.x, wy0 = b.y;
   if (b.mode === 'air') {
-    b.vx += b.ax * dt; b.vy += b.ay * dt; b.vz -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    b.vx += b.ax * dt; b.vy += b.ay * dt; b.vz -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; wallHit(b, C, wx0, wy0, ev);
     if (b.trail && b.trail.length < 1500) b.trail.push([b.x, b.y, b.z]);
     for (const o of C.col) { const dx = o.x - b.x, dy = o.y - b.y; if (dx > 2.8 || dx < -2.8 || dy > 2.8 || dy < -2.8 || b.hitSet.has(o)) continue;
       const oz = b.z - (o.gz || 0);
@@ -598,7 +621,7 @@ function stepBall(b, dt, C, ev) {
       else if (o.k === 'mesa' && oz < o.h && Math.abs(dx) < o.w / 2 && Math.abs(dy) < o.w / 2) { b.hitSet.add(o); b.hit = 'mesa'; b.vx *= -.3; b.vy *= -.3; b.vz = Math.min(b.vz, 0); b.ax = b.ay = 0; ev && ev('mesa'); } }
     const g0 = gzC(C, b.x, b.y); if (b.z <= g0 && b.t > .05) { b.z = g0; groundContact(b, C, ev); if (b.mode !== 'rest') cupCheck(b, C, ev); }
   } else if (b.mode === 'hop') {
-    b.vz -= GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    b.vz -= GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; wallHit(b, C, wx0, wy0, ev);
     const g1 = gzC(C, b.x, b.y); if (b.z <= g1) { b.z = g1; groundContact(b, C, ev); }
     if (b.mode !== 'rest') cupCheck(b, C, ev);
   } else if (b.mode === 'roll') {
@@ -607,7 +630,7 @@ function stepBall(b, dt, C, ev) {
     if (b.track && (b.track.length === 0 || Math.hypot(b.x - b.track[b.track.length - 1][0], b.y - b.track[b.track.length - 1][1]) > .55)) b.track.push([b.x, b.y]);
     if (s) { b.vx -= s[0] * GRAV * .9 * dt; b.vy -= s[1] * GRAV * .9 * dt; }
     const sp = Math.hypot(b.vx, b.vy), ns = Math.max(0, sp - S.dec * dt); if (sp > 0) { b.vx *= ns / sp; b.vy *= ns / sp; }
-    b.x += b.vx * dt; b.y += b.vy * dt; b.z = gzC(C, b.x, b.y);
+    b.x += b.vx * dt; b.y += b.vy * dt; wallHit(b, C, wx0, wy0, ev); b.z = gzC(C, b.x, b.y);
     if (cupCheck(b, C, ev)) return;
     if (ns < yd(.035) && (!s || Math.hypot(s[0], s[1]) * GRAV * .9 < S.dec * .95)) { b.vx = b.vy = 0; b.mode = 'rest'; }
   }
@@ -1100,6 +1123,7 @@ function drawWorld() {
   const add = (o, z = 0) => { const p = o.k === 'house' ? proj(o.x, o.y, o.gz) : projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
   const lit = liveLightsOn() > 0; // the light poles only stand there once it is dark enough to switch them on
   for (const o of COURSE.objs) if ((lit || o.k !== 'tower') && add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1, o.k);
+  if (COURSE.walls && COURSE.walls.length) wallVis(vis);
   if (COURSE.far.length) wholeVis(vis);
   if (G.ride && G.phase === 'flyover') { const q = rideAt(G.ride.t); if (add({ k: 'cart', x: q.x, y: q.y, v: 0, yaw: q.yaw })) drawShadow(q.x, q.y, CART.h, .62); }
   // crew waiting on the tee
@@ -1118,6 +1142,7 @@ function drawWorld() {
   const F2 = [Math.sin(cam.yaw), Math.cos(cam.yaw)], back = lv ? clamp(-(F2[0] * SUN[0] + F2[1] * SUN[1]) * 1.3 - .1, 0, 1) * (1 - LX.night) * clamp(1.2 - LX.cloud, 0, 1) : 0; // 1: looking straight into the sun
   for (const [o, p] of vis) {
     if (back > .08 && (o.k === 'tree' || o.k === 'bush' || o.k === 'joshua' || o.k === 'shrub' || o.k === 'scene' && o.n2 === 'flowers')) { const m = artOf(o); if (m && m[1] * p.s > 9) { bill(m[0], p, m[1], m[2]); const th = LT_.thin(m[0]); if (th) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = back * .85; bill(th, p, m[1], m[2]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } continue; } }
+    if (o.k === 'wall') { drawWall(o, p); continue; }
     if (o.k === 'tower') bill(ART.tower || (ART.tower = makeTower()), p, o.h, o.w);
     else if (o.k === 'cactus') bill(ART.sag[o.v], p, o.h);
     else if (o.k === 'rock') bill(ART.rock[o.v], p, o.h);
@@ -1441,6 +1466,9 @@ function ballEvent(e) {
   if (e === 'cactus') { Snd.play('cactus'); shake(2); banner('CACTUS!', 'THAT ONE STINGS', 1.2, '#7dff6a'); }
   else if (e === 'tree') { Snd.play('leaf'); banner('BRANCHES!', 'KNOCKED DOWN', 1.1, '#b4e07a'); }
   else if (e === 'splash') { Snd.play('splash'); shake(1.5); }
+  else if (e === 'wall') { Snd.play('clack'); shake(2); banner('OFF THE WALL!', null, 1.1, '#e8dcc0'); burst(ball.x, ball.y, ball.z, 10, ['#e8dcc0', '#a89c88'], 3, 2, .08, .5); }
+  else if (e === 'fence') { Snd.play('clack'); banner('OFF THE FENCE', null, 1, '#e8c890'); }
+  else if (e === 'hedge') { Snd.play('leaf'); banner('IN THE HEDGE', null, 1, '#b4e07a'); burst(ball.x, ball.y, ball.z, 10, ['#5f9238', '#8fc04a'], 2, 2, .08, .6); }
   else if (e === 'mesa') { Snd.play('clack'); shake(3); banner('OFF THE ROCKS', null, 1.1, '#ff8a3d'); }
   else if (e === 'bank') { Snd.play('path'); shake(2.5); banner('CART PATH KICK!', null, 1.1, '#c9d6ff'); }
   else if (e === 'path') { Snd.play('path'); shake(1.5); }
@@ -2952,6 +2980,7 @@ function dashCarts(dt) {
     if (NO_CART(nt)) { c.v *= -.15; if (r.human && !r.greenWarn) { r.greenWarn = true; banner('NO CARTS ON THE GREEN', 'PARK HERE AND WALK', 1.1, '#ff8a5a'); } nx = c.x; ny = c.y; } else r.greenWarn = false;
     if (C.W ? nt === T.OB : nx < bx0 + 2 || nx > bx1 - 2 || ny < by0 + 2 || ny > by1 - 2) { c.v *= -.2; nx = c.x; ny = c.y; }
     for (const o of dashObstacles()) { const dx = nx - o.x, dy = ny - o.y, d = Math.hypot(dx, dy), rr = o.r + 1.05; if (d < rr && d > 1e-4) { nx = o.x + dx / d * rr; ny = o.y + dy / d * rr; if (Math.abs(c.v) > 2) { c.bump = .5; if (r.human) { shake(1.4); Snd.play('crash'); } } c.v *= .35; } }
+    for (const o of wallsNear(C, nx, ny) || []) { const ex = o.bx - o.ax, ey = o.by - o.ay, s = clamp(((nx - o.ax) * ex + (ny - o.ay) * ey) / (ex * ex + ey * ey || 1), 0, 1), dx = nx - o.ax - ex * s, dy = ny - o.ay - ey * s, d = Math.hypot(dx, dy); if (d > .95 || d < 1e-4) continue; const head = Math.abs(F[0] * o.nx + F[1] * o.ny); nx = o.ax + ex * s + dx / d * .95; ny = o.ay + ey * s + dy / d * .95; if (head > .55 && Math.abs(c.v) > 2) { c.bump = .4; if (r.human) { shake(1.4); Snd.play('crash'); } } c.v *= 1 - head * .7; } // scrape along a wall, stop dead head on
     const moved = Math.hypot(nx - c.x, ny - c.y); c.x = nx; c.y = ny;
     if ((ctl.gas || ctl.brake) && moved < .15 * dt) c.stuck += dt; else c.stuck = Math.max(0, c.stuck - dt * 2);
     if (c.stuck > 2.6) dashRecover(r);
