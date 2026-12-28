@@ -28,7 +28,7 @@ const store = {
 };
 const SKEY = 'gwt:settings', TKEY = 'gwt:cup-v2';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-const settings = Object.assign({ sfx: true, music: true, mute: false, reduce: RM, optFly: true, optLot: true, optVoice: true, optItems: true, liveSky: true }, store.get(SKEY, {}));
+const settings = Object.assign({ sfx: true, music: true, mute: false, reduce: RM, optFly: true, optLot: true, optVoice: true, optItems: true, liveSky: true, light: true }, store.get(SKEY, {}));
 const saveSettings = () => store.set(SKEY, settings);
 
 /* Aura Clash's effects can ask for a tiny negative arc radius on the frame a control shrinks away; clamp instead of throwing. */
@@ -394,6 +394,7 @@ function buildCourse(hi) {
     const out = blurV(blurH(blurV(blurH(raw, 4), 4), 4), 4);
     for (let k = 0; k < tw * th; k++) if (C.grid[k] === T.GREEN || (C.grid[k] === T.PATH && h.bank)) { const x = bx0 + (k % tw + .5) / RES, y = by0 + (((k / tw) | 0) + .5) / RES; if (C.grid[k] === T.GREEN) out[k] = h.height(x, y, T.GREEN); }
     C.hgt = out; }
+  const SD = sunFall(h.bearing);
   TINT = h.golden ? [1.07, .93, .8] : [1, 1, 1];
   const at = (i, j) => (i < 0 || j < 0 || i >= tw || j >= th) ? T.DESERT : C.grid[j * tw + i];
   for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
@@ -427,7 +428,8 @@ function buildCourse(hi) {
     { // hillshade: low west-southwest sun, so slopes read at gameplay zoom
       const hg = C.hgt, i0 = Math.max(0, i - 1), i1 = Math.min(tw - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(th - 1, j + 1);
       const dx = (hg[j * tw + i1] - hg[j * tw + i0]) * RES / (i1 - i0), dy = (hg[j1 * tw + i] - hg[j0 * tw + i]) * RES / (j1 - j0);
-      const k = clamp(1 + (dx * .93 + dy * .36) * 2.4, .58, 1.42), cr = c & 255, cg = (c >> 8) & 255, cb = (c >> 16) & 255;
+      const lap = (hg[Math.max(0, j - 3) * tw + i] + hg[Math.min(th - 1, j + 3) * tw + i] + hg[j * tw + Math.max(0, i - 3)] + hg[j * tw + Math.min(tw - 1, i + 3)]) / 4 - hg[j * tw + i], ao = lap > 0 ? 1 - Math.min(.26, lap * .55) : 1 + Math.min(.06, -lap * .14); // hollows and bunker floors see less sky
+      const k = clamp(1 + (dx * SD[0] + dy * SD[1]) * 2.4, .58, 1.42) * ao, cr = c & 255, cg = (c >> 8) & 255, cb = (c >> 16) & 255;
       c = rgb(cr * k, cg * k, cb * (k * .9 + .1));
       if (c0 !== c) { const r0 = c0 & 255, g0 = (c0 >> 8) & 255, b0 = (c0 >> 16) & 255; C.texIn[j * tw + i] = rgb(r0 * k, g0 * k, b0 * (k * .9 + .1));
         let e = 0; [at(i - 1, j), at(i + 1, j), at(i, j - 1), at(i, j + 1)].forEach((v, q) => { if (v !== t) e |= 1 << q; }); C.edge[j * tw + i] = e || 15; } else C.texIn[j * tw + i] = c; }
@@ -471,6 +473,7 @@ function buildCourse(hi) {
   TINT = [1, 1, 1];
   return (courseCache[hi] = C);
 }
+function sunFall(b) { const a = 249 * Math.PI / 180 - (b || 0); return [-Math.sin(a), -Math.cos(a)]; }
 function gzC(C, x, y) { // bilinear terrain height in meters
   const fx = (x - C.x0) * TPM - .5, fy = (y - C.y0) * TPM - .5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, tw = C.tw, th = C.th, H = C.hgt;
   if (C.W && (i < 0 || j < 0 || i >= tw - 1 || j >= th - 1)) return wholeZ(C.W, x, y);
@@ -493,8 +496,8 @@ function wholePaint(W, PL, E) { if (W.col) return; wholeYards(W); const n = W.w 
     else c = W.yard[k] ? yardColor(x, y) : envColor(E, x, y); col[k] = c; } }
 function wholeLink(h, PL) { const W = h.W, f = window.WHOLE.frame({ bearing: h.bearing, at: h.at }), r = W.res, o = f.o; wholePaint(W, PL, h.env);
   const Q = { W, w: W.w, h: W.h, type: W.type, z: W.z, base: h.at[2], f, c: [(o[0] - W.x0) * r, f.R[0] * r / U, f.F[0] * r / U], d: [(o[1] - W.y0) * r, f.R[1] * r / U, f.F[1] * r / U] };
-  Object.defineProperty(Q, 'tex', { get() { if (W.sunFor !== h.bearing) wholeSun(W, h.bearing, f); return W.tex; } }); return Q; }
-function wholeSun(W, id, f) { W.sunFor = id; const sx = f.R[0] * .93 + f.F[0] * .36, sy = f.R[1] * .93 + f.F[1] * .36, z = W.z, w = W.w, H_ = W.h, g = W.res * 1.2; // same low sun as the hole, turned to match its heading
+  Object.defineProperty(Q, 'tex', { get() { if (W.sunFor == null) wholeSun(W); return W.tex; } }); return Q; }
+function wholeSun(W) { W.sunFor = 1; const [sx, sy] = sunFall(0), z = W.z, w = W.w, H_ = W.h, g = W.res * 1.2; // same low sun as the hole, turned to match its heading
   for (let j = 0; j < H_; j++) for (let i = 0; i < w; i++) { const k = j * w + i, dx = z[i < w - 1 ? k + 1 : k] - z[i ? k - 1 : k], dy = z[j < H_ - 1 ? k + w : k] - z[j ? k - w : k]; let m = 1 + (dx * sx + dy * sy) * g; m = m < .58 ? .58 : m > 1.42 ? 1.42 : m; const c = W.col[k]; W.tex[k] = rgb((c & 255) * m, (c >> 8 & 255) * m, (c >> 16 & 255) * (m * .9 + .1)); } }
 function wholeCell(Q, x, y) { const a = Math.floor(Q.c[0] + Q.c[1] * x + Q.c[2] * y), b = Math.floor(Q.d[0] + Q.d[1] * x + Q.d[2] * y); return a < 0 || b < 0 || a >= Q.w || b >= Q.h ? -2 : b * Q.w + a; }
 function wholeType(Q, x, y) { const k = wholeCell(Q, x, y); return k < 0 ? T.OB : Q.type[k]; }
@@ -516,7 +519,7 @@ function sceneFor(W) { // boulders along the water, flower beds by tees and gree
   W.holes.forEach((h, i) => { const F = norm(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]), R = [F[1], -F[0]], P2 = (o, a, b) => [o[0] + R[0] * a + F[0] * b, o[1] + R[1] * a + F[1] * b]; const dl = Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]); for (const [a, b, n] of [[-13, 7, 'flowers'], [13, 9, 'flowers'], [-6.5, 27, 'flowers'], [7, 33, 'rock2'], [9.5, 36, 'flowers'], [-10, 46, 'rock1'], [-12.5, 49, 'flowers'], [13, 62, 'flowers'], [-17, 84, 'rock2'], [18, 104, 'flowers'], [-21, 128, 'flowers'], [22, 150, 'rock1']]) { if (b > dl - 30) continue; const q = P2(h.tee, a, b); if (okD(at(q[0], q[1])) && okD(at(...P2(h.tee, a * 1.15, b)))) put(n, q[0], q[1], n === 'flowers' ? 1.25 : 1.3, n === 'flowers' ? 3.3 : 2, 260); } for (let a = 0; a < 7; a++) { const an = -1.1 + a * .37, d = 21 + hash2(i, a) * 7, q = P2(h.pin, Math.sin(an) * d, Math.cos(an) * d); if (okD(at(q[0], q[1])) && W.holes.every((o, k) => k === i || Math.hypot(o.tee[0] - q[0], o.tee[1] - q[1]) > 14)) put(a % 3 === 1 ? 'rock1' : 'flowers', q[0], q[1], a % 3 === 1 ? 1.3 : 1.15, a % 3 === 1 ? 2 : 3, 260); } });
   const last = W.holes[Math.min(W.holes.length, 18) - 1], F = norm(last.pin[0] - last.tee[0], last.pin[1] - last.tee[1]); let best = null; for (let a = -8; a <= 8; a++) for (let d = 38; d < 120; d += 9) { const an = Math.atan2(F[0], F[1]) + a * .16, x = last.pin[0] + Math.sin(an) * d, y = last.pin[1] + Math.cos(an) * d; let ok = true; for (let q = 0; q < 12 && ok; q++) ok = okD(at(x + Math.cos(q * .52) * 9, y + Math.sin(q * .52) * 9)); if (!ok || !okD(at(x, y)) || W.holes.some(h => h.line.some((p, k, L) => k && segDist(x, y, L[k - 1], p) < 26))) continue; const s = d + Math.abs(a) * 7; if (!best || s < best.s) best = { s, x, y }; }
   if (best) { out.push({ n2: 'lodge', p: [best.x, best.y], h: 9.5, w: 12.5, max: 700, lodge: true }); W.lodge = [best.x, best.y]; } return out; }
-function wholeVis(vis) { const d0 = B.d[0], d1 = B.d[1], hs = Math.hypot(d0, d1) || 1; for (const o of COURSE.far) { const dx = o.x - cam.x, dy = o.y - cam.y, f = (dx * d0 + dy * d1) / hs; if (f < 1 || f > o.max + cam.z * 2) continue; const p = proj(o.x, o.y, o.gz); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10 || (o.h && o.h * p.s < 1.5)) continue; if (f < 130 && o.k !== 'marker' && o.k !== 'oflag') drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'cart' ? .62 : .4); vis.push([o, p]); } }
+function wholeVis(vis) { const d0 = B.d[0], d1 = B.d[1], hs = Math.hypot(d0, d1) || 1; for (const o of COURSE.far) { const dx = o.x - cam.x, dy = o.y - cam.y, f = (dx * d0 + dy * d1) / hs; if (f < 1 || f > o.max + cam.z * 2) continue; const p = proj(o.x, o.y, o.gz); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10 || (o.h && o.h * p.s < 1.5)) continue; if (f < 130 && o.k !== 'marker' && o.k !== 'oflag') drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'cart' ? .62 : .4, o.k); vis.push([o, p]); } }
 function wholeFlag(o, p) { const h = Math.max(6, Math.round(FLAG_M * p.s)), x = Math.round(p.x), y = Math.round(p.y), w = Math.max(3, Math.round(h * .3)); ctx.fillStyle = '#e8e4da'; ctx.fillRect(x, y - h, 1, h); ctx.fillStyle = '#e8262f'; const fh = Math.max(2, Math.round(w * .75)); for (let i = 0; i < w; i++) { const q = Math.max(1, Math.round(fh * (1 - i / w))); ctx.fillRect(x + 1 + i, y - h + ((fh - q) >> 1), 1, q); } }
 function wholeLabels() { const W_ = COURSE.W; if (!W_) return; for (const o of COURSE.far) { if (o.k !== 'oflag' || !o.n) continue; const p = proj(o.x, o.y, o.gz + 2.4); if (!p || p.z > 620 || p.x < 8 || p.x > W - 8) continue; const y = p.y - OY; if (y < 40 || y > 190) continue; const s = String(o.n), w = 6 + s.length * 8; plate(p.x - w / 2, y - 15, w, 12); txt(s, Math.round(p.x) + 1, Math.round(y) - 13, 8, '#ffe680', 'center'); }
   if (G.ride) { const h = hole(), a = 'NEXT TEE', b = 'HOLE ' + h.n + ' · ' + h.name; const w = Math.min(W - 8, Math.max(b.length * 8 + 20, 120)); plate(W / 2 - w / 2, 196, w, 34); txt(a, W / 2, 202, 8, '#fff', 'center'); txt(b, W / 2, 216, 8, '#ffd23f', 'center'); } }
@@ -527,7 +530,7 @@ function wholeOpen() { const Q = COURSE.W, h = hole(); if (!Q) return; const W =
 function rideAt(t) { const R = G.ride, u = clamp(t / R.T, 0, 1), s = (u < .15 ? u * u / .3 : u > .85 ? .85 - (1 - u) * (1 - u) / .3 + .0 : u - .075) / .85 * R.len, at = q => { q = clamp(q, 0, R.len); let i = 1; while (i < R.L.length - 1 && R.L[i] < q) i++; const f = (q - R.L[i - 1]) / (R.L[i] - R.L[i - 1] || 1); return [lerp(R.P[i - 1][0], R.P[i][0], f), lerp(R.P[i - 1][1], R.P[i][1], f)]; }, a = at(Math.min(s, R.len - 1)), b = at(Math.min(s + 6, R.len)); return { x: at(s)[0], y: at(s)[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) }; }
 function rideStep(dt) { const R = G.ride; R.t += dt; const q = rideAt(R.t); R.yaw = R.yaw == null ? q.yaw : R.yaw + angDiff(q.yaw - R.yaw) * Math.min(1, dt * 2.6); const F = [Math.sin(R.yaw), Math.cos(R.yaw)], x = q.x - F[0] * 11, y = q.y - F[1] * 11, z = Math.max(gz(q.x, q.y) + 5.2, gz(x, y) + 3.2); Object.assign(cam, { x, y, z: dt ? lerp(cam.z, z, Math.min(1, dt * 4)) : z, yaw: R.yaw, pitch: 13 * DEG, f: FOCAL }); Object.assign(camT, cam); if (R.t >= R.T) { G.flyKeys[0] = Object.assign({}, cam); G.ride = null; G.fly = 0; } }
 /* The course map: the real ground from above with every hole on it. */
-function wholeMap(cnv, W_, base, n, next, done) { const h0 = HOLES[base], E = h0.env, PL = Object.assign({}, PAL, Object.fromEntries(Object.entries(E.pal).map(([k, v]) => [k, vivid(hex(v))]))); wholePaint(W_, PL, E); if (W_.sunFor == null) wholeSun(W_, 0, window.WHOLE.frame({ bearing: 0, at: [0, 0, 0] }));
+function wholeMap(cnv, W_, base, n, next, done) { const h0 = HOLES[base], E = h0.env, PL = Object.assign({}, PAL, Object.fromEntries(Object.entries(E.pal).map(([k, v]) => [k, vivid(hex(v))]))); wholePaint(W_, PL, E); if (W_.sunFor == null) wholeSun(W_);
   const P = []; W_.holes.forEach(q => P.push(q.tee, q.pin)); const m = 55; let x0 = Math.min(...P.map(p => p[0])) - m, x1 = Math.max(...P.map(p => p[0])) + m, y0 = Math.min(...P.map(p => p[1])) - m, y1 = Math.max(...P.map(p => p[1])) + m; const turn = y1 - y0 > (x1 - x0) * 1.15, w = 480, h = Math.round(clamp(w * (turn ? (x1 - x0) / (y1 - y0) : (y1 - y0) / (x1 - x0)), 150, 420)), k = turn ? Math.max((y1 - y0) / w, (x1 - x0) / h) : Math.max((x1 - x0) / w, (y1 - y0) / h), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   cnv.width = w; cnv.height = h; const c = cnv.getContext('2d'), im = c.createImageData(w, h), a = new Uint32Array(im.data.buffer), wo = (i, j) => turn ? [cx + (j - h / 2) * k, cy + (i - w / 2) * k] : [cx + (i - w / 2) * k, cy - (j - h / 2) * k], pt = p => turn ? [(p[1] - cy) / k + w / 2, (p[0] - cx) / k + h / 2] : [(p[0] - cx) / k + w / 2, -(p[1] - cy) / k + h / 2];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = wo((i >> 1 << 1) + 1, (j >> 1 << 1) + 1), u = Math.floor((p[0] - W_.x0) * W_.res), v = Math.floor((p[1] - W_.y0) * W_.res); a[j * w + i] = u >= 0 && v >= 0 && u < W_.w && v < W_.h ? W_.tex[v * W_.w + u] : envColor(E, p[0], p[1]); } c.putImageData(im, 0, 0);
@@ -1019,29 +1022,41 @@ function ppGrade() { if (!PPL.on) return; ctx.save(); ctx.setTransform(1, 0, 0, 
   ctx.globalCompositeOperation = 'lighten'; ctx.fillStyle = 'rgb(16,22,48)'; ctx.fillRect(0, 0, W, H); // shadows never go black: they bottom out in violet
   ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,236,180,.12)'; ctx.fillRect(0, 0, W, H); // warm light over everything
   ctx.restore(); }
+/* ---------- lighting (light.js) ---------- */
+const LT_ = window.LIGHT, GB = LT_.buf(), lightLvl = () => settings.light === false ? 0 : Math.min(LT_.cap, G.mode === 'dash' ? 1 : 2);
+const LX = { lvl: 0, sx: 0, sy: 0, on: 0, soft: 0, night: 0, gold: 0, cloud: 0, wet: 0, chop: .2, wa: 0, wt: 0, dirty: false };
+function lightFrame() { const h = hole(), live = liveOn(), V = live ? LIVE.V : null, f = sunFall(h.bearing); SUN[0] = f[0]; SUN[1] = f[1]; LX.lvl = lightLvl(); LX.night = V ? V.night : 0; LX.gold = V ? V.gold : h.golden ? .8 : 0; LX.cloud = V ? Math.max(V.cloud, V.rain, V.snow, V.fog) : .15; LX.wet = V ? V.rain : 0; if (!LX.lvl) return;
+  const el = lerp(Math.atan(1 / (h.shadow || 1.8)), .2, LX.gold * .6), w = G.winds[G.holeIdx] || { mph: 5, dir: 0 }; LT_.sun(249 * DEG - (h.bearing || 0), Math.round(el * 25) / 25, Math.round(clamp(LX.cloud * .8 + LX.night * .8, 0, 1) * 5) / 5); LX.chop = clamp(w.mph / 22, .08, 1); LX.wa = w.dir;
+  const E = h.env, ES = E && envSky(E), n = Math.round(sstep(.3, .8, LX.night) * 6) / 6, g = Math.round(sstep(.12, .7, LX.gold) * 6) / 6, day = ES ? ES.D : ART.skyD || (ART.skyD = makeDaySky()); if (LX.lvl > 1) LT_.sky([[day.c, 1, '#0f5fdc'], [(ES ? ES.G : ART.skyG || (ART.skyG = makeSky(true, true))).c, g, '#3d2f7e'], [(ES ? ES.N : ART.skyN || (ART.skyN = makeNightSky())).c, n, '#0c0a24']], (E ? E.id + (E.region || '') : 'x') + n + '|' + g + '|' + Math.round(LX.cloud * 5), { sunU: 249 / 360, sunEl: g > .5 ? .06 : .38, sun: (1 - n) * clamp(1.25 - LX.cloud, 0, 1), cloud: Math.round(LX.cloud * 5) / 5, warm: 1 - g * .35 }); }
+function lightWater(fast) { LT_.water(g32, GB, settings.reduce ? 0 : performance.now() / 1000, { chop: LX.chop, wa: LX.wa, bearing: hole().bearing || 0, fast }); if (PPL.on) { const L = PPL.lut || (PPL.lut = ppLut()), B = PPL.bay; for (let n = 0; n < GB.n; n++) { const i = GB.i[n], c = g32[i], d = B[((i / W | 0) & 3) * 4 + (i % W & 3)], r = (c & 255) + d, g = (c >> 8 & 255) + d, b = (c >> 16 & 255) + d; g32[i] = L[(r < 0 ? 0 : r > 255 ? 31 : r >> 3) << 10 | (g < 0 ? 0 : g > 255 ? 31 : g >> 3) << 5 | (b < 0 ? 0 : b > 255 ? 31 : b >> 3)]; } } }
 function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-point steps per pixel)
   const { d, r, u } = B, horizon = HC - cam.f * Math.tan(cam.pitch), start = clamp(Math.floor(horizon) + 1, 0, H), C = COURSE, tex = C.tex, texIn = C.texIn, ed = C.edge, grd = C.grid, hg = C.hgt, dt = C.hole.env ? envTile(C.hole.env) : ART.dtile, tw = C.tw, th = C.th, x0 = C.x0, y0 = C.y0, cz = cam.z, Q = C.W, qw = Q ? Q.w : 0, qh = Q ? Q.h : 0, qz = Q && Q.z, qb = Q ? Q.base : 0, qt = Q && Q.tex, q0 = Q ? Q.c[0] : 0, q1 = Q ? Q.c[1] : 0, q2 = Q ? Q.c[2] : 0, q3 = Q ? Q.d[0] : 0, q4 = Q ? Q.d[1] : 0, q5 = Q ? Q.d[2] : 0;
   const K = renderGround.k || (renderGround.k = { p: [] }), P = [cam.x, cam.y, cam.z, cam.yaw * 10, cam.pitch * 10, cam.f / 100]; // camera at rest: keep the last ground (saves phone battery)
-  if (K.C === C && K.b === g32 && K.on === PPL.on && K.oy === OY && P.every((v, i) => Math.abs(v - K.p[i]) < .002)) return K.hz;
-  Object.assign(K, { C, b: g32, on: PPL.on, oy: OY, p: P, hz: horizon });
+  if (K.C === C && K.b === g32 && K.on === PPL.on && K.oy === OY && P.every((v, i) => Math.abs(v - K.p[i]) < .002) && K.lk === LT_.S.key + LX.lvl) { const now = performance.now(); LX.dirty = false; if (LX.lvl > 1 && GB.n > 40 && !settings.reduce && now - LX.wt > 95) { LX.wt = now; lightWater(); gctx.putImageData(gimg, 0, 0); } return K.hz; }
+  LX.dirty = true; const lv = LX.lvl, mats = lv ? LT_.OF.map(k => LT_.MAT[k]) : null, spOn = lv && LX.night < .6 && LT_.gloss(cam.yaw, cam.pitch, LX.wet), sunK = (1 - LX.night) * clamp(1.15 - LX.cloud * .8, 0, 1) * 85; GB.n = 0; LT_.grow(GB, W * H);
+  Object.assign(K, { lk: LT_.S.key + LX.lvl, C, b: g32, on: PPL.on, oy: OY, p: P, hz: horizon });
   g32.fill(0, 0, start * W);
   for (let py = start; py < H; py++) {
     const v = (py + .5 - HC) / cam.f, dz = d[2] - u[2] * v; if (dz >= -1e-5) { g32.fill(0, py * W, py * W + W); continue; }
     const bx = d[0] - u[0] * v + r[0] * (.5 - W / 2) / cam.f, by = d[1] - u[1] * v + r[1] * (.5 - W / 2) / cam.f, sx = r[0] / cam.f, sy = r[1] / cam.f, row = py * W, t0 = -cz / dz, len = Math.hypot(bx + sx * W / 2, by + sy * W / 2, dz);
-    for (let px = 0; px < W; px++) {
-      const dx = bx + sx * px, dy = by + sy * px; let t = t0, ix = 0, iy = 0, fx = 0, fy = 0;
-      for (let k = 0; k < 3; k++) { fx = (cam.x + dx * t - x0) * TPM; fy = (cam.y + dy * t - y0) * TPM; ix = Math.floor(fx); iy = Math.floor(fy); let h = 0; if (ix >= 0 && iy >= 0 && ix < tw && iy < th) h = hg[iy * tw + ix]; else if (Q) { const X = cam.x + dx * t, Y = cam.y + dy * t; let a = Math.floor(q0 + q1 * X + q2 * Y), b = Math.floor(q3 + q4 * X + q5 * Y); a = a < 0 ? 0 : a >= qw ? qw - 1 : a; b = b < 0 ? 0 : b >= qh ? qh - 1 : b; h = (qz[b * qw + a] - qb) * U; } const nt = (h - cz) / dz; t = nt > 0 ? nt : t; }
-      if (ix >= 0 && iy >= 0 && ix < tw && iy < th) { const kk = iy * tw + ix;
+    const foot = Math.max(t0, 0) * len / cam.f, lod = Math.pow(2, Math.floor(Math.log2(clamp(1 / Math.max(foot, .008), .25, 70)))), lk = lv ? clamp(1.1 - foot * 1.1, .3, 1) : 0, il = 1 / len; let ph = 0, pk = 0; // the pixel before is the best first guess at this one's height
+    for (let px = 0; px < W; px++) { let ty = -1;
+      const dx = bx + sx * px, dy = by + sy * px; let t = pk ? (ph - cz) / dz : t0, ix = 0, iy = 0, fx = 0, fy = 0; if (t <= 0) t = t0;
+      for (let k = pk; k < 3; k++) { fx = (cam.x + dx * t - x0) * TPM; fy = (cam.y + dy * t - y0) * TPM; ix = Math.floor(fx); iy = Math.floor(fy); let h = 0; if (ix >= 0 && iy >= 0 && ix < tw && iy < th) h = hg[iy * tw + ix]; else if (Q) { const X = cam.x + dx * t, Y = cam.y + dy * t; let a = Math.floor(q0 + q1 * X + q2 * Y), b = Math.floor(q3 + q4 * X + q5 * Y); a = a < 0 ? 0 : a >= qw ? qw - 1 : a; b = b < 0 ? 0 : b >= qh ? qh - 1 : b; h = (qz[b * qw + a] - qb) * U; } const nt = (h - cz) / dz; t = nt > 0 ? nt : t; ph = h; } pk = 1;
+      if (ix >= 0 && iy >= 0 && ix < tw && iy < th) { const kk = iy * tw + ix; ty = grd[kk];
         if (t * len / cam.f < .06) { // near field: a texel spans 8+ px, so give it hard sub-texel edges and per-pixel grain
           const e = ed[kk], ux = fx - ix, uy = fy - iy, onE = e && ((e & 1 && ux < .2) || (e & 2 && ux > .8) || (e & 4 && uy < .2) || (e & 8 && uy > .8)); let c = onE ? tex[kk] : texIn[kk];
           const gt = grd[kk], amp = gt === T.GREEN ? .035 : gt === T.SAND || gt === T.PATH ? .05 : gt === T.DESERT || gt === T.ROCK || gt === T.HARD ? .11 : .075;
           const n = hash2(Math.floor(fx * 9), Math.floor(fy * (gt === T.GREEN || gt === T.SAND ? 9 : 4.5))) - .5, m = 1 + n * 2 * amp;
           g32[row + px] = rgb((c & 255) * m, ((c >> 8) & 255) * m, ((c >> 16) & 255) * m);
         } else g32[row + px] = tex[kk];
-      } else { let c = 0; if (Q) { const X = cam.x + dx * t, Y = cam.y + dy * t, a = Math.floor(q0 + q1 * X + q2 * Y), b = Math.floor(q3 + q4 * X + q5 * Y); if (a >= 0 && b >= 0 && a < qw && b < qh) { c = qt[b * qw + a]; if (t * len / cam.f < .16) { const m = .93 + .14 * hash2(Math.floor(fx * 4), Math.floor(fy * 4)); c = rgb((c & 255) * m, ((c >> 8) & 255) * m, ((c >> 16) & 255) * m); } } else { const k = (b < 0 ? 0 : b >= qh ? qh - 1 : b) * qw + (a < 0 ? 0 : a >= qw ? qw - 1 : a); if (Q.type[k] === T.WATER) c = (ix * 7 + iy * 13 & 31) < 3 ? 0xffe8d07f : 0xff9f6f25; } } g32[row + px] = c || dt[((iy & 127) << 7) | (ix & 127)]; }
+      } else { let c = 0; if (Q) { const X = cam.x + dx * t, Y = cam.y + dy * t, a = Math.floor(q0 + q1 * X + q2 * Y), b = Math.floor(q3 + q4 * X + q5 * Y); if (a >= 0 && b >= 0 && a < qw && b < qh) { c = qt[b * qw + a]; ty = Q.type[b * qw + a]; if (t * len / cam.f < .16) { const m = .93 + .14 * hash2(Math.floor(fx * 4), Math.floor(fy * 4)); c = rgb((c & 255) * m, ((c >> 8) & 255) * m, ((c >> 16) & 255) * m); } } else { const k = (b < 0 ? 0 : b >= qh ? qh - 1 : b) * qw + (a < 0 ? 0 : a >= qw ? qw - 1 : a); if (Q.type[k] === T.WATER) { ty = T.WATER; c = (ix * 7 + iy * 13 & 31) < 3 ? 0xffe8d07f : 0xff9f6f25; } } } g32[row + px] = c || dt[((iy & 127) << 7) | (ix & 127)]; }
+      if (lv) { if (ty === T.WATER && lv > 1) { const n = GB.n++; GB.i[n] = row + px; GB.x[n] = cam.x + dx * t; GB.y[n] = cam.y + dy * t; GB.dx[n] = dx * il; GB.dy[n] = dy * il; GB.dz[n] = dz * il; GB.f[n] = foot; GB.c[n] = g32[row + px]; }
+        else { const m = mats[ty < 0 || ty > 12 ? 0 : ty], q = ((cam.y + dy * t) * lod + 262144 & 127) << 7 | (cam.x + dx * t) * lod + 262144 & 127, k = 1 + (m.lit[q] - 1) * lk, h = spOn ? m.sp[q] * sunK : 0, c = g32[row + px], r_ = (c & 255) * k + h, g_ = (c >> 8 & 255) * k + h * .92, b_ = (c >> 16 & 255) * (k * .8 + .2) + h * .7; g32[row + px] = 0xff000000 | (b_ > 255 ? 255 : b_) << 16 | (g_ > 255 ? 255 : g_) << 8 | (r_ > 255 ? 255 : r_); } }
     }
     if (PPL.on) ppGround(row, py);
   }
+  if (GB.n && lv > 1) { LX.wt = performance.now(); lightWater(true); }
   if (Q && start > 1) hillsAbove(C, Q, start);
   gctx.putImageData(gimg, 0, 0); return horizon;
 }
@@ -1052,23 +1067,39 @@ function hillsAbove(C, Q, start) { const { d, r, u } = B, hd = Math.hypot(d[0], 
       const X = x - cam.x, Y = y - cam.y, Z = z - cam.z, zc = X * d[0] + Y * d[1] + Z * d[2]; if (zc < 1) continue; const sy = Math.max(0, Math.round(HC - cam.f * (X * u[0] + Y * u[1] + Z * u[2]) / zc)); if (sy >= ym) continue; c = rgb((c & 255) * .56 + 98, (c >> 8 & 255) * .56 + 94, (c >> 16 & 255) * .56 + 86); for (let v = sy; v < ym; v++) g32[v * W + px] = c; ym = sy; }
     if (ym < topRow) topRow = ym; }
   if (PPL.on) for (let v = topRow; v < start; v++) ppGround(v * W, v); }
+/* One sun for the whole property: it stands at compass 249 degrees, where the sky paints it, so every hole turns under the same light. SUN is the way shadows fall on the hole being played. */
 const SUN = [.93, .36];
-function drawShadow(x, y, h, hw) {
+function drawShadow(x, y, h, hw, kind) {
   const L = h * hole().shadow, px = -SUN[1], py = SUN[0];
+  if (LX.lvl) { const q = projG(x, y); if (!q) return; const k = 1 - Math.max(LX.cloud - .3, 0) * .75, w = kind === 'tree' ? hw * 1.25 : hw, t = projG(x + SUN[0] * L, y + SUN[1] * L), s = projG(x + px * w, y + py * w); if (kind !== 'tower' && kind !== 'fence') LT_.contact(ctx, q, kind === 'tree' ? hw * .8 : Math.max(hw * 1.35, .25), .55); if (!t || !s || (q.x < -60 && t.x < -60) || (q.x > W + 60 && t.x > W + 60)) return; LT_.shadow(ctx, q, t, s, kind === 'tree' ? 'tree' : 'box', .62 * k * (1 - LX.night * .5)); return; }
   const pts = [[x + px * hw, y + py * hw], [x - px * hw, y - py * hw], [x + SUN[0] * L - px * hw * .5, y + SUN[1] * L - py * hw * .5], [x + SUN[0] * L + px * hw * .5, y + SUN[1] * L + py * hw * .5]].map(q => projG(q[0], q[1]));
   if (pts.some(q => !q)) return; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.fill();
 }
 const halfOf = im => { const [c, x] = cv(Math.max(1, im.width >> 1), Math.max(1, im.height >> 1)); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c; };
 function bill(img, p, hYd, wYd) { const hp = hYd * p.s, wp = wYd ? wYd * p.s : img.width * hp / img.height; if (hp < 1.5) return; while (img.height > hp * SS * 1.7 && img.height > 6 && !(img instanceof Image)) img = img._half || (img._half = halfOf(img)); ctx.drawImage(img, Math.round(p.x - wp / 2), Math.round(p.y - hp), Math.max(1, Math.round(wp)), Math.round(hp)); }
+function artOf(o) { // the sprite and size (metres) an object is drawn with, for reflections and light through leaves
+  switch (o.k) { case 'tree': return o.tk ? [window.ENV.tree(o.tk, hole().env.season), o.top, o.w] : [ART.tree, o.top, o.r * 2.3]; case 'bush': return [window.ENV.tree('gorse'), o.h, o.w]; case 'cactus': return [ART.sag[o.v], o.h, 0]; case 'rock': return [ART.rock[o.v], o.h, 0]; case 'mesa': return [ART.mesa, o.h, o.w];
+    case 'house': return [envHouse(o.v), o.h, o.w]; case 'joshua': return [ART.joshua[o.v], o.h, 0]; case 'shrub': return [ART.shrub[o.v], o.h, o.h * 1.5]; case 'scene': { const im = window.ENV.SCENE[o.n2]; return im ? [im, o.h, o.w] : null; } } return null; }
+const waterAt = i => { let a = 0, b = GB.n - 1; while (a <= b) { const m = (a + b) >> 1, v = GB.i[m]; if (v === i) return true; if (v < i) a = m + 1; else b = m - 1; } return false; };
+let lightT = 0;
+function lightAir() { // after the world and its weather, before the HUD
+  const now = performance.now(), dt = Math.min(.05, (now - lightT) / 1000), lv = LX.lvl; LT_.pace(now - lightT); lightT = now; if (!lv) return; const h = hole(), hz = LIVE.hz, PW = 2048, t = settings.reduce ? 0 : now / 1000, day = 1 - sstep(.25, .6, LX.night), clear = clamp(1.25 - LX.cloud * 1.2, 0, 1); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (lv > 1) { let du = (249 * DEG - cam.yaw - (h.bearing || 0)) * PW / (2 * Math.PI); du = ((du + PW / 2) % PW + PW) % PW - PW / 2; const sx = W / 2 + du, g = sstep(.12, .7, LX.gold), sy = Math.round(hz) - 147 + lerp(26, 132, g), seen = clamp(1.35 - Math.abs(du) / W, 0, 1) * day * clear; LX.sx = sx; LX.sy = sy;
+    if (hz > -20) LT_.haze(ctx, W, hz, t, (.05 + g * .22 + (hole().env && /subtrop|tropical|links/.test(h.env.id) ? .1 : 0)) * (1 - LX.night * .5), LX.night > .5 ? '120,130,190' : g > .4 ? '255,206,160' : '255,250,235');
+    if (seen > .04 && hz > 8 && sy > -60) { LT_.shafts(ctx, cvs, W, H, sx, sy, seen * (.26 + g * .3), g > .4); LT_.bloom(ctx, sx, sy, 58 + g * 26, seen * .62); }
+    LT_.glints(ctx, GB, W, { a: day * clear * (.35 + seen * .6), sx, t });
+    if (!settings.reduce && !paused) LT_.dust(ctx, W, H, dt, { sx, sy, a: day * (.18 + clear * .3), wind: clamp((G.winds[G.holeIdx] || { mph: 0 }).mph / 20, 0, 1) * Math.sin((G.winds[G.holeIdx] || { dir: 0 }).dir - cam.yaw), col: h.env && h.env.id === 'desert' ? '255,214,150' : '255,246,200' });
+    if (!settings.reduce) LT_.blur(ctx, cvs, W, H, cam, G.phase === 'aim' || G.phase === 'power'); }
+  LT_.grade(ctx, W, H, h.env ? h.env.id : 'desert', LX.night); ctx.restore(); }
 function drawWorld() {
-  const hz = renderGround(); LIVE.hz = hz; drawSky(hz); if (liveOn()) window.LIFE.sky(ctx, { W, hz, t: performance.now() / 1000, night: LIVE.V.night, cloud: Math.max(LIVE.V.cloud, LIVE.V.rain, LIVE.V.snow), lat: CUP.loc && CUP.loc.lat, yaw: cam.yaw });
+  lightFrame(); const hz = renderGround(); LIVE.hz = hz; drawSky(hz); if (liveOn()) window.LIFE.sky(ctx, { W, hz, t: performance.now() / 1000, night: LIVE.V.night, cloud: Math.max(LIVE.V.cloud, LIVE.V.rain, LIVE.V.snow), lat: CUP.loc && CUP.loc.lat, yaw: cam.yaw });
   ctx.drawImage(gcan, 0, 0);
   if (hz > -40) { const g = ctx.createLinearGradient(0, Math.max(hz, 0), 0, hz + 50); const lv = liveOn(), hzc = lv && LIVE.V.night > .5 ? '70,66,130' : lv && LIVE.V.gold < .35 ? '214,226,232' : hole().golden || lv ? '255,170,110' : '255,190,140'; g.addColorStop(0, `rgba(${hzc},.55)`); g.addColorStop(1, `rgba(${hzc},0)`); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, hz), W, 52); }
   ctx.fillStyle = hole().golden ? 'rgba(60,15,45,.38)' : 'rgba(70,20,50,.32)';
   const vis = [];
   const add = (o, z = 0) => { const p = o.k === 'house' ? proj(o.x, o.y, o.gz) : projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
   const lit = liveLightsOn() > 0; // the light poles only stand there once it is dark enough to switch them on
-  for (const o of COURSE.objs) if ((lit || o.k !== 'tower') && add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1);
+  for (const o of COURSE.objs) if ((lit || o.k !== 'tower') && add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1, o.k);
   if (COURSE.far.length) wholeVis(vis);
   if (G.ride && G.phase === 'flyover') { const q = rideAt(G.ride.t); if (add({ k: 'cart', x: q.x, y: q.y, v: 0, yaw: q.yaw })) drawShadow(q.x, q.y, CART.h, .62); }
   // crew waiting on the tee
@@ -1083,7 +1114,10 @@ function drawWorld() {
   if (G.mode === 'dash' && DASH.on) dashVis(add); else G.players.forEach((q, i) => { if (q.holed || i === G.cur || !q.teed) return; add({ k: 'oball', x: q.x, y: q.y, q }); });
   if (G.relief) add({ k: 'drop', x: G.relief.x, y: G.relief.y });
   vis.sort((a, b) => b[1].z - a[1].z);
+  const lv = LX.lvl; if (lv > 1 && GB.n > 40) { const list = []; for (const [o, p] of vis) { const m = artOf(o); if (!m || p.x < -20 || p.x > W + 20) continue; const hp = m[1] * p.s; if (hp < 5) continue; let up = -1; for (const f of [.02, .15, .35, .7]) { const x = clamp(Math.round(p.x), 0, W - 1), y = Math.round(p.y + hp * f + 1); if (y >= 0 && y < H && waterAt(y * W + x)) { up = 0; break; } } if (up === 0) list.push([m[0], p, m[1], m[2], 0]); } LT_.reflect(ctx, W, H, GB, list, settings.reduce ? 0 : performance.now() / 1000, LX.chop, null, LX.dirty); }
+  const F2 = [Math.sin(cam.yaw), Math.cos(cam.yaw)], back = lv ? clamp(-(F2[0] * SUN[0] + F2[1] * SUN[1]) * 1.3 - .1, 0, 1) * (1 - LX.night) * clamp(1.2 - LX.cloud, 0, 1) : 0; // 1: looking straight into the sun
   for (const [o, p] of vis) {
+    if (back > .08 && (o.k === 'tree' || o.k === 'bush' || o.k === 'joshua' || o.k === 'shrub' || o.k === 'scene' && o.n2 === 'flowers')) { const m = artOf(o); if (m && m[1] * p.s > 9) { bill(m[0], p, m[1], m[2]); const th = LT_.thin(m[0]); if (th) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = back * .85; bill(th, p, m[1], m[2]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } continue; } }
     if (o.k === 'tower') bill(ART.tower || (ART.tower = makeTower()), p, o.h, o.w);
     else if (o.k === 'cactus') bill(ART.sag[o.v], p, o.h);
     else if (o.k === 'rock') bill(ART.rock[o.v], p, o.h);
@@ -1160,6 +1194,7 @@ function drawBall(b) { // true 42.7 mm ball; a 2 px floor and a flight marker ke
   const dt = BALL_D * p.s, d = clamp(Math.round(dt), 3, 24), x = Math.round(p.x - d / 2), y = Math.round(p.y - d);
   if (sp) { const h = air ? Math.max(0, (b.z - gz(b.x, b.y))) : 0, k = air ? clamp(1 - h / 25, .35, 1) : 1, sw = Math.max(3, Math.round(d * 1.1 * k)), sx = Math.round(sp.x - sw / 2 + (air ? 0 : 1)), sy = Math.round(sp.y) - 1;
     ctx.fillStyle = `rgba(30,10,30,${(.45 * k).toFixed(2)})`; if (d < 5) ctx.fillRect(sx, sy + 1, sw, 1); else { ctx.fillRect(sx + 1, sy, sw - 2, 1); ctx.fillRect(sx, sy + 1, sw, 1); if (sw > 7) ctx.fillRect(sx + 1, sy + 2, sw - 2, 1); } }
+  if (LX.lvl > 1 && air && b.trail && b.trail.length > 3 && !settings.reduce) for (let i = 1; i < 4; i++) { const t = b.trail[b.trail.length - i], q = proj(t[0], t[1], t[2]); if (!q) continue; ctx.globalAlpha = .34 - i * .08; ctx.drawImage(ballSprite(d), Math.round(q.x - d / 2), Math.round(q.y - d)); ctx.globalAlpha = 1; } // motion blur on the ball
   ctx.drawImage(ballSprite(d), x, y);
   if (dt < 3 && !air && (G.phase === 'flight' || G.phase === 'result') && b === ball && !b.putt) { const bob = settings.reduce ? 0 : Math.floor(performance.now() / 160) % 2, cx = Math.round(p.x), cy = y - 9 + bob; // on the ground and far off: a pointer over the ball
     ctx.fillStyle = '#17121f'; ctx.fillRect(cx - 5, cy - 1, 11, 2); for (let r = 0; r < 5; r++) ctx.fillRect(cx - 5 + r, cy + r, 11 - r * 2, 2); ctx.fillStyle = '#ffffff'; for (let r = 0; r < 4; r++) ctx.fillRect(cx - 3 + r, cy + r, 7 - r * 2, 1); }
@@ -1206,7 +1241,7 @@ function drawGolfer(lit) { // lit: a second pass at night, no shadow
   const { R, q, k, ox, oy } = pl, pw = R.pow, f = R.frames[pw === 'caddie' ? Math.max(0, powAt(POW_MS.caddie, performance.now() - DASH.racers[G.cur].powT)) : rearFrame(p)], S_ = R.sh || R, sf = pw === 'caddie' ? S_.frames[0] : S_.frames[rearFrame(p)], L = hole().shadow || 1.8, Hpx = (SPR[p.name].Hm || ADULT_M) / MPR;
   // shadow: the same silhouette laid on the turf toward the sun's shadow direction, projected through the camera
   const tip = projG(p.feet.x + SUN[0] * L * (SPR[p.name].Hm || ADULT_M), p.feet.y + SUN[1] * L * (SPR[p.name].Hm || ADULT_M));
-  if (tip && !lit) { const c = -(tip.x - q.x) / Hpx, d = -(tip.y - q.y) / Hpx; ctx.save(); ctx.globalAlpha = .34; ctx.setTransform(k, 0, c, d, q.x - k * S_.pivot.x - c * S_.pivot.y, q.y - d * S_.pivot.y); ctx.drawImage(S_.sil, sf.x * 2, sf.y * 2, sf.width * 2, sf.height * 2, 0, 0, sf.width, sf.height); ctx.restore(); }
+  if (tip && !lit) { const c = -(tip.x - q.x) / Hpx, d = -(tip.y - q.y) / Hpx; ctx.save(); const pen = LX.lvl ? [[-.05, .12], [-.025, .12], [0, .14], [.025, .12], [.05, .12]] : [[0, .34]]; for (const [j, al] of pen) { ctx.globalAlpha = al * (LX.lvl ? 1 - Math.max(LX.cloud - .3, 0) * .7 : 1); const c2 = c + j; ctx.setTransform(k, 0, c2, d, q.x - k * S_.pivot.x - c2 * S_.pivot.y, q.y - d * S_.pivot.y); ctx.drawImage(S_.sil, sf.x * 2, sf.y * 2, sf.width * 2, sf.height * 2, 0, 0, sf.width, sf.height); } ctx.restore(); }
   if (k === 1) ctx.drawImage(R.img, f.x * 2, f.y * 2, f.width * 2, f.height * 2, ox, oy, f.width, f.height);
   else ctx.drawImage(R.img, f.x * 2, f.y * 2, f.width * 2, f.height * 2, ox, oy, Math.max(1, Math.round(f.width * k)), Math.max(1, Math.round(f.height * k)));
 }
@@ -2322,6 +2357,7 @@ function draw() {
   if (G.range && p && p.name === 'Pablo' && G.phase === 'aim') drawRangefinder(p);
   try { drawItemFx(); } catch (e) { }
   try { liveGrade(); lifeAir(); liveGolfer(p); if (liveOn() && LIVE.V.night > .35 && p && G.phase !== 'flyover' && G.phase !== 'pre') { if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p); } } catch (e) { console.warn(e); }
+  try { lightAir(); } catch (e) { console.warn(e); }
   ppGrade(); if (G.tagAt) pinTag(G.tagAt[0], G.tagAt[1]);
   ctx.setTransform(1, 0, 0, 1, 0, OY); drawHUD(); drawReact(); drawSpecialPlate(); drawCallout(); drawSpinPrompt(); updateHud();
   if (G.mode === 'dash') try { dashSpeedLines(); dashHud(); } catch (e) { console.warn(e); }
@@ -2560,7 +2596,7 @@ function openMenu(fromTitle) { const t = fromTitle === true; $('#ovMenu').classL
   syncToggles(); syncAura(); syncLiveUi(); refreshPrompts(); $('#ovMenu').classList.add('on'); paused = true; if (!t) Snd.play('pop'); }
 function closeOv() { const was = ['#ovMenu', '#ovScore', '#ovResume'].some(s => $(s).classList.contains('on')); ['#ovMenu', '#ovScore', '#ovResume'].forEach(s => $(s).classList.remove('on')); paused = false; if (was) Snd.play('back');
   if ($('#title').classList.contains('on')) { const b = $('#optBtn'); if (b && document.body.dataset.input !== 'touch') b.focus({ preventScroll: true }); } }
-function syncToggles() { [['#tSfx', 'sfx'], ['#mSfx', 'sfx'], ['#tMus', 'music'], ['#mMus', 'music'], ['#mMute', 'mute'], ['#mReduce', 'reduce'], ['#mLive', 'liveSky']].forEach(([s, k]) => { const b = $(s); b.setAttribute('aria-pressed', settings[k]); if (s[1] === 'm') b.textContent = settings[k] ? 'ON' : 'OFF'; });
+function syncToggles() { [['#tSfx', 'sfx'], ['#mSfx', 'sfx'], ['#tMus', 'music'], ['#mMus', 'music'], ['#mMute', 'mute'], ['#mReduce', 'reduce'], ['#mLive', 'liveSky'], ['#mLight', 'light']].forEach(([s, k]) => { const b = $(s); b.setAttribute('aria-pressed', settings[k]); if (s[1] === 'm') b.textContent = settings[k] ? 'ON' : 'OFF'; });
   $('#bMute').textContent = settings.mute ? 'MUTED' : 'SND'; $('#bMute').setAttribute('aria-pressed', settings.mute); }
 function toggle(k) { settings[k] = !settings[k]; saveSettings(); if (k === 'liveSky') { if (settings.liveSky) liveRefresh(true); syncLiveUi(); liveAudio(); } Snd.init(); Snd.apply(); syncToggles(); syncAura(); Snd.play('ui'); document.body.classList.toggle('reduce', !!settings.reduce); }
 
@@ -2667,7 +2703,7 @@ function bind() { bindOpts(); syncAura();
   $('#rNew').onclick = () => { Snd.play('ui'); store.del(TKEY); closeOv(); openSetup(); };
   $('#tFull').onclick = $('#mFull').onclick = () => { Snd.play('ui'); fullAsked = true; goFull(); }; syncFull();
   $('#tSfx').onclick = $('#mSfx').onclick = () => toggle('sfx'); $('#tMus').onclick = $('#mMus').onclick = () => toggle('music');
-  $('#bMute').onclick = $('#mMute').onclick = () => toggle('mute'); $('#mReduce').onclick = () => toggle('reduce'); $('#mLive').onclick = () => toggle('liveSky');
+  $('#bMute').onclick = $('#mMute').onclick = () => toggle('mute'); $('#mReduce').onclick = () => toggle('reduce'); $('#mLive').onclick = () => toggle('liveSky'); $('#mLight').onclick = () => { LT_.cap = 2; toggle('light'); };
   $('#bSpecial').onclick = toggleSpecial; $('#bItem').onclick = () => { if (G.mode === 'dash' && DASH.on) dashUseItem(DASH.racers[G.cur]); else activateItem(curP()); };
   $('#bRange').onclick = () => { G.range = !G.range; Snd.play('tick'); syncControls(); };
   document.querySelectorAll('#walk .pad [data-d]').forEach(b => { const k = b.dataset.d; b.addEventListener('pointerdown', e => { e.preventDefault(); walkHold[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => walkHold[k] = false)); });
@@ -2756,7 +2792,7 @@ function bind() { bindOpts(); syncAura();
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
       swingProbe: () => { const p = curP(); return { launched: M.launched, animT: M.launchAnimT, cue: M.cue, frame: REAR[p.name].frames[rearFrame(p)].pose, phase: G.phase }; },
       camCheck: () => { const p = curP(), F = [Math.sin(G.aim), Math.cos(G.aim)]; return { lie: SURF[p.lie].name, pin: +pinDistP(p).toFixed(1), camToTarget: +Math.hypot(cam.x - camT.x, cam.y - camT.y, cam.z - camT.z).toFixed(2), camBehindBall: +(((p.x - cam.x) * F[0] + (p.y - cam.y) * F[1])).toFixed(1), ballScreenY: (() => { basis(); const q = projG(p.x, p.y); return q ? +(q.y / H).toFixed(2) : null; })() }; },
-      get Gtgt() { return G.tgt; }, stepBallPub: (b, dt) => stepBall(b, dt, COURSE, null), buildRings, startRingShot, applySpin, spinPower, zoneW, shotParams, meterSpec, SPECIAL, specialBlock, toggleSpecial, estimate: () => estimate(), wind: () => wind(), get EST() { return EST; }, set EST(v) { EST = v; }, get VFX() { return VFX; }, startHoleAt: i => { G.holeIdx = i; startHole(); }, gz: (x, y) => gz(x, y), BL, startBacklot, openLot, settings, G, M, ball, curP, press, CLUBS, HOLES, ROSTER, T, SURF, buildCourse, newBall, launchBall, runBall, resolveShot, carryMax, shotKind, typeAtC, reliefSpot, planCPU, newPlayer, startTournament, store, TKEY, LIVE, cupFx, landFx, FX, openSeason, seasonGet,
+      get Gtgt() { return G.tgt; }, stepBallPub: (b, dt) => stepBall(b, dt, COURSE, null), buildRings, startRingShot, applySpin, spinPower, zoneW, shotParams, meterSpec, SPECIAL, specialBlock, toggleSpecial, estimate: () => estimate(), wind: () => wind(), get EST() { return EST; }, set EST(v) { EST = v; }, get VFX() { return VFX; }, startHoleAt: i => { G.holeIdx = i; startHole(); }, gz: (x, y) => gz(x, y), BL, startBacklot, openLot, settings, G, M, ball, curP, press, CLUBS, HOLES, ROSTER, T, SURF, buildCourse, newBall, launchBall, runBall, resolveShot, carryMax, shotKind, typeAtC, reliefSpot, planCPU, newPlayer, startTournament, store, TKEY, LX, LIVE, cupFx, landFx, FX, openSeason, seasonGet,
       placeAt: (x, y) => { const p = curP(); p.x = x; p.y = y; p.lie = typeAt(x, y); p.teed = true; G.phase = 'pre'; G.react = null; G.pendingReact = null; nextTurn(); aimCamTarget(true); return SURF[p.lie].name; },
       calibrate, MPF: () => MPF, MPR: () => MPR, scaleInfo: () => ROSTER.map(g => ({ name: g.name, Hm: +SPR[g.name].Hm.toFixed(3), visPx: SPR[g.name].vis.h })), CART, pinFar, frame: () => frame, cam,
       setCourse: i => { G.holeIdx = i; COURSE = buildCourse(i); return COURSE; }, get COURSE() { return COURSE; }, expStrokes, wind, defaultSetup, PENALTY, isPressure, setWind: (i, w) => { G.winds[i] = w; } };
