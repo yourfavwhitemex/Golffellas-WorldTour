@@ -586,6 +586,7 @@ function reliefSpot(C, x, y) { // nearest playable spot, no nearer the hole
 function newBall(x, y) { return { skLanded: false, soft: false, x, y, z: 0, vx: 0, vy: 0, vz: 0, ax: 0, ay: 0, g: GRAV, mode: 'rest', keep: .1, t: 0, trail: null, hit: null, hitSet: null, land: null, lipped: false, banked: false, sx: x, sy: y }; }
 function launchBall(b, shot, w, C = COURSE) {
   if (w && shot.special === 'steady-line') w = { x: w.x * .15, y: w.y * .15 };
+  if (w && shot.special === 'shaka-spin') { const c = Math.cos(shot.yaw), s = Math.sin(shot.yaw), x = (w.x * c - w.y * s) * .4; w = { x: w.x - x * c, y: w.y + x * s }; } // 40% off the crosswind only
   b.sp = shot.special || null; b.luckyDone = false; b.greenHit = false;
   const dx = Math.sin(shot.yaw), dy = Math.cos(shot.yaw); b.t = 0; b.sx = b.x; b.sy = b.y; b.hit = null; b.hitSet = new Set(); b.land = null; b.banked = false; b.lipped = false; b.z = gzC(C, b.x, b.y); b.spin = shot.spin || 0; b.spinPow = shot.spinPow || 0; b.spun = false;
   if (shot.putt) { Object.assign(b, { vx: dx * shot.v0, vy: dy * shot.v0, vz: 0, ax: 0, ay: 0, mode: 'roll', land: [b.x, b.y] }); return; }
@@ -607,6 +608,7 @@ function groundContact(b, C, ev) {
   b.vx *= k; b.vy *= k; b.vz = Math.abs(b.vz) * S.b * (b.mode === 'air' ? .35 : .5);
   if (first && b.spin && !b.hit && t !== T.SAND) { const sp = Math.hypot(b.vx, b.vy) || 1, dx = b.vx / sp, dy = b.vy / sp, add = b.spin * b.spinPow * (t === T.GREEN || t === T.FRINGE ? 1 : .6); b.vx += dx * add; b.vy += dy * add; b.spun = true; ev && ev(b.spin < 0 ? 'backspin' : 'topspin'); }
   { const gr = gradC(C, b.x, b.y), kick = vin * (first ? .45 : .3); b.vx -= gr[0] * kick; b.vy -= gr[1] * kick; }
+  if (first && b.sp === 'shaka-spin') { b.vx *= .775; b.vy *= .775; b.vz *= .775; } // about 35% less rollout
   if (t === T.PATH && b.sp === 'lucky-kick' && !b.luckyDone) { b.luckyDone = true; const sp = Math.hypot(b.vx, b.vy) || 1; b.vx *= Math.max(1.8, yd(6) / sp); b.vy *= Math.max(1.8, yd(6) / sp); b.vz = Math.max(b.vz, yd(2.5)); b.mode = 'hop'; ev && ev('lucky'); }
   if (b.track) b.bounces = (b.bounces || []).concat([[b.x, b.y, t]]);
   if (!b.land) b.land = [b.x, b.y]; if (t === T.PATH) b.pathHit = true;
@@ -664,7 +666,9 @@ const SPECIAL = {
   'lucky-kick': { col: '#ffd23f', ok: (p, k) => k !== 'putt' ? null : 'Not for putts' },
   'dialed-in': { col: '#ff8a5a', ok: (p, k) => k !== 'putt' ? null : 'Not for putts' },
   'clutch-mode': { col: '#c9a8ff', ok: (p, k) => k === 'putt' ? null : 'Putts only' },
-  'dig-it-out': { col: '#9be05a', ok: (p, k) => p.lie === T.ROUGH && k === 'full' ? null : 'Full shot from the rough only' }
+  'dig-it-out': { col: '#9be05a', ok: (p, k) => p.lie === T.ROUGH && k === 'full' ? null : 'Full shot from the rough only' },
+  'shaka-spin': { col: '#4ad0ff', ok: (p, k) => k !== 'putt' && p.club >= 2 ? null : 'Iron or wedge only' },
+  'tiger-read': { col: '#ffb03a', ok: (p, k) => k === 'putt' && p.lie === T.GREEN ? null : 'Putts from the green only' }
 };
 const spId = p => p && p.g && p.g.special ? p.g.special.id : null;
 function specialBlock(p, kind = shotKind(p)) { if (!p || !spId(p)) return 'No special'; if (advIs('kill')) return 'Not in croquet'; if (p.specialUsed) return 'Used this round'; return SPECIAL[spId(p)].ok(p, kind); }
@@ -678,7 +682,7 @@ function carryMax(p, club = p.club, kind = shotKind(p, club), low = p.low) {
   return CLUBS[club].carry * powerMult(p.g) * lc * (low ? .75 : 1);
 }
 function zoneRating(p, kind) { if (kind === 'putt') return p.bag && bladed(p) ? Math.max(1, p.g.putting - 3) : p.g.putting; if (kind === 'chip' || p.lie === T.SAND || (p.club === WG && pinDistP(p) <= yd(100))) return p.g.shortGame; return p.g.accuracy; }
-function zoneW(p, kind) { const r = zoneRating(p, kind), base = (.05 + .011 * r) * (kind === 'full' ? 1 : 1.25) * (armed(p, 'send-it') ? .7 : 1) * (armed(p, 'sand-wizard') ? 1.8 : 1) * (armed(p, 'dig-it-out') ? 1.3 : 1);
+function zoneW(p, kind) { const r = zoneRating(p, kind), base = (.05 + .011 * r) * (kind === 'full' ? 1 : 1.25) * (armed(p, 'send-it') ? .7 : 1) * (armed(p, 'sand-wizard') ? 1.8 : 1) * (armed(p, 'dig-it-out') ? 1.3 : 1) * (armed(p, 'tiger-read') ? 1.2 : 1);
   const dsh = p.dashSteady ? 1.35 : 1;
   const itm = dsh * (kind === 'full' && settings.optItems !== false ? (p.hazy > 0 ? .85 : 1) * (p.focus > 0 ? 1.3 : 1) : 1); // HAZY SWING narrows 15%, FOCUS widens 30% (full swings only)
   if (kind === 'putt') return base; return itm * base * (p.lie === T.SAND ? .55 + .045 * p.g.shortGame : (SURF[p.lie] || SURF[2]).zone); }
@@ -1316,6 +1320,10 @@ function drawAimGuide(p) {
     Gd.forEach((row, j) => row.forEach((a, i) => { if (row[i + 1]) seg(a, row[i + 1]); if (Gd[j + 1]) seg(a, Gd[j + 1][i]); }));
     Gd.forEach((row, j) => row.forEach((a, i) => { if (!a.on || !a.q) return; ctx.fillStyle = '#efffa8'; ctx.fillRect(Math.round(a.q.x) - 2, Math.round(a.q.y), 5, 1); ctx.fillRect(Math.round(a.q.x) - 1, Math.round(a.q.y) - 1, 3, 3); const s = hole().slope(a.x, a.y, T.GREEN); if (!s) return; const m = Math.hypot(s[0], s[1]); if (m < .002) return; const along = Math.abs(s[0] * F[0] + s[1] * F[1]) > Math.abs(s[0] * Rv[0] + s[1] * Rv[1]), d = along ? F : Rv, sg = -Math.sign(s[0] * d[0] + s[1] * d[1]), u = (tm * (.25 + m * 34) + (i + j) * .37) % 1, x = a.x + d[0] * sg * gs * u, y = a.y + d[1] * sg * gs * u; if (typeAt(x, y) !== T.GREEN) return; const q = projG(x, y); if (q) { ctx.fillStyle = m > .015 ? '#ffe14a' : '#ffffff'; ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 2, 2); } }));
     for (let k = .3, n = 0; k < G.tgt; k += Math.max(.22, G.tgt / 26), n++) { const q = projG(p.x + F[0] * k, p.y + F[1] * k); if (!q) continue; const mid = k > G.tgt * .3 && k < G.tgt * .62, w = clamp(Math.round(q.s * .05), 2, 5); if (mid && n % 2 === 0) { const h = Math.max(3, w + 1); for (let y = 0; y < h; y++) { const hw = Math.round(y * 1.3) + 1; ctx.fillStyle = '#e6ff9a'; ctx.fillRect(Math.round(q.x) - hw, Math.round(q.y) - h + y, hw * 2, 1); } } else if (!mid) { ctx.fillStyle = 'rgba(20,50,20,.45)'; ctx.fillRect(Math.round(q.x - w / 2), Math.round(q.y) + 1, w, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(q.x - w / 2), Math.round(q.y) - 1, w, 2); } }
+    if (armed(p, 'tiger-read')) { const P = clamp(G.tgt / G.puttMax, .02, 1), key = [p.x, p.y, G.aim.toFixed(4), P.toFixed(3)].join(); let R_ = drawAimGuide.read; // Tiger Read: the real roll at this power
+      if (!R_ || R_.key !== key) { const b = newBall(p.x, p.y), L_ = [[p.x, p.y]]; launchBall(b, resolveShot(p, 'putt', P, 0, G.aim, true)); while (b.mode !== 'rest' && b.mode !== 'cup' && b.t < 20) { stepBall(b, 1 / 60, COURSE, null); const l = L_[L_.length - 1]; if (Math.hypot(b.x - l[0], b.y - l[1]) > .12) L_.push([b.x, b.y]); } R_ = drawAimGuide.read = { key, L: L_, cup: b.mode === 'cup' }; }
+      for (const [w, col] of [[4, '#17121f'], [2, R_.cup ? '#7dff6a' : SPECIAL['tiger-read'].col]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); let on = false; for (const pt of R_.L) { const z = projG(pt[0], pt[1]); if (!z) { on = false; continue; } on ? ctx.lineTo(z.x, z.y) : ctx.moveTo(z.x, z.y); on = true; } ctx.stroke(); }
+      const e_ = projG(...R_.L[R_.L.length - 1]); if (e_) { ctx.fillStyle = '#17121f'; ctx.fillRect(Math.round(e_.x) - 3, Math.round(e_.y) - 3, 6, 6); ctx.fillStyle = R_.cup ? '#7dff6a' : '#ffffff'; ctx.fillRect(Math.round(e_.x) - 2, Math.round(e_.y) - 2, 4, 4); } }
     const q = projG(p.x + F[0] * G.tgt, p.y + F[1] * G.tgt); if (q) { ctx.strokeStyle = '#ff7a2a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(q.x, q.y, 5, 2.5, 0, 0, 7); ctx.stroke(); }
     return;
   }
@@ -1583,9 +1591,11 @@ function cpuSpecialWant(p, stage, plan) { // simple per-golfer judgement on when
     if (id === 'send-it') return kind === 'full' && (tee ? h.par === 5 : d0 > 200 && h.par === 5) && (last || Math.random() < .6);
     if (id === 'tilt-meter') return kind === 'full' && (isPressure(p) || last && !tee && d0 < 190);
     if (id === 'dig-it-out') return p.lie === T.ROUGH && kind === 'full' && d0 > 120 && (last || Math.random() < .6);
+    if (id === 'tiger-read') return kind === 'putt' && p.lie === T.GREEN && d0 >= 5 && (last || Math.random() < .5);
     if (id === 'clutch-mode') return kind === 'putt' && d0 >= 2.5 && d0 <= 9 && (last || isPressure(p));
     if (id === 'dialed-in') return kind === 'full' && !tee && d0 > 60 && d0 < 260 && (last || Math.random() < .3);
     return false; }
+  if (id === 'shaka-spin') return plan.club >= 2 && plan.club !== PT && d0 < 190 && d0 > 30 && (last || wind().mph >= 9 || Math.random() < .35);
   if (id === 'picture-perfect') return plan.club >= 2 && plan.club !== PT && d0 < 170 && d0 > 30 && (last || Math.random() < .5);
   if (id === 'planned-that') return p.lie === T.ROUGH && plan.club === WG && d0 < 50;
   if (id === 'lucky-kick') return plan.tag === 'bank' || last && !p.teed && plan.club <= 1;
@@ -1599,6 +1609,7 @@ function planCPU(p) {
   if (p.armed && specialBlock(p)) p.armed = false;
   if (p.armed) { const id = spId(p); if (id === 'tilt-meter' && plan.execE !== undefined) plan.execE *= .45; // a retimed contact
     if (id === 'clutch-mode') plan.execP = plan.P + (plan.execP - plan.P) * .45;
+    if (id === 'tiger-read') { plan.execP = plan.P + (plan.execP - plan.P) * .7; plan.execE *= .8; }
     if (id === 'dialed-in') plan.execE *= .8; }
   return plan;
 }
@@ -2023,7 +2034,9 @@ const VOICE = {
   'Matt': { on: 'kick', pose: 'cheers', lines: ['That deserves a cold one.', "I'll take that bounce. And a beer.", 'Cheers to the cart path.'] },
   'Pablo': { on: 'range', pose: 'scope', lines: ["Front edge is {d}. We're good.", '{d} to the front. Easy carry.', "Carry's {c}. We're good."] },
   'Jerald': { on: 'lead', pose: 'fist', lines: ["What's the leaderboard say now?", 'Check the board.', 'Pressure? Never heard of her.'] },
-  'Allen': { on: 'digout', pose: 'calm', lines: ["That'll do.", 'Rough? What rough?', 'Had plenty of lie.'] }
+  'Allen': { on: 'digout', pose: 'calm', lines: ["That'll do.", 'Rough? What rough?', 'Had plenty of lie.'] },
+  'Christian': { on: 'stuck', pose: 'shaka', lines: ['Stuck it.', 'Shaka for that one.', 'Right where I was looking.'] },
+  'Joel': { on: 'longputt', pose: 'fist', lines: ['Read it all the way.', 'Saw the whole line.', 'Good from there.'] }
 };
 function say(p, on, vars = {}) {
   if (settings.optVoice === false) return false;
@@ -2041,6 +2054,7 @@ function reactToShot(p) {
   const b = ball, t = typeAt(p.x, p.y), par = hole().par, good = [T.FAIR, T.GREEN, T.FRINGE].includes(t) && !G.lastPen;
   if (p.holed && b.mode === 'cup') {
     if (G.shotKind === 'chip' || (G.shotKind !== 'putt' && p.prevLie !== T.GREEN)) say(p, 'chipin');
+    if (G.shotKind === 'putt' && G.shotFrom >= yd(5)) say(p, 'longputt');
     if (p.scr && p.strokes <= par) say(p, 'scramble');
     if (!G.po) { const mine = regTotal(p) + p.strokes, others = activeIdx().map(i => G.players[i]).filter(q => q !== p).map(q => regTotal(q) + q.strokes), before = regTotal(p) + p.strokes - 1;
       if (others.length && others.every(o => mine < o) && !others.every(o => before < o)) say(p, 'lead'); else if (others.length && others.every(o => mine < o) && cupK() > 0) say(p, 'lead'); }
@@ -2048,6 +2062,7 @@ function reactToShot(p) {
   }
   if (b.lipOut && !p.holed) say(p, 'lip');
   if (p.prevLie === T.ROUGH && G.shotKind === 'full' && good) say(p, 'digout');
+  if (t === T.GREEN && G.shotKind !== 'putt' && G.shotFrom >= yd(40) && pinDistP(p) < yd(5)) say(p, 'stuck');
   if ((b.banked || b.hit || b.pathHit) && good) say(p, 'kick');
   const carry = b.land ? Math.hypot(b.land[0] - p.prevX, b.land[1] - p.prevY) : 0;
   if (G.shotTag === 'PURE' && G.shotClub <= 1) say(p, 'pure');
@@ -2262,7 +2277,9 @@ const SP_FX = {
   'lucky-kick': (p, x, y, z) => { fx('foam', x, y, z + .6, { scale: .45 }); burst(x, y, z + .4, 14, ['#ffd23f', '#fff6c8'], 2.5, 4, .08, .7); },
   'dialed-in': (p, x, y, z) => { fx('spark', x, y, z + .5, { add: true, scale: .7 }); burst(x, y, z + .4, 14, ['#ff8a5a', '#ffffff'], 2, 2, .06, .6); },
   'clutch-mode': (p, x, y, z) => { fx('levelup', x, y, z, { add: true, scale: .6 }); burst(x, y, z + .2, 16, ['#c9a8ff', '#ffffff'], 1.5, 3, .06, .9); },
-  'dig-it-out': (p, x, y, z) => { fx('crit', x, y, z + .3, { add: true, scale: .8 }); burst(x, y, z, 44, ['#9be05a', '#3f8f2a', '#7a5230', '#ffffff'], 4, 7, .1, 1); }
+  'dig-it-out': (p, x, y, z) => { fx('crit', x, y, z + .3, { add: true, scale: .8 }); burst(x, y, z, 44, ['#9be05a', '#3f8f2a', '#7a5230', '#ffffff'], 4, 7, .1, 1); },
+  'shaka-spin': (p, x, y, z) => { fx('breeze', x, y, z + .6, { scale: .7, add: true }); fx('sparkle', x, y, z + .8, { add: true, life: .9 }); burst(x, y, z + .4, 22, ['#4ad0ff', '#ffffff', '#7dff6a'], 3, 4, .08, .8); },
+  'tiger-read': (p, x, y, z) => { fx('spark', x, y, z + .4, { add: true, scale: .7 }); burst(x, y, z + .2, 18, ['#ffb03a', '#17121f', '#ffffff'], 2, 2.5, .06, .8); }
 };
 function auraToast(head, text, ms = 1900) { // pixel slam-in notice for specials
   const box = $('#pxToast'); if (!box || G.auto) return; box.querySelector('b').textContent = head; box.querySelector('span').textContent = text;
@@ -2328,7 +2345,7 @@ function medals() { return store.get(MKEY, {}); }
 let ringGolfer = null;
 function openRings(result) {
   if (!ringGolfer) ringGolfer = ROSTER[0].name; const all = medals(), CN = courseNow(), md = all[CN.id] || {};
-  $('#ringsBody').innerHTML = `<div class="advBanner big"><span>Golf Adventure</span></div><div class="head"><h2 class="sub">Ring shots · ${esc(CN.name)}</h2><button class="btn alt" id="ringsBack">Back</button></div>
+  $('#rings').classList.remove('hub'); $('#ringsBody').innerHTML = `<h2 class="sr">Ring Shots</h2><img class="gtop" src="ui/mode/g-rings.webp" alt="Ring Shots"><div class="head"><h2 class="sub">${esc(CN.name)}</h2><button class="btn alt" id="ringsBack">Back</button></div>
     ${result ? `<div class="plate box" style="margin-bottom:14px"><div class="champ"><span class="medal ${result.medal || 'none'}" style="width:48px;height:48px"></span><div><div class="px">${result.medal ? result.medal.toUpperCase() + ' MEDAL' : result.allRings ? 'NO MEDAL' : 'MISSED A RING'}</div><div style="font-size:21px">${esc(HOLES[result.hi].name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()))} in ${result.strokes} (par ${HOLES[result.hi].par}) · rings ${result.passed}/${result.total}${result.best ? ' · new best' : ''}</div></div></div></div>` : ''}
     <div class="plate box"><p style="margin:0 0 4px">Fly the ball through every ring, then hole out. Gold for a birdie or better, silver for par, bronze for a bogey. Miss a ring and there's no medal.</p>
     <p class="muted" style="margin:0">The rings sit on a real shot line for the golfer you pick, so every one is reachable. Spin still works in the air.</p>
@@ -2360,11 +2377,12 @@ const ADV = window.ADV, AKEY = 'gwt:adv', advIs = id => G.mode === 'adv' && !!G.
 const clubOK = (p, c) => !p.bag || p.bag.includes(c) || c === PT && (p.lie === T.GREEN || p.lie === T.FRINGE), pickedUp = p => p.holed && (p.x !== hole().pin[0] || p.y !== hole().pin[1]);
 const BAGS = [[1, 3, 4], [0, 2, 4], [1, 2, 4], [0, 3, 4], [1, 3, 4]], bagTxt = b => b.map(c => CLUBS[c].id).join(' · '), listTxt = L => L.length < 3 ? L.join(' and ') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
 let advS = null, advCup = null;
-function openAdv() { const d = store.get(AKEY, {}), CN = courseNow(), row = (id, name, line, col, best) => `<button class="opt advc" data-g="${id}" style="--ac:${col}"><b>${esc(name)}</b><small>${esc(line)}</small>${best ? `<em>${esc(best)}</em>` : ''}</button>`;
-  $('#ringsBody').innerHTML = `<div class="advBanner big"><span>Golf Adventure</span></div><div class="head"><h2 class="sub">${esc(CN.name)}</h2><button class="btn alt" id="ringsBack">Back</button></div>
-    <div class="advg">${row('rings', 'Ring Shots', 'Fly through the rings, win medals', '#ffb04a', '')}${ADV.ORDER.map(id => { const g = ADV.GAMES[id], w = (d.wins || {})[id]; return row(id, g.name, g.line, g.col, w ? w + (w === 1 ? ' win' : ' wins') : ''); }).join('')}</div>`;
+function openAdv() { const d = store.get(AKEY, {}), CN = courseNow(), row = (id, name, line) => { const w = (d.wins || {})[id]; return `<button class="mart" data-g="${id}" aria-label="${esc(name + ': ' + line + (w ? '. ' + w + (w === 1 ? ' win' : ' wins') : ''))}"><img src="ui/mode/g-${id}.webp" alt="">${w ? `<em>${w} ${w === 1 ? 'win' : 'wins'}</em>` : ''}</button>`; };
+  $('#rings').classList.add('hub'); $('#ringsBody').innerHTML = `<h2 class="sr">Golf Adventure</h2><img class="mtop" src="ui/mode/top-adv.webp" alt="Golf Adventure">
+    <div class="mslots">${row('rings', 'Ring Shots', 'fly through the rings, win medals')}${ADV.ORDER.map(id => row(id, ADV.GAMES[id].name, ADV.GAMES[id].line)).join('')}</div>
+    <div class="mfoot"><div class="mcourse">${esc(CN.name)}</div><button class="btn alt" id="ringsBack">World map</button></div>`;
   $('#ringsBody').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { Snd.play('hapSel'); if (b.dataset.g === 'rings') openRings(); else advSetup(b.dataset.g); });
-  $('#ringsBack').onclick = () => { Snd.play('back'); show('tour'); }; show('rings'); scrollTo(0, 0); }
+  $('#ringsBack').onclick = () => { Snd.play('back'); show('tour'); }; show('rings'); scrollTo(0, 0); $('#rings').scrollTop = 0; }
 const WFMT = { solo: ['Solo', 1], team: ['Team of two', 2], h2h: ['Head to head', 2], teams: ['Two teams', 4] };
 function advFill(S, n) { while (S.slots.length < n) { const used = S.slots.map(q => q.name), free = ROSTER.filter(r => !used.includes(r.name)); S.slots.push({ name: free[Math.floor(Math.random() * free.length)].name, human: false }); } S.slots.length = n; if (!S.slots.some(q => q.human)) S.slots[0].human = true; }
 function advSetup(id) {
@@ -2372,14 +2390,14 @@ function advSetup(id) {
   const S = advS, hs = g.holes.filter(h => h <= N); if (!hs.length) hs.push(N); if (!hs.includes(S.holes)) S.holes = hs.includes(g.dh) ? g.dh : hs[0]; if (id === 'worst') advFill(S, WFMT[S.fmt][1]); S.start = clamp(S.start || 0, 0, N - S.holes);
   if (id === 'three') S.slots.forEach(q => { if (!q.bag) q.bag = q.human ? [2, 3, 4] : BAGS[Math.floor(Math.random() * BAGS.length)].slice(); });
   const h0 = HOLES[courseNow().holes[S.start]], chip = (k, v, on, t) => `<button class="opt" data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`, bad = id === 'three' && S.slots.some(q => q.bag.length !== 3);
-  $('#ringsBody').innerHTML = `<div class="head"><h2>${esc(g.name)}</h2><button class="btn alt" id="ringsBack">Back</button></div>
+  const fresh = $('#rings').classList.contains('hub') || !$('#rings.on'); $('#rings').classList.remove('hub'); $('#ringsBody').innerHTML = `<h2 class="sr">${esc(g.name)}</h2><img class="gtop" src="ui/mode/g-${id}.webp" alt="${esc(g.name)}">
     <div class="plate box"><ul class="advr">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
     <div class="plate box" style="margin-top:12px">${id === 'worst' ? `<h3>How to play</h3><div class="advo">${Object.entries(WFMT).map(([k, v]) => chip('fmt', k, S.fmt === k, v[0])).join('')}</div>` : ''}
     <h3>Golfers</h3>${S.slots.map((q, i) => `${id === 'worst' && S.fmt === 'teams' && i % 2 === 0 ? `<p class="muted" style="margin:6px 0">Team ${i / 2 + 1}</p>` : ''}<div class="advp"><button class="btn alt" data-go="${i}" data-d="-1" aria-label="Previous golfer">◀</button><img src="${SPR[q.name].src}" alt=""><button class="btn alt" data-go="${i}" data-d="1" aria-label="Next golfer">▶</button><b>${esc(q.name)}</b><button class="opt" data-hum="${i}" aria-pressed="${q.human}">${q.human ? 'You' : 'Computer'}</button></div>${id === 'three' ? `<div class="advb" role="group" aria-label="${esc(q.name)}'s clubs">${CLUBS.map((c, k) => `<button class="opt" data-bag="${i}" data-c="${k}" aria-pressed="${q.bag.includes(k)}">${c.id}</button>`).join('')}</div>` : ''}`).join('')}
     ${g.min !== g.max && id !== 'worst' ? `<div class="advo"><button class="btn alt" id="aLess" ${S.slots.length <= g.min ? 'disabled' : ''}>Remove</button><button class="btn alt" id="aMore" ${S.slots.length >= g.max ? 'disabled' : ''}>Add golfer</button></div>` : ''}
     ${hs.length > 1 ? `<h3>Length</h3><div class="advo">${hs.map(h => chip('holes', h, S.holes === h, h + (h === 1 ? ' hole' : ' holes'))).join('')}</div>` : ''}
     <h3>${id === 'kill' ? 'Which tee' : 'Start on'}</h3><div class="advp"><button class="btn alt" id="aH0" aria-label="Earlier hole" ${S.start <= 0 ? 'disabled' : ''}>◀</button><b>Hole ${h0.n} · ${esc(titleCase(h0.name))}</b><button class="btn alt" id="aH1" aria-label="Later hole" ${S.start >= N - S.holes ? 'disabled' : ''}>▶</button></div></div>
-    <div class="foot"><button class="btn big" id="aGo" ${bad ? 'disabled' : ''}>${bad ? 'Pick three clubs each' : 'Tee off'}</button></div>`;
+    <div class="foot stick"><button class="btn alt" id="ringsBack">Back</button><button class="btn big" id="aGo" ${bad ? 'disabled' : ''}>${bad ? 'Pick three clubs each' : 'Tee off'}</button></div>`;
   const B_ = $('#ringsBody'), re = s => { Snd.play(s || 'tick'); const y = $('#rings').scrollTop, y2 = scrollY; advSetup(id); $('#rings').scrollTop = y; scrollTo(0, y2); };
   B_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S[b.dataset.k] = b.dataset.k === 'holes' ? +b.dataset.v : b.dataset.v; re('hapSel'); });
   B_.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const i = +b.dataset.go, d = +b.dataset.d; let k = ROSTER.findIndex(r => r.name === S.slots[i].name); do { k = (k + d + ROSTER.length) % ROSTER.length; } while (S.slots.some((q, j) => j !== i && q.name === ROSTER[k].name)); S.slots[i].name = ROSTER[k].name; re(); });
@@ -2387,7 +2405,7 @@ function advSetup(id) {
   B_.querySelectorAll('[data-bag]').forEach(b => b.onclick = () => { const q = S.slots[+b.dataset.bag], c = +b.dataset.c; if (q.bag.includes(c)) q.bag = q.bag.filter(z => z !== c); else if (q.bag.length < 3) q.bag = q.bag.concat(c).sort(); else { Snd.play('bad'); return; } re('hapSel'); });
   if ($('#aLess')) { $('#aLess').onclick = () => { advFill(S, S.slots.length - 1); re(); }; $('#aMore').onclick = () => { advFill(S, S.slots.length + 1); re(); }; }
   $('#aH0').onclick = () => { S.start--; re(); }; $('#aH1').onclick = () => { S.start++; re(); }; $('#ringsBack').onclick = () => { Snd.play('back'); openAdv(); };
-  $('#aGo').onclick = () => { Snd.play('hapStart'); const d = store.get(AKEY, {}); d.last = Object.assign({}, d.last, { [id]: S }); store.set(AKEY, d); startAdv(S); }; show('rings'); }
+  $('#aGo').onclick = () => { Snd.play('hapStart'); const d = store.get(AKEY, {}); d.last = Object.assign({}, d.last, { [id]: S }); store.set(AKEY, d); startAdv(S); }; show('rings'); if (fresh) { $('#rings').scrollTop = 0; scrollTo(0, 0); } }
 function startAdv(S) { const g = ADV.GAMES[S.id]; let h = 0, c = 0; if (advCup == null) advCup = CUP.id;
   CUP = Object.assign({}, CUP, { adv: true, base: courseNow().holes[S.start], n: S.holes, title: g.name, tab: g.name });
   G.season = null; G.practice = null; G.po = null; G.ring = null; G.calib = false; G.mode = 'adv'; G.backlotDone = true; G.saidCount = {}; G.winner = -1; G.next = null; G.auto = false; document.body.classList.remove('calib'); $('#bReset').hidden = true; $('#mPractice').hidden = true;

@@ -144,6 +144,32 @@
     59
    ],
    "notes": "White cap, dark polo, grey pants."
+  },
+  "Christian": {
+   "file": "christian.png",
+   "full": "front/christian.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "White cap, glasses, blue polo, dark pants, blue laces."
+  },
+  "Joel": {
+   "file": "joel.png",
+   "full": "front/joel.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Long putt specialist."
   }
  }
 }

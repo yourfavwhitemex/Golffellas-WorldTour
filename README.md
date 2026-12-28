@@ -1,13 +1,13 @@
 # GOLFFELLAS World Tour
 
-A MexGaming game. Fly the tour jet over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald and Allen.
+A MexGaming game. Fly the tour jet over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald, Allen, Christian and Joel.
 
 Plain HTML, CSS and JavaScript. No build step.
 
 ## How it plays
 
 - **World map:** drag to fly, tap a flag, search any course, tap *Surprise me*, or look for courses below the plane. The course loads while you fly.
-- **Play a round:** 3 holes, 9 or 18, up to 11 golfers.
+- **Play a round:** 3 holes, 9 or 18, up to 13 golfers.
 - **Season:** 6 or 10 stops around the world with points for the whole crew. You play each stop in a small group, the rest of the field is simulated, majors pay double and the final pays triple. Rules are in `season.js`.
 - **Cart Dash:** race carts on the course's own holes.
 - **Golf Adventure:** ring shots on every hole.
@@ -25,6 +25,7 @@ Plain HTML, CSS and JavaScript. No build step.
 - `tour.js` holds the map, the famous stops and the passport.
 
 - `adventure.js` holds the rules for the Golf Adventure side games: Bingo Bango Bongo, Wolf, Three-Club Challenge, Worst Ball and Tee-Box Croquet.
+- `tools/make_adventure_banners.py` draws the Golf Adventure banners and menu scenery from the Mode Select art and the crew sprites.
 - `light.js` is the lighting engine: procedural noise, normal, roughness and occlusion maps per surface, a high-range sky that lights the water, planar reflections, soft shadows, light through leaves, relit golfers (`tools/add_golfer.py` adds a new one from an art pack), sun shafts, motion blur, motes and a colour grade per kind of course. The pause menu has a Rich lighting switch, and it steps down by itself if a device runs slow.
 - Walls, fences and hedges come from OpenStreetMap too. `whole.js` cuts them into panels with openings at paths and lines of play; the ball bounces off them and carts stop at them.
 - `life.js` draws birds, petals, leaves, fireflies, northern lights, the Cart Dash countdown and the win fireworks, with art packed from pixelfx by `tools/make_pixelfx.py`.

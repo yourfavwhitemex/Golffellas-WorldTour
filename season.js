@@ -2,8 +2,8 @@
 /* GOLFFELLAS · World Tour: season mode rules. A season is a run of stops around the world with points for the whole crew.
    You play each stop with a small group; everyone else's round is simulated from how the computer golfers really score. No drawing here: game.js shows the screens. */
 window.SEASON = (() => {
-  const KEY = 'gwt:season', HALL = 'gwt:seasonHall', PTS = [100, 70, 50, 40, 32, 26, 20, 15, 10, 5, 3], X = { open: 1, stop: 1, major: 2, final: 3 };
-  const FORM = { Max: -.28, Pablo: -.06, Eric: -.03, Jerald: -.03, 'Big Jesse': 0, Brandon: .02, Weezy: .02, 'Lil Jesse': .09, Load: .12, Matt: .12, Allen: .02 }; // strokes per hole against the crew's average, measured over full rounds
+  const KEY = 'gwt:season', HALL = 'gwt:seasonHall', PTS = [100, 70, 50, 40, 32, 26, 20, 15, 10, 5, 3, 2, 1], X = { open: 1, stop: 1, major: 2, final: 3 };
+  const FORM = { Max: -.28, Pablo: -.06, Eric: -.03, Jerald: -.03, 'Big Jesse': 0, Brandon: .02, Weezy: .02, 'Lil Jesse': .09, Load: .12, Matt: .12, Allen: .02, Christian: -.02, Joel: 0 }; // strokes per hole against the crew's average, measured over full rounds
   const rng = s => { s = s % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }, seedOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 2147483646; return h; };
   const gap = (a, b) => { const r = Math.PI / 180, d = (b.lon - a.lon) * r; return Math.acos(Math.max(-1, Math.min(1, Math.sin(a.lat * r) * Math.sin(b.lat * r) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.cos(d)))); };
   const kindAt = (k, n) => k === 0 ? 'open' : k === n - 1 ? 'final' : (n > 6 ? [3, 6] : [2]).includes(k) ? 'major' : 'stop';

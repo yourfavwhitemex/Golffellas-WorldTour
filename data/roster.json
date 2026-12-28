@@ -176,6 +176,34 @@
         "name": "Dig It Out",
         "desc": "Takes one full shot from the rough at full distance, with a wider contact window. Great when a drive leaks off the fairway."
       }
+    },
+    {
+      "name": "Christian",
+      "power": 6,
+      "accuracy": 8,
+      "shortGame": 8,
+      "putting": 7,
+      "nerves": 6,
+      "style": "Approach specialist. Sticks it close, then throws the shaka.",
+      "special": {
+        "id": "shaka-spin",
+        "name": "Shaka Spin",
+        "desc": "Use it on one iron or wedge shot. Cuts crosswind drift by 40% and rollout by 35%, so the ball stays where it lands."
+      }
+    },
+    {
+      "name": "Joel",
+      "power": 6,
+      "accuracy": 7,
+      "shortGame": 7,
+      "putting": 9,
+      "nerves": 6,
+      "style": "Long putt specialist. If he can see it, he can make it.",
+      "special": {
+        "id": "tiger-read",
+        "name": "Tiger Read",
+        "desc": "Use it on one putt from the green. Shows the full break at the power you pick, and the perfect timing window is 20% wider."
+      }
     }
   ],
   "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."

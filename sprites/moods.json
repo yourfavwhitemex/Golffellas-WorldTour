@@ -93,6 +93,20 @@
     92.5,
     97.5
    ]
+  },
+  "Christian": {
+   "id": "christian",
+   "contact": [
+    92.5,
+    97.5
+   ]
+  },
+  "Joel": {
+   "id": "joel",
+   "contact": [
+    92.5,
+    97.5
+   ]
   }
  }
 }

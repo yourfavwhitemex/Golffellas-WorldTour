@@ -61,6 +61,16 @@
    "file": "seated/allen.png",
    "cw": 52,
    "ch": 80
+  },
+  "Christian": {
+   "file": "seated/christian.png",
+   "cw": 50,
+   "ch": 80
+  },
+  "Joel": {
+   "file": "seated/joel.png",
+   "cw": 48,
+   "ch": 80
   }
  }
 }
