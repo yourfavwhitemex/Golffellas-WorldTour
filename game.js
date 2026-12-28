@@ -173,12 +173,12 @@ async function loadData() {
   loadStep(.45); await loadVfx(); loadStep(.6);
   try { const rs = await fetch('sprites/rear-swing.json').then(x => x.json()); REAR_META = rs;
     await Promise.all(rs.golfers.map(g => new Promise(res => { const img = new Image(); img.onload = () => { const [sil, c] = cv(img.width, img.height); c.drawImage(img, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#2a0e2a'; c.fillRect(0, 0, img.width, img.height);
-      let acc = 0; const starts = g.frames.map(f => { const s0 = acc; acc += f.durationMs; return s0; }); REAR[g.name] = { img, sil, frames: g.frames, starts, total: acc, contact: g.ballContactPx, pivot: rs.pivot }; res(); }; img.onerror = res; img.src = 'sprites/' + g.sheet; })));
+      let acc = 0; const starts = g.frames.map(f => { const s0 = acc; acc += f.durationMs; return s0; }); REAR[g.name] = { img, sil, hd: 2, frames: g.frames, starts, total: acc, contact: g.ballContactPx, pivot: rs.pivot }; res(); }; img.onerror = res; img.src = 'sprites/hd/' + g.id + '-swing.png'; })));
     MPR = MPF / (rs.gameScale || .5);
   } catch (e) { console.warn('rear swing sheets missing', e); }
   try { const ms = await fetch('sprites/moods.json').then(x => x.json()), get = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'sprites/' + src; }); // putting sheets and reactions
-    await Promise.all(Object.keys(ms.golfers).map(async n => { const g = ms.golfers[n], [a, b] = await Promise.all([get('putt/' + g.id + '.png'), get('react/' + g.id + '-s.png')]), sil = im => { const [c, x] = cv(im.width, im.height); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2a0e2a'; x.fillRect(0, 0, im.width, im.height); return c; }, fr = [0, 1, 2, 3].map(i => ({ x: i * ms.cell, y: 0, width: ms.cell, height: ms.cell })), P = { x: ms.pivot[0], y: ms.pivot[1] };
-      if (a && REAR[n]) PUTT[n] = { img: a, sil: sil(a), frames: fr, contact: { x: g.contact[0], y: g.contact[1] }, pivot: P }; if (b) MOOD[n] = { img: b, sil: sil(b), frames: fr, pivot: P }; })); } catch (e) { console.warn('putting and reaction sheets missing', e); }
+    await Promise.all(Object.keys(ms.golfers).map(async n => { const g = ms.golfers[n], [a, b] = await Promise.all([get('hd/' + g.id + '-putt.png'), get('react/' + g.id + '.png')]), sil = im => { const [c, x] = cv(im.width, im.height); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2a0e2a'; x.fillRect(0, 0, im.width, im.height); return c; }, fr = [0, 1, 2, 3].map(i => ({ x: i * ms.cell, y: 0, width: ms.cell, height: ms.cell })), P = { x: ms.pivot[0], y: ms.pivot[1] };
+      if (a && REAR[n]) PUTT[n] = { img: a, sil: sil(a), hd: 2, frames: fr, contact: { x: g.contact[0], y: g.contact[1] }, pivot: P }; if (b) MOOD[n] = { img: b, sil: sil(b), hd: 2, frames: fr, pivot: P }; })); } catch (e) { console.warn('putting and reaction sheets missing', e); }
   try { const fs = await fetch('sprites/front-swing.json').then(x => x.json()); FRONT_SWING = fs; } catch (e) { }
   const img = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'sprites/' + src; });
   try { await window.ENV.loadScene(); } catch (e) { }
@@ -949,13 +949,15 @@ function ballSprite(d) { if (BALLSPR[d]) return BALLSPR[d]; const [c, x] = cv(d,
   return (BALLSPR[d] = c); }
 
 /* ---------- renderer ---------- */
-const cvs = $('#cv'), ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
+const cvs = $('#cv'), ctx = cvs.getContext('2d'), SS = 2; ctx.imageSmoothingEnabled = false;
+/* The ground stays chunky, but the screen holds SS times as many pixels so golfers, trees and lettering are drawn at their full size. All drawing code keeps using course pixels. */
+{ const st = ctx.setTransform.bind(ctx); ctx.setTransform = (a, b, c, d, e, f) => st(a * SS, b * SS, c * SS, d * SS, e * SS, f * SS); cvs.width *= SS; cvs.height *= SS; ctx.imageSmoothingEnabled = false; ctx.setTransform(1, 0, 0, 1, 0, 0); }
 let [gcan, gctx] = cv(W, H), gimg = gctx.createImageData(W, H), g32 = new Uint32Array(gimg.data.buffer);
 /* The view is always 288 px tall; on wide landscape phones it gets wider (up to 640) so the course fills the screen instead of sitting between black bars. */
 /* Upright phones get a full-screen view instead: W is ~300, H is the whole screen height, and OY rows of extra course and sky sit above the
    usual 288-row play band (the camera rig, meter and canvas HUD keep their band coordinates; the projection centre just moves down by OY).
    Whatever is left below the band sits under the thumb controls. */
-function setView(nw, nh = PH, oy = 0) { OY = oy; HC = HC0 + oy; if (nw === W && nh === H) return; W = nw; H = nh; [gcan, gctx] = cv(W, H); gimg = gctx.createImageData(W, H); g32 = new Uint32Array(gimg.data.buffer); const c = $('#cv'); c.width = W; c.height = H; ctx.imageSmoothingEnabled = false; }
+function setView(nw, nh = PH, oy = 0) { OY = oy; HC = HC0 + oy; if (nw === W && nh === H) return; W = nw; H = nh; [gcan, gctx] = cv(W, H); gimg = gctx.createImageData(W, H); g32 = new Uint32Array(gimg.data.buffer); const c = $('#cv'); c.width = W * SS; c.height = H * SS; ctx.imageSmoothingEnabled = false; ctx.setTransform(1, 0, 0, 1, 0, 0); }
 /* ---------- Pixel Plays look (after amirmushichge/pixel-plays, MIT): hue-shifted ramps (shadows drift violet, lights drift warm),
    4x4 Bayer dither between closely spaced tones on the ground, and a split-tone grade over the whole scene. ---------- */
 const PPL = { on: true, bay: [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => Math.round((v + .5) / 16 * 8 - 4)), lut: null };
@@ -1004,7 +1006,7 @@ function drawShadow(x, y, h, hw) {
   if (pts.some(q => !q)) return; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.fill();
 }
 const halfOf = im => { const [c, x] = cv(Math.max(1, im.width >> 1), Math.max(1, im.height >> 1)); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c; };
-function bill(img, p, hYd, wYd) { const hp = hYd * p.s, wp = wYd ? wYd * p.s : img.width * hp / img.height; if (hp < 1.5) return; while (img.height > hp * 1.7 && img.height > 6 && !(img instanceof Image)) img = img._half || (img._half = halfOf(img)); ctx.drawImage(img, Math.round(p.x - wp / 2), Math.round(p.y - hp), Math.max(1, Math.round(wp)), Math.round(hp)); }
+function bill(img, p, hYd, wYd) { const hp = hYd * p.s, wp = wYd ? wYd * p.s : img.width * hp / img.height; if (hp < 1.5) return; while (img.height > hp * SS * 1.7 && img.height > 6 && !(img instanceof Image)) img = img._half || (img._half = halfOf(img)); ctx.drawImage(img, Math.round(p.x - wp / 2), Math.round(p.y - hp), Math.max(1, Math.round(wp)), Math.round(hp)); }
 function drawWorld() {
   const hz = renderGround(); LIVE.hz = hz; drawSky(hz);
   ctx.drawImage(gcan, 0, 0);
@@ -1151,14 +1153,14 @@ function drawGolfer(lit) { // lit: a second pass at night, no shadow
   const { R, q, k, ox, oy } = pl, pw = R.pow, f = R.frames[pw === 'caddie' ? Math.max(0, powAt(POW_MS.caddie, performance.now() - DASH.racers[G.cur].powT)) : rearFrame(p)], S_ = R.sh || R, sf = pw === 'caddie' ? S_.frames[0] : S_.frames[rearFrame(p)], L = hole().shadow || 1.8, Hpx = (SPR[p.name].Hm || ADULT_M) / MPR;
   // shadow: the same silhouette laid on the turf toward the sun's shadow direction, projected through the camera
   const tip = projG(p.feet.x + SUN[0] * L * (SPR[p.name].Hm || ADULT_M), p.feet.y + SUN[1] * L * (SPR[p.name].Hm || ADULT_M));
-  if (tip && !lit) { const c = -(tip.x - q.x) / Hpx, d = -(tip.y - q.y) / Hpx; ctx.save(); ctx.globalAlpha = .34; ctx.setTransform(k, 0, c, d, q.x - k * S_.pivot.x - c * S_.pivot.y, q.y - d * S_.pivot.y); ctx.drawImage(S_.sil, sf.x, sf.y, sf.width, sf.height, 0, 0, sf.width, sf.height); ctx.restore(); }
-  if (k === 1) ctx.drawImage(R.img, f.x, f.y, f.width, f.height, ox, oy, f.width, f.height);
-  else ctx.drawImage(R.img, f.x, f.y, f.width, f.height, ox, oy, Math.max(1, Math.round(f.width * k)), Math.max(1, Math.round(f.height * k)));
+  if (tip && !lit) { const c = -(tip.x - q.x) / Hpx, d = -(tip.y - q.y) / Hpx; ctx.save(); ctx.globalAlpha = .34; ctx.setTransform(k, 0, c, d, q.x - k * S_.pivot.x - c * S_.pivot.y, q.y - d * S_.pivot.y); ctx.drawImage(S_.sil, sf.x * 2, sf.y * 2, sf.width * 2, sf.height * 2, 0, 0, sf.width, sf.height); ctx.restore(); }
+  if (k === 1) ctx.drawImage(R.img, f.x * 2, f.y * 2, f.width * 2, f.height * 2, ox, oy, f.width, f.height);
+  else ctx.drawImage(R.img, f.x * 2, f.y * 2, f.width * 2, f.height * 2, ox, oy, Math.max(1, Math.round(f.width * k)), Math.max(1, Math.round(f.height * k)));
 }
 function drawMood(p, lit) { // the reaction itself, standing just left of the cup or the ball that stayed out
   const i = moodFrame(p); if (i < 0 || G.mode === 'dash') return; const M_ = MOOD[p.name], b = G.lastPen ? [p.x, p.y] : p.holed ? hole().pin : [ball.x, ball.y], F = [Math.sin(cam.yaw), Math.cos(cam.yaw)], x = b[0] - F[1] * 1.45 + F[0] * .5, y = b[1] + F[0] * 1.45 + F[1] * .5, q = projG(x, y); if (!q || q.s * ADULT_M < 12) return;
   let k = q.s * MPR; k = Math.abs(k - 1) < .12 ? 1 : k; const f = M_.frames[i], hop = i === 1 && !settings.reduce ? Math.round(Math.abs(Math.sin(performance.now() / 150)) * 5 * k) : 0, w = Math.round(f.width * k), h = Math.round(f.height * k); ctx.fillStyle = 'rgba(70,20,50,.32)'; if (!lit) drawShadow(x, y, SPR[p.name].Hm || ADULT_M, .28);
-  ctx.drawImage(M_.img, f.x, f.y, f.width, f.height, Math.round(q.x - M_.pivot.x * k), Math.round(q.y - M_.pivot.y * k) - hop, w, h); }
+  ctx.drawImage(M_.img, f.x * 2, f.y * 2, f.width * 2, f.height * 2, Math.round(q.x - M_.pivot.x * k), Math.round(q.y - M_.pivot.y * k) - hop, w, h); }
 /* ---------- estimate (carry + roll), target marker ---------- */
 let EST = null;
 function estimate() {
@@ -2480,7 +2482,7 @@ function drawItemFx() { if (!itemsOn()) return; const A = G.itemAnim, p = curP()
       if (A.kind === 'focus') { for (let i = 0; i < 3; i++) { const t = (A.t * 1.6 + i / 3) % 1, r = 10 + t * 46 * pl.k; ctx.strokeStyle = `rgba(122,232,255,${(1 - t) * .9})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(pl.q.x, pl.q.y - 2, r, r * .32, 0, 0, 7); ctx.stroke(); } } } }
   if (p && (p.hazy > 0 || G.mystery) && ['aim', 'power', 'return'].includes(G.phase)) { const pl = golferPlacement(p); if (pl) { const fr = Math.floor(performance.now() / 260) % 2, k = clamp(.42 * pl.k, .2, .7); fx2('woozy', fr, pl.q.x + 2 * pl.k, pl.q.y - 104 * pl.k, k); } } // woozy stars over the head (pack art)
   const Mx = G.mystery; if (Mx && !settings.reduce) { const k = Math.min(1, Mx.t / .6, (Mx.dur - Mx.t) / .8), hz = Math.round(HC - cam.f * Math.tan(cam.pitch)), top = Math.max(0, hz - 26), bot = Math.min(H, hz + 10);
-    for (let y = top; y < bot; y++) { const dx = Math.round(Math.sin(y * .45 + Mx.t * 5) * 2.2 * k); if (dx) ctx.drawImage(ctx.canvas, 0, y, W, 1, dx, y, W, 1); }   // wavering horizon
+    for (let y = top; y < bot; y++) { const dx = Math.round(Math.sin(y * .45 + Mx.t * 5) * 2.2 * k); if (dx) ctx.drawImage(ctx.canvas, 0, y * SS, W * SS, SS, dx, y, W, 1); }   // wavering horizon
     for (let i = 0; i < 9; i++) { const sx = (hash2(i, 9) * W + Mx.t * (14 + i * 3)) % W, sy = OY + 30 + hash2(i, 4) * 150 + Math.sin(Mx.t * 2 + i) * 6, tw = Math.sin(Mx.t * 6 + i) > 0;   // drifting stars
       ctx.fillStyle = i % 3 ? '#fff6a8' : '#ff9ae0'; ctx.globalAlpha = k; ctx.fillRect(Math.round(sx), Math.round(sy) - (tw ? 2 : 1), 1, tw ? 5 : 3); ctx.fillRect(Math.round(sx) - (tw ? 2 : 1), Math.round(sy), tw ? 5 : 3, 1); ctx.globalAlpha = 1; } } }
 function itemHud() { const p = curP(), el = $('#hFx'), b = $('#bItem'), tint = $('#hazeTint'); if (!el || !b) return; const on = itemsOn() && $('#game').classList.contains('on') && !BL.on && p;
@@ -2736,12 +2738,12 @@ function powLoad(n, human) { const id = n.toLowerCase().replace(/ /g, '-'); for 
 function powSheet(p) { // stands in for his swing sheet while the item is in play
   if (G.mode !== 'dash' || !DASH.on) return null; const r = DASH.racers[G.cur], k = r && r.p === p && r.powFx; if (!k) return null; if (k === 'caddie' && (G.phase !== 'aim' || powAt(POW_MS.caddie, performance.now() - r.powT) < 0)) return null;
   const R = REAR[p.name], im = R && powImg(p.name.toLowerCase().replace(/ /g, '-') + '-' + k + '-rear'); if (!im) return null; const id = p.name + k; if (POWS[id]) return POWS[id]; const P = { x: 72, y: 109 };
-  return (POWS[id] = { img: im, sh: R, pow: k, pivot: P, contact: { x: P.x + R.contact.x - R.pivot.x, y: P.y + R.contact.y - R.pivot.y }, frames: [0, 1, 2, 3, 4, 5].map(i => ({ x: i * 144, y: 0, width: 144, height: 128 })) }); }
+  return (POWS[id] = { img: im, sh: R, pow: k, hd: 2, pivot: P, contact: { x: P.x + R.contact.x - R.pivot.x, y: P.y + R.contact.y - R.pivot.y }, frames: [0, 1, 2, 3, 4, 5].map(i => ({ x: i * 144, y: 0, width: 144, height: 128 })) }); }
 function drawPow() { // race extras over the course: the item popping up over a cart, Soft Landing's touchdown, and the driver cut-in
   const now = performance.now(); if (DASH.touch) { const D = DASH.touch, i = powAt(POW_MS.touch, now - D.t), im = powImg('touchdown'), q = i >= 0 && projG(D.x, D.y); if (i < 0) DASH.touch = null; else if (q && im) { const w = clamp(Math.round(q.s * 5), 48, 144), k = w / 96; ctx.drawImage(im, i * 96, 0, 96, 56, Math.round(q.x - 48 * k), Math.round(q.y - 42 * k), w, Math.round(56 * k)); } }
   for (const r of DASH.racers) { const t = (now - (r.popT || -9e9)) / 1000; if (t > 1) continue; const im = powImg('icon-' + r.popK), at = r.st === 'drive' || r.st === 'enter' ? r.cart : r.pos, q = im && projG(at.x, at.y, CART.h + .7); if (!q) continue; const k = clamp(q.s / 26, .35, 1.1) * (t < .12 ? t / .12 : 1); ctx.globalAlpha = clamp((1 - t) / .25, 0, 1); ctx.drawImage(im, Math.round(q.x - 20 * k), Math.round(q.y - 36 * k - 10 * Math.min(1, t * 2)), Math.round(40 * k), Math.round(36 * k)); ctx.globalAlpha = 1; }
   const c = DASH.cut; if (c) { const ms = now - c.t, tot = 1250, im = powImg(c.f); if (ms > tot) DASH.cut = null; else if (im) { const i = powAt(POW_MS.cart, ms * .81), e = settings.reduce ? 1 : Math.min(1, ms / 130, (tot - ms) / 160), w = 138, h = 104, x = Math.round(5 - (1 - e) * (w + 12)), y = isPort() ? 152 : 92, col = PU[c.k].col; ctx.save(); ctx.fillStyle = '#17121f'; ctx.fillRect(x - 3, y - 3, w + 6, h + 22); ctx.fillStyle = col; ctx.fillRect(x - 1, y - 1, w + 2, h + 18); ctx.fillStyle = '#232a52'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
-      ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.16)'; for (let k = 0; k < 9; k++) ctx.fillRect(x + w - ((ms * (.35 + k % 3 * .12) + k * 47) % (w + 60)), y + 6 + k * 11, 26 + k % 4 * 9, 2); ctx.drawImage(im, (i < 0 ? 5 : i) * 160, 0, 160, 116, x - 10, y - 4, 160, 116); ctx.restore(); txt(PU[c.k].name.toUpperCase(), x + w / 2, y + h + 5, 8, '#17121f', 'center', null); } } }
+      ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.16)'; for (let k = 0; k < 9; k++) ctx.fillRect(x + w - ((ms * (.35 + k % 3 * .12) + k * 47) % (w + 60)), y + 6 + k * 11, 26 + k % 4 * 9, 2); ctx.drawImage(im, (i < 0 ? 5 : i) * 320, 0, 320, 232, x - 10, y - 4, 160, 116); ctx.restore(); txt(PU[c.k].name.toUpperCase(), x + w / 2, y + h + 5, 8, '#17121f', 'center', null); } } }
 
 /* ---------- setup ---------- */
 function dashCourseList(mode = DASH.mode) { const L = courseNow().holes, yds = i => toYd(Math.hypot(HOLES[i].pin[0], HOLES[i].pin[1])), best = L.filter(i => HOLES[i].par === 4).concat(L).sort((a, b) => (HOLES[a].par !== 4) - (HOLES[b].par !== 4) || Math.abs(yds(a) - 350) - Math.abs(yds(b) - 350)); return mode === 'cup' ? [...new Set(best)].slice(0, 3).sort((a, b) => a - b) : [best[0]]; }
