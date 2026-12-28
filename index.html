@@ -577,6 +577,8 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 #title{background:#1c4a1a url(ui/poster-blur.jpg) center/cover}body.posterOn #poster{left:0;top:0;width:100%;height:100%;max-width:none;transform:none;object-fit:cover;object-position:50% 0;box-shadow:none}
 @media (orientation:portrait) and (min-aspect-ratio:9/16){body.posterOn #poster{object-fit:contain}}
 @media (orientation:portrait) and (min-aspect-ratio:1/2){body.posterOn #startBtn{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));margin:0 0 0 -90px;width:180px;min-width:0;height:48px;min-height:0;padding:0;font-size:20px}body.posterOn #startBtn~*{display:none}}
+@media (orientation:portrait) and (min-aspect-ratio:1/2){body.posterOn .startBox .updB{position:absolute;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 62px)}}
+@media (orientation:landscape){body.posterOn .startBox .updB{position:absolute;right:max(18px,env(safe-area-inset-right));margin:0;white-space:nowrap;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px)}}
 @media (orientation:landscape){body.posterOn #startBtn{position:absolute;left:auto;right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));margin:0;width:180px;min-width:0;height:52px;min-height:0;padding:0;font-size:22px}body.posterOn #startBtn~*{display:none}}
 /* layered logo: globe, laurels, name, tour, trim, ball */
 #logoFx{position:absolute;display:none;aspect-ratio:2;pointer-events:none}body.posterOn.logoOn #logoFx{display:block}
@@ -720,6 +722,8 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 .ov .plate>.foot,#ovDash .dBtns,#ovDash :has(>#dQuit),#ovDashSetup .plate>:has(>#dsBack){position:sticky;bottom:-18px;z-index:3;margin:12px -18px -18px;padding:12px 18px 18px;background:linear-gradient(rgba(11,38,82,0),#0b2652 14px);border-radius:0 0 14px 14px}
 .mcourse{font-family:var(--chunk);font-size:20px;color:#fff;text-shadow:0 2px 0 #17121f,1px 0 0 #17121f,-1px 0 0 #17121f,0 -1px 0 #17121f;margin-bottom:10px}
 @media (min-width:760px){#rings.hub .mtop{max-width:1180px;height:170px;object-fit:cover;object-position:50% 52%}#rings.hub .mfoot{max-width:1180px}}@media (max-height:480px) and (min-width:760px){#rings.hub .mtop{height:104px;object-position:50% 48%}}
+/* update button: only there when the site has something newer */
+.updB{display:block;margin:0 auto 12px;min-height:46px;padding:8px 18px;font-size:15px;background:linear-gradient(#ffe58a 0 10%,#ffb52e 12% 60%,#e08a10 62%)!important;color:#fff!important;text-shadow:0 2px 0 #7a3a00!important;animation:updP 1.1s steps(2) infinite}.updB[hidden]{display:none}.updB:disabled{animation:none;filter:none}@keyframes updP{50%{filter:brightness(1.12)}}body.reduce .updB{animation:none}#modes .updB{margin:8px auto}
 /* play online */
 .netCode{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}.netCode b{flex:1;max-width:62px;text-align:center;font:normal 38px/1.35 var(--chunk);color:#fff;background:#0b2a5a;border:3px solid #071a3a;border-radius:12px;box-shadow:inset 0 0 0 2px #4fb0ff}
 #netIn{width:100%;min-height:64px;text-align:center;text-transform:uppercase;letter-spacing:.3em;font:normal 32px/1 var(--chunk);color:#fff;background:#141722;border:3px solid #071a3a;border-radius:12px;padding:6px 0 6px .3em}#netIn:focus{outline:3px solid #ffd23f}#netMsg{min-height:1.4em;margin:10px 0 0}#netMsg.bad{color:#ffb0a0}
@@ -757,6 +761,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 .champ{margin-bottom:8px}#final .champ>.hp{zoom:.62}#final .champ div{font-size:20px!important;line-height:1.15}#final .champ .px{font-size:15px!important}#final .moods{margin-top:4px}#final .mood{max-width:64px}.stampRow{margin-top:8px;font-size:17px;line-height:1.15}#fStamp{zoom:.6}#finalBody .finalAura{margin-top:8px}#finalBody .finalAura .btn{min-height:42px;padding:6px;font-size:14px}
 /* pause and options */
 #ovMenu .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ovMenu .menu>*{grid-column:1/-1}#ovMenu .menu>.toggle{grid-column:auto;font-size:15px;line-height:1.1;gap:6px;min-height:52px;padding:4px 8px;background:#0b2a5a;border:2px solid #071a3a;border-radius:12px}#ovMenu .toggle .ib{min-width:48px;padding:4px 6px;flex:none}#ovMenu .menu p{margin:0;font-size:14px;line-height:1.2}#ovMenu .menu>:is(p,.legend){display:none}
+#modes .updB{flex:none;margin:0 auto max(10px,env(safe-area-inset-bottom))}
 .wrap>.head .muted{flex:none}.wrap>.head h2{flex:1}.moods:has(.mood:nth-child(6)){display:none}table.sc:has(tr:nth-child(8)) td{padding-top:2px!important;padding-bottom:2px!important}
 #rings .pick{display:grid!important;grid-template-columns:repeat(7,1fr);gap:4px}#rings .pick button{width:auto!important;min-width:0;height:auto!important;padding:3px 0!important}#rings .pick img{height:44px!important;width:auto!important}.rhs:has(.rh:nth-child(10)){grid-template-columns:repeat(6,1fr);gap:5px}.rhs:has(.rh:nth-child(10)) .rh::before{content:attr(data-n)}.rhs:has(.rh:nth-child(10)) .rh::after{font-size:12px}
 }
@@ -773,7 +778,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
   <canvas id="titleCrew" aria-hidden="true"></canvas>
   <div id="titleUi">
     <div class="logo"><h1><img src="ui/logo.png" alt="GOLFFELLAS World Tour"></h1></div>
-    <div class="startBox"><button class="btn big startB" id="startBtn">Start</button><div class="startHint" id="startHint">Tap to start</div><div id="padNote" hidden><img src="ui/icons/xb-a.png" alt=""><span>Controller ready</span></div></div>
+    <div class="startBox"><button class="btn updB" hidden>New update! Tap to get it</button><button class="btn big startB" id="startBtn">Start</button><div class="startHint" id="startHint">Tap to start</div><div id="padNote" hidden><img src="ui/icons/xb-a.png" alt=""><span>Controller ready</span></div></div>
   </div>
   <button class="ib" id="addHome" hidden>Add to Home Screen</button>
   <div id="titleCorner"><button class="ib" id="tFull" title="Full screen" hidden>FULL</button><button class="ib" id="tSfx" aria-pressed="true" title="Sound effects">SFX</button><button class="ib" id="tMus" aria-pressed="true" title="Music">MUSIC</button></div>
@@ -799,6 +804,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
     <button class="mart" id="pracBtn" aria-label="Practice: free swings on any hole"><img src="ui/mode/prac.webp" alt=""></button>
     <button class="mart" id="netBtn" aria-label="Play Online: a round with friends on their own phones" hidden><img src="ui/mode/g-online.webp" alt=""></button>
   </div>
+  <button class="btn updB" hidden>New update! Tap to get it</button>
   <div class="mfoot"><button class="btn alt" id="modesBack">Title screen</button></div>
 </section>
 <section id="setup" class="screen" aria-label="Round setup">
