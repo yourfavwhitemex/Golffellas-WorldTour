@@ -606,7 +606,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 .btn:active,.ib:active,.sb:active,.cb:active{box-shadow:inset 0 0 0 2px rgba(196,205,240,.55),0 1px 0 var(--keyEdge)}
 .ib[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffd23f,0 5px 0 var(--keyEdge)}
 #setup,#select,#hole,#final,#rings{background:linear-gradient(rgba(10,14,44,.28),rgba(10,14,44,.5) 46%,rgba(8,30,30,.4)),#2f7a2c url(ui/scene.webp) top center/max(100%,620px) auto no-repeat}
-#setup .muted,#select .muted,#hole .muted,#final .muted,#rings .muted{color:#e4e8ff}#hole>.wrap>.head,#final .head,#setup .head,#rings .head{text-shadow:0 2px 0 #0d0e20}
+#setup .muted,#select .muted,#hole .muted,#final .muted,#rings .muted{color:#e4e8ff}#hole>.wrap>.head,#final .head,#setup .head,#rings .head,#online .head{text-shadow:0 2px 0 #0d0e20}
 /* mode select: the art is the button */
 #modes{background:#4f9a22}#modes .mtop{display:block;width:100%;max-width:640px;margin:0 auto}.mslots{max-width:640px;margin:0 auto;display:grid}
 .mart{display:block;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}.mart img{width:100%;display:block;transition:transform .08s,filter .08s}.mart:hover img,.mart:focus-visible img{filter:brightness(1.1)}.mart:active img{transform:scale(.975)}.mart:focus-visible{outline:4px solid #fff;outline-offset:-8px;border-radius:26px}
@@ -693,7 +693,7 @@ table.sc.adv tr>*{display:table-cell!important}
 #hAdv{display:block;color:#ffd23f;line-height:1.35}#hAdv[hidden]{display:none}
 /* ---- every menu in the Mode Select look: valley and grass behind, blue panels in a glossy frame, silver and gold lettering ---- */
 :root{--panel:#17478e;--panel2:#0d2c60;--silver:#8fd0ff;--accent:#e0342c;--accentHi:#ff7a5c;--accentLo:#a01c1c;--key:#2a5fae;--keyHi:#6fb0f0;--keyLo:#1a3f7c}
-#setup,#select,#hole,#final,#rings,#season,#passport,#lot{background:url(ui/mode/scenery.webp) top center/max(100%,760px) auto no-repeat,#8fbe2c url(ui/mode/grass.webp) top center/88px auto repeat;image-rendering:auto}
+#setup,#select,#hole,#final,#rings,#season,#online,#passport,#lot{background:url(ui/mode/scenery.webp) top center/max(100%,760px) auto no-repeat,#8fbe2c url(ui/mode/grass.webp) top center/88px auto repeat;image-rendering:auto}
 .plate,#dlg{border:3px solid #0a1a3a;border-radius:18px;background:linear-gradient(#1b52a2,#0f3470 34%,#0b2652);box-shadow:inset 0 0 0 3px #4fb0ff,inset 0 0 0 5px #d8f1ff,inset 0 0 0 7px #0d3e86,0 6px 0 rgba(6,30,14,.45)}.plate.box{padding:20px 18px}
 #hole>.wrap>.head,#final .wrap>.head,#setup .wrap>.head,#rings .wrap>.head,#holeBody>.head,#finalBody>.head,#seasonBody>.head,#passBody>.head,#select .wrap>.head{background:linear-gradient(#164a96,#0a2a5e);border:3px solid #17121f;border-radius:16px;box-shadow:inset 0 0 0 3px #ffcf4a,inset 0 0 0 5px #a8620c,0 5px 0 rgba(6,30,14,.45);padding:13px 18px;margin-bottom:14px}
 .head h2,.ov h2{text-shadow:none;line-height:1.25;background:linear-gradient(#fff 0 48%,#c3d0ea 52%) 0 0/100% 1.25em;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #17121f) drop-shadow(1px 0 0 #17121f) drop-shadow(-1px 0 0 #17121f);font-style:italic;text-transform:uppercase;letter-spacing:.02em}
@@ -720,10 +720,18 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 .ov .plate>.foot,#ovDash .dBtns,#ovDash :has(>#dQuit),#ovDashSetup .plate>:has(>#dsBack){position:sticky;bottom:-18px;z-index:3;margin:12px -18px -18px;padding:12px 18px 18px;background:linear-gradient(rgba(11,38,82,0),#0b2652 14px);border-radius:0 0 14px 14px}
 .mcourse{font-family:var(--chunk);font-size:20px;color:#fff;text-shadow:0 2px 0 #17121f,1px 0 0 #17121f,-1px 0 0 #17121f,0 -1px 0 #17121f;margin-bottom:10px}
 @media (min-width:760px){#rings.hub .mtop{max-width:1180px;height:170px;object-fit:cover;object-position:50% 52%}#rings.hub .mfoot{max-width:1180px}}@media (max-height:480px) and (min-width:760px){#rings.hub .mtop{height:104px;object-position:50% 48%}}
+/* play online */
+.netCode{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}.netCode b{flex:1;max-width:62px;text-align:center;font:normal 38px/1.35 var(--chunk);color:#fff;background:#0b2a5a;border:3px solid #071a3a;border-radius:12px;box-shadow:inset 0 0 0 2px #4fb0ff}
+#netIn{width:100%;min-height:64px;text-align:center;text-transform:uppercase;letter-spacing:.3em;font:normal 32px/1 var(--chunk);color:#fff;background:#141722;border:3px solid #071a3a;border-radius:12px;padding:6px 0 6px .3em}#netIn:focus{outline:3px solid #ffd23f}#netMsg{min-height:1.4em;margin:10px 0 0}#netMsg.bad{color:#ffb0a0}
+.netL{list-style:none;margin:0;padding:0;display:grid;gap:6px}.netL li{display:flex;align-items:center;gap:10px;background:#0b2a5a;border:2px solid #071a3a;border-radius:12px;padding:6px 10px;font-size:20px}.netL img{width:32px;height:48px;object-fit:contain;image-rendering:pixelated}.netL li span:last-child{margin-left:auto}.netL .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.netPick button[disabled]{filter:grayscale(1) brightness(.55)}.netPick b{font-size:13px;letter-spacing:-.4px}#online .foot p{color:#fff;font-size:20px;text-shadow:0 2px 0 #17121f}
+#netBar{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--bandTop,0px) + var(--u)*62);max-width:78%;display:flex;gap:10px;align-items:center;padding:8px 14px;background:rgba(11,42,90,.94);border:3px solid #17121f;border-radius:14px;box-shadow:inset 0 0 0 2px #4fb0ff;color:#fff;font:normal 16px/1.2 var(--chunk);text-align:center}#netBar[hidden]{display:none}#netBar .btn{min-height:44px;padding:6px 12px;font-size:14px}
+/* held power-up: same panel as the crates and menus */
+#bItem,#dashCtl #dItem{background:linear-gradient(#12386e,#071a3a);border-color:#17121f;box-shadow:inset 0 0 0 2px #4fb0ff,inset 0 0 0 4px #d8f1ff,0 4px 0 #17121f}
 </style>
 </head>
 <body data-input="kb">
-<div id="loading"><div class="lmap"></div><img class="llogo" src="ui/load-logo.webp" width="720" height="360" alt="GOLFFELLAS World Tour"><div class="lsky" aria-hidden="true"><i class="ljet sh"></i><i class="ljet"></i></div><div class="lcard"><b>Loading the world</b><div id="loadBar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-track"><i class="lb-fill"></i></i><i class="lb-cart"></i><svg class="lb-flag" viewBox="0 0 16 30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0e20" d="M1 0h4v1h3v1h3v1h3v5h-3v1H8v1H5v20H1z"/><path fill="#f6f2ea" d="M2 1h2v28H2z"/><path fill="#d81e2a" d="M2 5h2v5H2zM2 15h2v5H2zM2 25h2v4H2zM4 2h3v1h3v1h3v3h-3v1H7v1H4z"/></svg></div><small id="loadPct">0%</small></div></div>
+<div id="loading"><div class="lmap"></div><img class="llogo" src="ui/load-logo.webp" width="720" height="360" alt="GOLFFELLAS World Tour"><div class="lsky" aria-hidden="true"><i class="ljet sh"></i><i class="ljet"></i></div><div class="lcard"><b>Loading the world</b><div id="loadBar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-track"><i class="lb-fill"></i></i><i class="lb-cart"></i><svg class="lb-flag" viewBox="0 0 16 30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0e20" d="M1 0h4v2h5v1h6v9h-5v-1H5v19H1z"/><path fill="#fbf6ea" d="M2 3h1v26H2z"/><path fill="#c2b9a4" d="M3 3h1v26H3z"/><path fill="#ffce3a" d="M2 1h2v2H2z"/><path fill="#e0262f" d="M4 3h5v1h6v7h-4v-1H4z"/><path fill="#a81a28" d="M9 4h2v7H9z"/><path fill="#fff6ec" d="M6 5h2v1h1v1H8v1H6V7H5V6h1z"/></svg></div><small id="loadPct">0%</small></div></div>
 
 <section id="title" class="screen" aria-label="Title">
   <picture><source media="(orientation:landscape)" srcset="ui/poster-wide.webp"><source media="(min-aspect-ratio:1/2)" srcset="ui/poster-mid.webp"><img id="poster" src="ui/poster.webp" alt="World Tour poster: the crew on a golf course with the Eiffel Tower, Big Ben, the Taj Mahal and other landmarks behind them." decoding="async"></picture>
@@ -745,6 +753,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
   <button class="btn big" id="tGo">Fly there</button><div id="tBtns"><button class="btn alt" id="tFind">Search any course</button><button class="btn alt" id="tRand">Surprise me</button></div></div>
 </section>
 <section id="passport" class="screen" aria-label="Passport"><div class="wrap" id="passBody"></div></section>
+<section id="online" class="screen" aria-label="Play Online"><div class="wrap" id="netBody"></div></section>
 <section id="season" class="screen" aria-label="Season"><div class="wrap" id="seasonBody"></div></section>
 <section id="modes" class="screen" aria-label="Choose a mode">
   <h2 class="sr">Mode select</h2>
@@ -755,6 +764,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
     <button class="mart" id="dashBtn" aria-label="Cart Dash: race four carts to the cup"><img src="ui/mode/dash.webp" alt=""></button>
     <button class="mart" id="ringBtn" aria-label="Golf Adventure: ring shots, Bingo Bango Bongo, Wolf and more"><img src="ui/mode/adv.webp" alt=""></button>
     <button class="mart" id="pracBtn" aria-label="Practice: free swings on any hole"><img src="ui/mode/prac.webp" alt=""></button>
+    <button class="mart" id="netBtn" aria-label="Play Online: a round with friends on their own phones" hidden><img src="ui/mode/g-online.webp" alt=""></button>
   </div>
   <div class="mfoot"><button class="btn alt" id="modesBack">Title screen</button></div>
 </section>
@@ -869,6 +879,8 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 <script src="season.js"></script>
 <script src="adventure.js"></script>
 <script src="life.js"></script>
+<script src="net-config.js"></script>
+<script src="net.js"></script>
 <script src="game.js"></script>
 <script src="app.js"></script>
 </body>

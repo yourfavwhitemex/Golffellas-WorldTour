@@ -56,6 +56,7 @@ window.WORLD = (() => {
     return out;
   }
   const SHELF = 'gwt-courses-4', shelfKey = c => 'https://course.local/' + c.t + c.id, shelf = async () => { try { return window.caches ? await caches.open(SHELF) : null; } catch (e) { return null; } };
+  const forget = async c => { const S = await shelf(); if (S) await S.delete(shelfKey(c)); };
   async function load(c, note) { const K = await kept(q => q.t === c.t && q.id === c.id); if (K) try { return await getJSON('data/courses/' + K.file, 20000); } catch (e) { }
     const S = await shelf(); if (S) try { const h = await S.match(shelfKey(c)); if (h) { const M = await h.json(); if (M.v === 2 && Date.now() - (M.at || 0) < 90 * 864e5) return M; } } catch (e) { }
     const M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
@@ -172,5 +173,5 @@ window.WORLD = (() => {
   }
   function holes(M, k = 0, force) { const E = envOf(M, force); let R = routes(M), made = false; if (!R.length) { R = invent(M); made = true; } if (!R.length) return { rounds: [], holes: [], made }; const pick = R[Math.min(k, R.length - 1)], vs = pick.h.slice(0, 18).map((h, i) => build(M, h, i + 1, made, E)); const all = window.WHOLE.fromMap(M, vs, E, ground(M), seedOf(M.id) % 99991 + 5); return { all, rounds: R.map((q, i) => ({ name: q.grp || (i ? 'Course ' + 'ABCD'[i] : ''), main: i === 0, n: Math.min(18, q.h.length) })), made, holes: vs, env: E }; }
   const saved = async () => { await kept(() => 0); return list ? await list : []; };
-  return { saved, search, near, resolve, load, fetchCourse, addWalls, wallsIn, trimWalls, routes, holes };
+  return { forget, saved, search, near, resolve, load, fetchCourse, addWalls, wallsIn, trimWalls, routes, holes };
 })();

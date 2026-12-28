@@ -217,6 +217,7 @@ const SURF = {
   12: { dec: 30, keep: .1, b: 0, name: 'WATER', lie: .8, zone: .7 }};
 for (const k in SURF) SURF[k].dec *= U; // decelerations in m/s²
 const PENALTY = t => t === T.DESERT || t === T.ROCK || t === T.LOT || t === T.WATER;
+const tagOf = p => p.tag || (p.human ? 'P' + p.num : 'CPU');
 const lieName = t => t === T.WASH && HOLES[G.holeIdx].vista ? 'WASTE AREA' : t === T.DESERT && HOLES[G.holeIdx].vista ? HOLES[G.holeIdx].env.out : SURF[t].name;
 
 /* ---------- the course: three holes ---------- */
@@ -274,8 +275,8 @@ function courseNow() { const w = CUP.id === 'world' && WM; return w ? { id: WM.M
 function setCup(id) { if (id === 'world' && !CUPS.world) worldRestore(); CUP = CUPS[id] && HOLES[CUPS[id].base] ? CUPS[id] : CUPS.nine; try { liveSwap(); } catch (e) { } }
 /* World Tour: holes built by world.js from map data sit after the built-in ones and are replaced with each new course. */
 let WM = null; // { M: trimmed map data, k: which round, span, rounds, made }
-function worldSet(M, k = 0, span = null) {
-  const force = store.get(WENV, {})[M.id], W = window.WORLD.holes(M, k, force); if (W.holes.length < 1) return false; HOLES_YD.length = WORLD0; HOLES.length = WORLD0; for (const i in courseCache) if (+i >= WORLD0) delete courseCache[i];
+function worldSet(M, k = 0, span = null, env = null) {
+  const force = env != null ? env : store.get(WENV, {})[M.id], W = window.WORLD.holes(M, k, force); if (W.holes.length < 1) return false; HOLES_YD.length = WORLD0; HOLES.length = WORLD0; for (const i in courseCache) if (+i >= WORLD0) delete courseCache[i];
   W.holes.forEach(v => { const h0 = vistaHole(v); HOLES_YD.push(h0); HOLES.push(metricHole(h0)); }); WM = { M, k, rounds: W.rounds, made: W.made, env: W.env, count: W.holes.length }; worldSpan(span); return true;
 }
 const worldSpans = n => [['three', '3 holes', 0, Math.min(3, n)], ['front', n > 9 ? 'Front 9' : 'All ' + n, 0, Math.min(9, n)], ['back', 'Back 9', 9, n - 9], ['all', 'All ' + n, 0, n]].filter(([id, , , c]) => id === 'three' ? n > 3 : id === 'back' ? n > 10 : id === 'all' ? n > 9 : c > 0);
@@ -335,7 +336,7 @@ function seasonSetup() { const N = seasonNew || (seasonNew = { humans: ['Big Jes
 function tourRandom() { seasonGo = null; const M = TOUR.M, L = M.pins.map((p, i) => i).filter(i => i !== M.tgt && !M.pins[i].done && !M.pins[i].home); M.tgt = L.length ? L[Math.floor(Math.random() * L.length)] : Math.floor(Math.random() * M.pins.length); Snd.play('hapSel'); tourNote(''); tourFly(); }
 function tourHere() { worldOpen(); const a = TOUR.at(); worldRun(async (live, note) => { note('Looking for courses below you…'); const L = await window.WORLD.near(+a.lat.toFixed(2), +a.lon.toFixed(2), 60, note); if (!live()) return; worldList(L, ''); note(L.length ? 'Courses near the plane. Pick one.' : 'No mapped courses down there. Fly over some land and try again.', !L.length); }); }
 /* Mode first, then the map: the picked mode waits in wantMode until a course is chosen. */
-const MODES = { play: ['Tournament', () => { dashSelect = pracSelect = false; if (setupC === 0) setupC = 3; openSetup(); }], dash: ['Cart Dash', () => dashSetup()], ring: ['Golf Adventure', () => openAdv()], prac: ['Practice', () => pracOpen()] }; let wantMode = 'play';
+const MODES = { play: ['Tournament', () => { dashSelect = pracSelect = false; if (setupC === 0) setupC = 3; openSetup(); }], dash: ['Cart Dash', () => dashSetup()], ring: ['Golf Adventure', () => openAdv()], prac: ['Practice', () => pracOpen()], net: ['Play Online', () => netHost()] }; let wantMode = 'play';
 function modeMap(k) { wantMode = k; seasonGo = null; show('tour'); setTimeout(() => tourNote(MODES[k][0] + ': pick a course'), 30); }
 function modeGo() { MODES[wantMode][1](); }
 function openModes() { show('modes'); }
@@ -553,7 +554,7 @@ function drawWall(o, p) { let x0 = o.ax, y0 = o.ay, g0 = o.ga, x1 = o.bx, y1 = o
   let a = proj(x0, y0, g0), b = proj(x1, y1, g1); if (!a || !b) return; if (a.x > b.x) { const t = a; a = b; b = t; const q = u0; u0 = u1; u1 = q; } const face = ((cam.x - o.x) * o.nx + (cam.y - o.y) * o.ny) > 0 ? 1 : -1, sun = -(o.nx * SUN[0] + o.ny * SUN[1]) * face, T_ = wallTex(o.m, LX.night > .5 ? 1 : sun > .35 ? 2 : sun > -.3 ? 1 : 0), L = Math.max(0, Math.floor(a.x)), Rr = Math.min(W, Math.ceil(b.x) + .5), wpx = Math.max(.5, b.x - a.x), st = wpx < 3 ? wpx : 2, veil = WV.z && p.z < WV.z - .4 && Math.abs(p.x - W / 2) < W * .45;
   if (veil) ctx.globalAlpha = .28; for (let x = L; x < Rr; x += st) { const t = clamp((x + st / 2 - a.x) / wpx, 0, 1), s = lerp(a.s, b.s, t), y = lerp(a.y, b.y, t), u = u0 + (u1 - u0) * (t * b.s === 0 ? 0 : t * b.s / lerp(a.s, b.s, t) * 1), h = o.h * s; ctx.drawImage(T_, clamp(Math.floor(u * WTW), 0, WTW - 1), 0, 1, WTH, x, Math.round((y - h) * 2) / 2, st, Math.max(1, Math.round(h * 2) / 2)); } if (veil) ctx.globalAlpha = 1; }
 function wholeVis(vis) { const d0 = B.d[0], d1 = B.d[1], hs = Math.hypot(d0, d1) || 1; for (const o of COURSE.far) { const dx = o.x - cam.x, dy = o.y - cam.y, f = (dx * d0 + dy * d1) / hs; if (f < 1 || f > o.max + cam.z * 2) continue; const p = proj(o.x, o.y, o.gz); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10 || (o.h && o.h * p.s < 1.5)) continue; if (f < 130 && o.k !== 'marker' && o.k !== 'oflag') drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'cart' ? .62 : .4, o.k); vis.push([o, p]); } }
-function wholeFlag(o, p) { const h = Math.max(6, Math.round(FLAG_M * p.s)), x = Math.round(p.x), y = Math.round(p.y), w = Math.max(3, Math.round(h * .3)); ctx.fillStyle = '#e8e4da'; ctx.fillRect(x, y - h, 1, h); ctx.fillStyle = '#e8262f'; const fh = Math.max(2, Math.round(w * .75)); for (let i = 0; i < w; i++) { const q = Math.max(1, Math.round(fh * (1 - i / w))); ctx.fillRect(x + 1 + i, y - h + ((fh - q) >> 1), 1, q); } }
+function wholeFlag(o, p) { const h = Math.max(6, Math.round(FLAG_M * p.s)); flagOn(Math.round(p.x), Math.round(p.y), h, Math.max(4, Math.round(h * .36)), FLAG_RED, false, false, Math.max(1, Math.round(.04 * p.s)), o.n || 0); }
 function wholeLabels() { const W_ = COURSE.W; if (!W_) return; for (const o of COURSE.far) { if (o.k !== 'oflag' || !o.n) continue; const p = proj(o.x, o.y, o.gz + 2.4); if (!p || p.z > 620 || p.x < 8 || p.x > W - 8) continue; const y = p.y - OY; if (y < 40 || y > 190) continue; const s = String(o.n), w = 6 + s.length * 8; plate(p.x - w / 2, y - 15, w, 12); txt(s, Math.round(p.x) + 1, Math.round(y) - 13, 8, '#ffe680', 'center'); }
   if (G.ride) { const h = hole(), a = 'NEXT TEE', b = 'HOLE ' + h.n + ' · ' + h.name; const w = Math.min(W - 8, Math.max(b.length * 8 + 20, 120)); plate(W / 2 - w / 2, 196, w, 34); txt(a, W / 2, 202, 8, '#fff', 'center'); txt(b, W / 2, 216, 8, '#ffd23f', 'center'); } }
 /* Between holes you ride there; the first hole opens on the whole property from the air. */
@@ -727,7 +728,8 @@ function randWinds() { const lw = liveWinds(); G.windKey = lw ? LIVE.key : null;
 const wind = () => { const w = G.winds[G.holeIdx] || { mph: 0, dir: 0 }; return { x: Math.sin(w.dir) * w.mph * WIND_K, y: Math.cos(w.dir) * w.mph * WIND_K, mph: w.mph, dir: w.dir }; };
 
 function startTournament(slots, season = null) {
-  G.season = season; G.practice = null; G.mode = null; G.ring = null; G.calib = false; document.body.classList.remove('calib'); $('#bReset').hidden = true; G.backlotDone = false; G.lotTime = null; G.saidCount = {}; G.players = slots.map(newPlayer); G.holeIdx = CUP.base; G.po = null; G.winner = -1; G.winds = randWinds(); G.order = G.players.map((_, i) => i);
+  if (G.net && !G.net.starting) netExit();
+  G.season = season; G.practice = null; G.mode = null; G.ring = null; G.calib = false; document.body.classList.remove('calib'); $('#bReset').hidden = true; G.backlotDone = false; G.lotTime = null; G.saidCount = {}; G.players = slots.map(newPlayer); G.holeIdx = CUP.base; G.po = null; G.winner = -1; G.winds = randWinds(); G.order = G.players.map((_, i) => i); if (G.net) netWinds();
   startHole();
 }
 function prevScore(p) { if (G.po) return G.po.round === 1 ? p.scores[CUP.n - 1] : p.po[G.po.round - 2]; return p.scores[cupK() - 1]; }
@@ -741,7 +743,7 @@ function startHole() { liveWindSync();
   G.cur = -1; G.relief = null; G.banner = null; beginFlyover(); show('game'); layout(); saveTournament();
 }
 function saveTournament() {
-  if (G.practice || G.mode === 'rings' || G.mode === 'dash' || G.mode === 'adv') return;
+  if (G.net || G.practice || G.mode === 'rings' || G.mode === 'dash' || G.mode === 'adv') return;
   store.set(TKEY, { v: 2, home18: 1, cup: CUP.id, season: G.season || null, wid: CUP.id === 'world' ? WM.M.id : null, backlotDone: !!G.backlotDone, lotTime: G.lotTime || null, holeIdx: G.holeIdx, winds: G.winds, order: G.order, po: G.po, done: G.phase === 'holeDone', next: G.next || null,
     players: G.players.map(p => ({ name: p.name, human: p.human, num: p.num, specialUsed: !!p.specialUsed, item: p.item || null, hazy: p.hazy || 0, focus: p.focus || 0, scores: p.scores, pens: p.pens, po: p.po, strokes: p.strokes, penNow: p.penNow, holed: p.holed, teed: p.teed, x: p.x, y: p.y, lie: p.lie, prevX: p.prevX, prevY: p.prevY, prevLie: p.prevLie })) });
 }
@@ -897,7 +899,7 @@ function liveBoot() { const c = store.get(WX_KEY, null); if (c && c.data && c.ke
 /* real wind for a new round: the reading, a little gustier per hole, capped so a gale stays playable */
 function liveWinds() { if (!liveOn() || LIVE.mph == null) return null; const to = ((LIVE.from || 0) + 180) * DEG;
   return HOLES.map(h => ({ mph: Math.round(clamp(LIVE.mph + (Math.random() - .5) * 4, 0, 25)), dir: to - (h.bearing || 0) + (Math.random() - .5) * .5 })); } // real courses: true compass wind for the way each hole faces
-function liveWindSync() { if (!CUP.loc || !liveOn() || G.practice || G.mode || G.windKey === LIVE.key || !G.players.length || G.players.some(p => p.teed && !p.holed)) return; const w = liveWinds(); if (w) { G.winds = w; G.windKey = LIVE.key; } }
+function liveWindSync() { if (G.net || !CUP.loc || !liveOn() || G.practice || G.mode || G.windKey === LIVE.key || !G.players.length || G.players.some(p => p.teed && !p.holed)) return; const w = liveWinds(); if (w) { G.winds = w; G.windKey = LIVE.key; } }
 function liveLine() { if (!liveOn()) return ''; return liveNow().text + ' · ' + LIVE.label + (LIVE.tempF != null ? ' ' + LIVE.tempF + '°F' : ''); }
 function syncLiveUi() { const w = $('#cupWx'); if (w) w.textContent = settings.liveSky === false ? '' : liveOn() ? 'Right now in ' + titleCase(LIVE.name).replace(/, (\w\w)$/, (m, a) => ', ' + a.toUpperCase()) + ': ' + liveNow().text + ', ' + LIVE.label.toLowerCase() + (LIVE.tempF != null ? ', ' + LIVE.tempF + '°F' : '') + (LIVE.mph != null ? ', wind ' + Math.round(LIVE.mph) + ' mph' : '') : 'Checking the weather there…'; const n = $('#liveNote'); if (!n) return;
   n.textContent = settings.liveSky === false ? 'Off: the course keeps its own desert sky.' : !LIVE.data ? 'Getting your sky…' : (LIVE.src === 'az' ? 'Location off, using ' : LIVE.src === 'course' ? 'Live at ' : 'Live from ') + LIVE.name + ': ' + liveLine(); }
@@ -1221,15 +1223,26 @@ function drawCalibration() { // scale check on The Wash tee: everything below si
   const rows = ['CALIBRATION · THE WASH TEE', `${s.toFixed(1)} PX/M AT THE BALL`, `PABLO ${SPR.Pablo.Hm.toFixed(2)} M · LIL JESSE ${lj.Hm.toFixed(2)} M`, `3D CART ${CART.len} M · ROOF ${CART.h} M · SEAT ${CART.seat} M`, `SEATED GOLFER FITS: SEE BACK LOT EXIT`, `BALL ${(BALL_D * s).toFixed(1)} PX · MARKER .30 M`, `SHEET SCALE ${pl ? pl.k.toFixed(2) : '-'} · CONTACT ON BALL`];
   plate(W - 222, 40, 216, rows.length * 11 + 8); rows.forEach((r, i) => txt(r, W - 216, 45 + i * 11, 8, i ? '#fff' : '#ffd23f'));
 }
+/* Flags in the Mode Select style: waving cloth, light and dark folds, dark outline, a white emblem and a gold ball on the pole. Drawn at the size they show, so every pixel stays sharp. */
+const FLAGS = new Map(), FLAG_RED = '#e0262f', EMB = ['..##...', '.#####.', '.#####.', '..###..', '...#...', '..###..'];
+function flagArt(w, col, race, f) { const key = w + col + (race ? 1 : 0) + f; let c = FLAGS.get(key); if (c) return c; if (FLAGS.size > 240) FLAGS.clear(); // f: one of 4 frames of the wave
+  const h = Math.max(3, Math.round(w * .66)), amp = w * .085, pad = Math.ceil(amp) + 2, x = ([c] = cv(w + 2, h + pad * 2), c.getContext('2d')), base = hex(col), ph = f * Math.PI / 2, at = i => Math.round(Math.sin(i / w * 5.6 - ph) * amp * Math.min(1, i / w * 2.2)), tone = k => `rgb(${base.map(v => Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k)).join()})`, ink = w >= 8;
+  if (ink) { x.fillStyle = '#17121f'; for (let i = 0; i < w; i++) x.fillRect(i, pad + at(i) - 1, 2, h + 2); }
+  for (let i = 0; i < w; i++) { const y = pad + at(i), k = Math.cos(i / w * 5.6 - ph), q = i < w * .12 ? .8 : k > .45 ? 1.16 : k < -.45 ? .74 : 1; x.fillStyle = tone(q); x.fillRect(i, y, 1, h); if (h > 6) { x.fillStyle = tone(q + .14); x.fillRect(i, y, 1, 1); x.fillStyle = tone(q * .82); x.fillRect(i, y + h - 1, 1, 1); } }
+  if (race) { const n = Math.max(1, Math.round(h / 4)), x0 = w - n * 2; for (let i = Math.max(1, x0); i < w; i++) for (let j = 0; j < h; j++) { x.fillStyle = (Math.floor((i - x0) / n) + Math.floor(j / n)) % 2 ? '#17121f' : '#f6f2ea'; x.fillRect(i, pad + at(i) + j, 1, 1); } }
+  else if (w >= 12) { const k = Math.max(1, Math.floor(h * .72 / 6)), ex = Math.round(w * .5 - 3.5 * k), ey = Math.round((h - 6 * k) / 2); x.fillStyle = '#fff6ec'; for (let j = 0; j < 6 * k; j++) for (let i = 0; i < 7 * k; i++) if (EMB[Math.floor(j / k)][Math.floor(i / k)] === '#') x.fillRect(ex + i, pad + at(ex + i) + ey + j, 1, 1); }
+  c.pad = pad; FLAGS.set(key, c); return c; }
+function flagOn(x, y, H_, w, col, race, left, sw = 1, off = 0) { // pole foot at x,y; H_ tall; cloth w wide; left: cloth flies to the left
+  const top = y - H_, c = flagArt(w, col, race, settings.reduce ? 0 : (Math.floor(performance.now() / 150) + off) & 3), ink = w >= 8, b = Math.max(2, Math.round(sw * 1.8));
+  if (left) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(c, 0, top + 1 - c.pad + 1); ctx.restore(); } else ctx.drawImage(c, x + sw, top + 1 - c.pad + 1);
+  if (ink) { ctx.fillStyle = '#17121f'; ctx.fillRect(x - 1, top, sw + 2, H_); } ctx.fillStyle = race ? '#aeb6c6' : '#fbf6ea'; ctx.fillRect(x, top, sw, H_); if (sw > 1) { ctx.fillStyle = race ? '#6a7288' : '#c2b9a4'; const q = Math.max(1, sw >> 1); ctx.fillRect(x + sw - q, top, q, H_); }
+  if (ink) { const bx = x + (sw >> 1) - (b >> 1); ctx.fillStyle = '#17121f'; ctx.fillRect(bx - 1, top - b, b + 2, b + 1); ctx.fillRect(bx, top - b - 1, b, 1); ctx.fillStyle = '#ffce3a'; ctx.fillRect(bx, top - b, b, b); ctx.fillStyle = '#fff2b0'; ctx.fillRect(bx, top - b, Math.max(1, b >> 1), Math.max(1, b >> 1)); } }
 function drawFlag(p) { // true size; a marker takes over when the stick would be too short to read
-  const hp = FLAG_M * p.s, x = Math.round(p.x), y = Math.round(p.y), far = hp < 14, H2 = Math.round(far ? 14 : hp), sw = Math.max(1, Math.round(.025 * p.s)), cw = Math.max(2, Math.round(CUP_D * p.s));
+  const hp = FLAG_M * p.s, x = Math.round(p.x), y = Math.round(p.y), far = hp < 14, H2 = Math.round(far ? 14 : hp), sw = Math.max(1, Math.round(.04 * p.s)), cw = Math.max(2, Math.round(CUP_D * p.s));
   ctx.fillStyle = '#1a1010'; ctx.fillRect(x - (cw >> 1), y - 1, cw, Math.max(1, Math.round(cw * .3)));
-  ctx.fillStyle = '#f4f0e6'; ctx.fillRect(x, y - H2, sw, H2); if (!far) { ctx.fillStyle = '#c8c0a8'; ctx.fillRect(x + sw - 1, y - H2, 1, H2); }
-  const left = isPort() && curP() && curP().club === PT, fw = Math.max(7, Math.round(.62 * p.s)), fh = Math.max(5, Math.round(.46 * p.s)), wv = settings.reduce ? 0 : Math.sin(performance.now() / 180) > 0 ? 1 : 0;
-  { const sw2 = Math.max(1, Math.round(.05 * p.s)), n = far ? 3 : 6; for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? '#f6f2ea' : '#d81e2a'; const a = Math.round(y - H2 + H2 * i / n), b = Math.round(y - H2 + H2 * (i + 1) / n); ctx.fillRect(x, a, sw2, b - a); if (sw2 > 2) { ctx.fillStyle = 'rgba(20,10,40,.28)'; ctx.fillRect(x + sw2 - 1, a, 1, b - a); } }
-    for (let i = 0; i < fw; i++) { const u = i / fw, h = Math.max(1, Math.round(fh * (1 - u))), yy = y - H2 + Math.round((fh - h) / 2) + (u > .4 ? wv : 0), X = left ? x - 1 - i : x + sw2 + i; ctx.fillStyle = '#7a0f1c'; ctx.fillRect(X, yy - 1, 1, h + 2); ctx.fillStyle = u % .34 < .17 ? '#f0303a' : '#d01e2c'; ctx.fillRect(X, yy, 1, h); } }
-  if (far) { const ty = y - H2 - 9, bob = settings.reduce ? 0 : Math.floor(performance.now() / 400) % 2; ctx.fillStyle = '#0a1022'; ctx.fillRect(x - 5, ty - 1 + bob, 11, 1); ctx.fillStyle = '#ffd23f'; for (let r = 0; r < 5; r++) ctx.fillRect(x - 4 + r, ty + r + bob, 9 - r * 2, 1); }
-  G.tagAt = [x, y - H2 - (far ? 13 : 4)];
+  flagOn(x, y, H2, Math.max(9, Math.round(.72 * p.s)), FLAG_RED, false, isPort() && curP() && curP().club === PT, sw);
+  if (far) { const ty = y - H2 - 11, bob = settings.reduce ? 0 : Math.floor(performance.now() / 400) % 2; ctx.fillStyle = '#0a1022'; ctx.fillRect(x - 5, ty - 1 + bob, 11, 1); ctx.fillStyle = '#ffd23f'; for (let r = 0; r < 5; r++) ctx.fillRect(x - 4 + r, ty + r + bob, 9 - r * 2, 1); }
+  G.tagAt = [x, y - H2 - (far ? 13 : 6 + Math.round(sw * 1.8))];
 }
 function pinTag(x, y) { // short game: the distance to the cup, hung right over the flag
   const p = curP(); if (!p || !p.human || G.ring || !['aim', 'power', 'return'].includes(G.phase)) return; const k = shotKind(p), d = pinDistP(p); if (k === 'full' && toYd(d) > 60) return;
@@ -1388,7 +1401,7 @@ function updateHud() { // live UI over the course: hole UL, yardage + wind UR, g
   HT('hWx', liveLine()); const fly = (G.phase === 'flight' || G.phase === 'result') && G.shotKind !== 'putt' && !G.relief && ball.mode !== 'cup'; HT('hYd', fmtDist(fly ? Math.hypot(h.pin[0] - ball.x, h.pin[1] - ball.y) : d, putt)); setHtml('hWind', `WIND ${w.mph} MPH <i id="hArrow" aria-hidden="true"></i>`);
   const ar = document.getElementById('hArrow'); if (ar) ar.style.transform = `rotate(${Math.round(((w.dir - cam.yaw) * 180 / Math.PI) - 90)}deg)`;
   HT('hFront', fly && G.shotKind === 'full' ? 'SHOT ' + Math.round(toYd(Math.hypot(ball.x - (p.prevX || 0), ball.y - (p.prevY || 0)))) + ' YD' : fr != null ? 'FRONT ' + Math.round(toYd(fr)) + ' YD' : putt ? 'ON THE GREEN' : '');
-  const tag = G.ring ? 'RING' : G.practice ? 'PRACTICE' : p.human ? 'P' + p.num : 'CPU';
+  const tag = G.ring ? 'RING' : G.practice ? 'PRACTICE' : tagOf(p);
   setHtml('hPlayer', `${esc(p.name.toUpperCase())}<span class="tag ${p.human ? 'hum' : 'cpu'}">${tag}</span>${isPressure(p) && ['handoff', 'aim', 'power', 'return'].includes(G.phase) ? '<span class="tag pr">PRESSURE</span>' : ''}`);
   const c = CLUBS[p.club]; HT('hClub', (CLUB_NAMES[c.id] || c.name) + (putt ? '' : kind === 'chip' ? ' · CHIP' : '') + (p.low && !putt ? ' · LOW' : ''));
   let info = 'LIE ' + lieName(p.lie); if (!putt && ['aim', 'power', 'return'].includes(G.phase)) { const e = estimate(); info += ` · CARRY ${Math.round(toYd(e.carry))} · ROLL ${Math.round(toYd(e.roll))}${e.banked ? ' · BANK' : ''}`; } else if (putt) info += ' · MAX ' + Math.round(toFt(G.puttMax)) + ' FT';
@@ -1452,7 +1465,7 @@ function tbarSync() {
   t.style.left = pc(A0 + clamp(G.tgt / carryMax(p), 0, 1) * (1 - A0));
   el.classList.toggle('go', G.phase !== 'aim'); n.style.left = pc(M.u); const back = G.phase === 'return'; el.classList.toggle('back', back); n.classList.toggle('hit', back && Math.abs(M.u - A0) <= zw);
   el.classList.toggle('pres', isPressure(p) && going);
-  const lab = { aim: p.human ? (kind === 'putt' ? 'Start the putt' : kind === 'chip' ? 'Start the chip' : 'Start the swing') : 'CPU reading it', power: 'Lock the power', return: 'Stop in the blue!', swing: '' }[G.phase] || '';
+  const lab = { aim: p.human ? (kind === 'putt' ? 'Start the putt' : kind === 'chip' ? 'Start the chip' : 'Start the swing') : p.tag === 'ONLINE' ? p.name + ' is up' : 'CPU reading it', power: 'Lock the power', return: 'Stop in the blue!', swing: '' }[G.phase] || '';
   const club = kind === 'putt' ? 'PUTT' : kind === 'chip' ? 'CHIP' : CLUBS[p.club].id; if (TB.key !== lab + club) { TB.key = lab + club; $('#tlab').textContent = lab; q('.tb-club').textContent = club; }
 }
 function press() {
@@ -1465,7 +1478,7 @@ function press() {
   else if (G.phase === 'return') { if (armed(p, 'tilt-meter') && !M.retimed) { M.retimed = true; M.u = A0 + M.P * (1 - A0); M.t = 0; Snd.play('lock'); banner('TILT METER', 'POWER LOCKED. TIME IT AGAIN', 1.1, SPECIAL['tilt-meter'].col); shake(1.5); return; } M.e = clamp((M.u - A0) / EW, -1, 1); fire(); }
 }
 function lockPower() { G.phase = 'return'; M.t = 0; Snd.play('lock'); }
-function fire() { const p = curP(), kind = shotKind(p); G.phase = 'swing'; M.swingT = 0; M.launched = false; M.animT = kind === 'full' ? 330 : 0; M.cue = kind === 'full' ? (REAR_META ? REAR_META.impactTimeMs : 420) : SHORT_CUE; M.shot = resolveShot(p, kind, M.P, M.e, G.aim, false); if (kind !== 'putt') Snd.play('whoosh'); }
+function fire() { const p = curP(), kind = shotKind(p); G.phase = 'swing'; M.swingT = 0; M.launched = false; M.animT = kind === 'full' ? 330 : 0; M.cue = kind === 'full' ? (REAR_META ? REAR_META.impactTimeMs : 420) : SHORT_CUE; M.shot = G.net ? netFire(p, kind) : resolveShot(p, kind, M.P, M.e, G.aim, false); if (kind !== 'putt') Snd.play('whoosh'); }
 function updateMeter(dt) {
   const p = curP(); if (!p) return; const sp = meterSpec(shotKind(p)), pres = isPressure(p);
   const clutch = armed(p, 'clutch-mode'), vary = pres && !clutch ? (10 - p.g.nerves) * .07 : 0, wob = shotKind(p) === 'putt' && !clutch ? (10 - p.g.putting) * .004 : 0;
@@ -1488,7 +1501,7 @@ function launch(shot) {
   G.shotSpecial = null; G.spTrail = null; if (shot.special) { p.specialUsed = true; p.armed = false; G.shotSpecial = shot.special; specialFx(p, shot); if (!G.auto) revealCard(p.name, ((p.g.special && p.g.special.name) || 'SPECIAL').toUpperCase(), SPECIAL[shot.special].col, { dur: 2.1 }); } // charge spent at launch; saved with this shot's result in finishShot
   if (shot.tag && shot.tag !== 'PURE') banner(shot.tag + '!', null, .9, '#ff8a5a');
   if (!p.human || G.auto) G.cpuSpin = G.cpu && G.cpu.spin && !ball.spin ? { dir: G.cpu.spin, at: shot.T * (.35 + Math.random() * .3) } : null;
-  G.phase = 'flight'; M.launched = true; G.relief = null;
+  G.phase = 'flight'; M.launched = true; G.relief = null; G.acc = 0;
 }
 function ballEvent(e) {
   landFx(e, ball);
@@ -1510,6 +1523,7 @@ function ballEvent(e) {
 function settle() {
   if (settledId === shotId) return; settledId = shotId; // a shot resolves exactly once
   if (advIs('kill')) { killSettle(); finishShot(); return; }
+  if (G.net) netRest();
   const p = curP(), b = ball, h = hole(); p.x = b.x; p.y = b.y;
   G.lastPen = false; if (b.mode === 'cup') { p.holed = true; p.lie = T.GREEN; cupFx(p, p.strokes < hole().par); if (G.shotKind === 'putt' && G.shotFrom > yd(5)) callout('WHAT A PUTT!', '#7dff6a'); else if (G.shotKind !== 'putt') callout(p.strokes === 1 ? 'ACE!!' : 'IN THE HOLE!', '#7dff6a'); scoreBanner(p); finishShot(); return; }
   const t = typeAt(p.x, p.y);
@@ -1525,7 +1539,7 @@ function settle() {
   if (p.strokes > PICKUP) p.strokes = PICKUP;
   finishShot();
 }
-function finishShot() { if (G.mode === 'adv') advAfter(); try { if (!advIs('kill')) reactToShot(curP()); } catch (e) { console.warn(e); } if (G.debug.onSettle) G.debug.onSettle(curP()); saveTournament(); }
+function finishShot() { if (G.mode === 'adv') advAfter(); if (G.net) netSettled(); try { if (!advIs('kill')) reactToShot(curP()); } catch (e) { console.warn(e); } if (G.debug.onSettle) G.debug.onSettle(curP()); saveTournament(); }
 function scoreName(s, par) { const d = s - par; if (s === 1) return 'ACE!!'; return { '-3': 'ALBATROSS!', '-2': 'EAGLE!', '-1': 'BIRDIE!', 0: 'PAR', 1: 'BOGEY', 2: 'DOUBLE BOGEY', 3: 'TRIPLE BOGEY' }[d] || '+' + d; }
 function scoreBanner(p, pre) { if (advBanner(p, pre)) return; const par = hole().par, d = p.strokes - par; if (!pre) Snd.play('cup'); setTimeout(() => { if (d < 0) { Snd.play('hapScore'); setTimeout(() => Snd.play('clap'), 250); } else Snd.play(d === 0 ? 'par' : 'bad'); if (d >= 2) Snd.play('groan'); }, 350);
   banner(scoreName(p.strokes, par), (pre ? pre + ' · ' : '') + p.name.toUpperCase() + ' CARDS ' + p.strokes, 2.2, d < 0 ? '#7dff6a' : d === 0 ? '#ffd23f' : '#ff8a5a'); if (d < 0 && !G.auto) revealCard(p.name, scoreName(p.strokes, par).replace(/!+$/, ''), '#7dff6a', { dur: 2.3 }); }
@@ -1546,7 +1560,7 @@ function defaultSetup(p) { if (advIs('kill')) { killSetup(p); return; }
 }
 const turnTo = p => { if (!advIs('kill')) return fmtDist(pinDistP(p), shotKind(p) === 'putt') + ' TO PIN'; const q = killTarget(G.cur); return (G.adv.h.st[G.cur].stage === 2 ? 'POISON. GO GET ' : 'HIT THE ') + q.t; };
 function nextTurn() {
-  if (G.mode === 'dash') { dashAfterShot(); return; }
+  if (G.mode === 'dash') { dashAfterShot(); return; } if (G.net && netSkip()) return;
   if (G.practice) { const p = G.players[0]; if (p.holed) { practiceReset(); return; } G.cur = 0; }
   else if (G.mode === 'adv') { const i = advNext(); if (i == null) return; G.cur = i; }
   else { const left = G.order.filter(i => !G.players[i].holed); if (!left.length) { holeComplete(); return; }
@@ -1554,10 +1568,10 @@ function nextTurn() {
   const p = curP(); G.players.forEach(q => { q.armed = false; q.feet = null; }); defaultSetup(p); frameFor(p); aimCamTarget(); Object.assign(ball, newBall(p.x, p.y));
   M.P = 0; M.u = A0; M.launched = false; G.relief = null; G.cpu = null; syncControls();
   const humans = G.players.filter(q => q.human).length;
-  if (p.human && G.auto) G.cpu = planCPU(p);
+  if (p.human && G.auto && !(G.net && netWaits(p))) G.cpu = planCPU(p);
   if (p.human && humans > 1 && !G.practice) { G.phase = 'handoff'; showHandoff(p); }
-  else { G.phase = 'aim'; if (!p.human) { G.cpu = planCPU(p); banner(p.name.toUpperCase(), 'CPU · ' + turnTo(p), 1.1, '#6aa8ff'); }
-    else { banner(p.name.toUpperCase(), 'YOUR SHOT · ' + turnTo(p), 1.2, '#ffd23f'); pabloCheck(p); } }
+  else { G.phase = 'aim'; if (G.net && netWaits(p)) { banner(p.name.toUpperCase(), p.tag + ' · ' + turnTo(p), 1.1, '#6aa8ff'); netFeed(); } else if (!p.human) { G.cpu = planCPU(p); banner(p.name.toUpperCase(), 'CPU · ' + turnTo(p), 1.1, '#6aa8ff'); }
+    else { banner(p.name.toUpperCase(), 'YOUR SHOT · ' + turnTo(p), 1.2, '#ffd23f'); if (G.net) netMyTurn(); pabloCheck(p); } }
   if (G.pendingReact && G.phase === 'aim') { G.react = G.pendingReact; G.pendingReact = null; }
 }
 function showHandoff(p) {
@@ -1644,7 +1658,7 @@ function planCPU0(p) { if (advIs('kill')) return killPlan(p);
   return plan;
 }
 function updateCPU(dt) {
-  const c = G.cpu, p = curP(); if (!c || !p || (p.human && !G.auto)) return;
+  const c = G.cpu, p = curP(); if (!c || !p || (p.human && !G.auto && !c.net)) return;
   if (G.phase === 'aim') { if (c.club !== undefined) { p.club = c.club; p.low = c.low; if (c.club === PT) G.puttMax = G.puttMax; }
     const d = angDiff(c.yaw - G.aim); G.aim += clamp(d, -dt * 1.6, dt * 1.6); G.tgt = lerp(G.tgt, c.tgt, Math.min(1, dt * 6)); frameFor(p); aimCamTarget(); syncControls();
     if (!c.voiced && c.wait < .5 && Math.abs(d) < .01) { c.voiced = true; G.tgt = c.tgt; EST = null; pabloCheck(p); if (G.react && G.react.name === 'Pablo') c.wait = Math.max(c.wait, 1.6); }
@@ -1951,11 +1965,11 @@ function showHoleScreen() {
   $('#holeBody').innerHTML = `<div class="head"><h2>${G.po ? 'Sudden death ' + G.po.round + ' complete' : 'Hole ' + h.n + ' complete · ' + esc(h.name)}</h2><span class="muted">Par ${h.par}</span></div>
     ${h.W ? '<canvas id="hMap" class="cmap" aria-label="Course map with every hole"></canvas>' : ''}
     <div class="plate box">${scoreTable(false)}${moodRow(activeIdx().map(i => { const p = G.players[i], d = p.strokes - h.par; return [p.name, d < 0 ? 1 : d === 0 ? 0 : d === 1 ? 2 : 3]; }))}${note}</div>${seasonField()}
-    <div class="foot"><button class="btn alt" id="hTitle">Save &amp; quit</button><button class="btn" id="hNext">${btn}</button></div>`;
+    <div class="foot"><button class="btn alt" id="hTitle">${G.net ? 'Leave game' : 'Save &amp; quit'}</button><button class="btn" id="hNext">${btn}</button></div>`;
   if (h.W) wholeMap($('#hMap'), h.W, CUP.base, CUP.n, nx.t === 'hole' ? G.holeIdx + 1 : G.holeIdx, G.holeIdx);
   $('#hNext').onclick = () => { Snd.play('ui'); advance(); }; setTimeout(() => Snd.play('hapCheck'), 150);
-  $('#hTitle').onclick = () => { Snd.play('ui'); if (seasonLive()) openSeason(); else show('tour'); };
-  show('hole'); if (G.auto && !(G.debug.holdLot && nx.t === 'backlot')) setTimeout(advance, 20);
+  $('#hTitle').onclick = () => { Snd.play('ui'); if (G.net) { netLeave(); return; } if (seasonLive()) openSeason(); else show('tour'); };
+  show('hole'); if (G.net) netNextSoon(); if (G.auto && !(G.debug.holdLot && nx.t === 'backlot')) setTimeout(advance, 20);
 }
 function advance() {
   const nx = G.next || { t: 'hole' }; G.next = null;
@@ -1981,7 +1995,7 @@ function scoreTable(live) { const nine0 = CUP.n > 9 ? Math.floor(clamp(cupK(), 0
     const pocells = Array.from({ length: npo }, (_, k) => { let s = p.po[k]; if (s == null && live && G.po && G.po.round === k + 1 && G.po.alive.includes(r.i)) s = p.holed ? p.strokes : (p.strokes ? p.strokes + '*' : null); return `<td class="${s == null ? 'na' : ''}">${s == null ? '—' : esc(s)}</td>`; }).join('');
     const pens = p.pens.reduce((a, b) => a + (b || 0), 0) + (onHole ? p.penNow : 0), tot = regTotal(p) + (onHole && p.strokes && !p.scores[cupK()] ? p.strokes : 0);
     const thru = p.scores.length + (onHole && p.holed && p.scores[cupK()] == null ? 1 : 0), rel = regTotal(p) + (onHole && p.holed && p.scores[cupK()] == null ? p.strokes : 0) - parThru(thru);
-    return `<tr><td class="pos">${esc(r.pos || '')}</td><td><img class="pt" src="${SPR[p.name].src}" alt="">${esc(p.name)}<span class="tag ${p.human ? 'hum' : 'cpu'}">${p.human ? 'P' + p.num : 'CPU'}</span>${p.g && p.g.special ? `<span class="sstar${p.specialUsed ? ' used' : ''}" title="${esc(p.g.special.name)}: ${p.specialUsed ? 'used' : 'available'}" aria-label="Special ${p.specialUsed ? 'used' : 'available'}">★</span>` : ''}</td>${cells}${pocells}<td>${pens}</td><td>${tot}</td><td class="${rel < 0 ? 'under' : rel > 0 ? 'over' : ''}">${thru ? relTxt(rel) : '—'}</td></tr>`; }).join('');
+    return `<tr><td class="pos">${esc(r.pos || '')}</td><td><img class="pt" src="${SPR[p.name].src}" alt="">${esc(p.name)}<span class="tag ${p.human ? 'hum' : 'cpu'}">${tagOf(p)}</span>${p.g && p.g.special ? `<span class="sstar${p.specialUsed ? ' used' : ''}" title="${esc(p.g.special.name)}: ${p.specialUsed ? 'used' : 'available'}" aria-label="Special ${p.specialUsed ? 'used' : 'available'}">★</span>` : ''}</td>${cells}${pocells}<td>${pens}</td><td>${tot}</td><td class="${rel < 0 ? 'under' : rel > 0 ? 'over' : ''}">${thru ? relTxt(rel) : '—'}</td></tr>`; }).join('');
   return `<div class="scroll"><table class="sc${CUP.n > 3 ? ' nine' : ''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 function stampPassport() { // every human who finishes a round earns the course's stamp
@@ -1992,17 +2006,114 @@ function openPassport() { const B = store.get(TOUR.KEY, {}), L = Object.entries(
     ${n ? `<div id="stamps">${L.map(([id, s], i) => { const b = Object.values(s.best).sort((a, c) => a.rel / a.n - c.rel / c.n)[0]; return `<button data-i="${i}" title="Play ${esc(s.name)} again"><canvas></canvas><b>${esc(s.name)}</b><small>${b ? 'Best ' + b.s + ' (' + relTxt(b.rel) + '), ' + b.n + ' holes<br>' + esc(b.g) : ''}</small></button>`; }).join('')}</div>` : '<div class="plate box" style="margin-top:12px"><p style="margin:0">No stamps yet. Finish a round anywhere in the world to earn your first one.</p></div>'}`;
   $('#passBack').onclick = () => { Snd.play('back'); show('tour'); }; $('#passBody').querySelectorAll('#stamps button').forEach(b => { const [id, S] = L[+b.dataset.i]; TOUR.stamp(b.querySelector('canvas'), S, id); b.onclick = () => { Snd.play('hapSel'); show('tour'); tourAim(tourPinOf(id, S)); tourFly(); }; }); show('passport'); }
 function finalBoard() { const ST = stampPassport(), SE = seasonFinish();
-  store.del(TKEY); const win = G.players[G.winner], s = SPR[win.name], npo = win.po.length;
+  if (!G.net) store.del(TKEY); const win = G.players[G.winner], s = SPR[win.name], npo = win.po.length;
   $('#finalBody').innerHTML = `<div class="head"><h2>${esc(CUP.title)} · final</h2><span class="muted">${esc(CUP.club)}</span></div>
     <div class="plate box"><div class="champ"><div class="hp" style="width:152px;height:212px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#ffe28a,#f3a04a 60%,#c0602a);border:3px solid var(--gold);border-radius:6px">${MOOD[win.name] ? `<div class="mood big" role="img" aria-label="${esc(win.name)} celebrating"><i class="party" style="background-image:url(${moodSrc(win.name)})"></i></div>` : `<img src="${s.src}" alt="${esc(win.name)}" width="128" height="192" style="margin-bottom:8px;image-rendering:pixelated">`}</div>
-    <div><div class="px">${esc(win.name)} wins ${esc(CUP.win)}</div><div style="font-size:22px">${regTotal(win)} strokes · ${relTxt(regTotal(win) - parThru(CUP.n))}${npo ? ` · won in sudden death (${npo} playoff hole${npo > 1 ? 's' : ''})` : ''}</div><div class="muted" style="font-size:19px">${win.human ? 'Human player ' + win.num : 'CPU golfer'}</div></div></div>${scoreTable(false)}${G.players.length > 1 ? moodRow(standings().filter(q => !q.win).map((q, k, L) => [q.p.name, k === 0 && L.length > 1 ? 2 : 3])) : ''}</div>${ST ? `<div class="plate box stampRow"><canvas id="fStamp"></canvas><div><div class="px">${ST.isNew ? 'New passport stamp!' : ST.pb ? 'New personal best!' : 'Stamped again'}</div><div>${esc(ST.S.name)}</div><div class="muted">${ST.count} course${ST.count === 1 ? '' : 's'} played · ${esc(TOUR.rank(ST.count))}</div></div></div>` : ''}
+    <div><div class="px">${esc(win.name)} wins ${esc(CUP.win)}</div><div style="font-size:22px">${regTotal(win)} strokes · ${relTxt(regTotal(win) - parThru(CUP.n))}${npo ? ` · won in sudden death (${npo} playoff hole${npo > 1 ? 's' : ''})` : ''}</div><div class="muted" style="font-size:19px">${G.net ? { YOU: 'That\'s you!', CPU: 'CPU golfer' }[win.tag] || 'Playing online' : win.human ? 'Human player ' + win.num : 'CPU golfer'}</div></div></div>${scoreTable(false)}${G.players.length > 1 ? moodRow(standings().filter(q => !q.win).map((q, k, L) => [q.p.name, k === 0 && L.length > 1 ? 2 : 3])) : ''}</div>${ST ? `<div class="plate box stampRow"><canvas id="fStamp"></canvas><div><div class="px">${ST.isNew ? 'New passport stamp!' : ST.pb ? 'New personal best!' : 'Stamped again'}</div><div>${esc(ST.S.name)}</div><div class="muted">${ST.count} course${ST.count === 1 ? '' : 's'} played · ${esc(TOUR.rank(ST.count))}</div></div></div>` : ''}
     ${SE ? SE.html : ''}<div class="finalAura"><button class="btn alt" id="fCopy" data-t="${esc(win.name + ' won ' + CUP.win + ' at ' + CUP.club + ': ' + regTotal(win) + ' strokes (' + relTxt(regTotal(win) - parThru(CUP.n)) + ')' + (npo ? ' in sudden death' : '') + '. GOLFFELLAS · worldtour.victorianuestra.com')}">Copy result</button></div>
     <div class="foot"><button class="btn alt" id="fTitle">World map</button>${SE ? `<button class="btn big" id="fRe">${SE.done ? 'Crown the champion' : 'Season standings'}</button>` : '<button class="btn alt" id="fSetup">New setup</button><button class="btn big" id="fRe">Rematch</button>'}</div>`;
   $('#fRe').onclick = () => { Snd.play('ui'); if (SE) { openSeason(); return; } startTournament(G.players.map(p => ({ name: p.name, human: p.human, num: p.num }))); }; $('#fCopy').onclick = e => { const b = e.currentTarget, t = b.dataset.t; Snd.play('ui'); const ok = () => { b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Copy result'; }, 1600); }; try { navigator.clipboard.writeText(t).then(ok, () => { b.textContent = 'Copy failed'; }); } catch (err) { b.textContent = 'Copy failed'; } };
   if (!SE) $('#fSetup').onclick = () => { Snd.play('ui'); openSetup(); };
   $('#fTitle').onclick = () => { Snd.play('ui'); show('tour'); }; if (ST) { TOUR.stamp($('#fStamp'), ST.S, ST.id); if (!settings.reduce) $('#fStamp').classList.add('thunk'); }
-  show('final'); Snd.play('winner'); if (win.human) window.LIFE.party($('#finalBody .champ').parentNode, false);
+  if (G.net) netFinal(); show('final'); Snd.play('winner'); if (win.human) window.LIFE.party($('#finalBody .champ').parentNode, false);
 }
+
+/* ---------- PLAY ONLINE: everyone on their own phone (net.js is the wire) ----------
+   One phone owns each golfer. It works out the shot and writes it down; the others play the same shot back. When the ball stops, the owner's result is what counts,
+   and it carries the whole scorecard, so any phone can pick the round up from the last one. CPU golfers belong to the host's phone. */
+const NETV = 1, NSES = 'gwt:net', NETMAX = 8; let netLink = (/[?&]room=([A-Za-z0-9]{5})\b/.exec(location.search) || [])[1] || null, netUi = { at: 'home', msg: '', bad: false, busy: false }, netKeep; // netKeep: the course this phone had saved before joining
+if (netLink) try { history.replaceState(null, '', location.pathname); } catch (e) { }
+const netR = () => window.NET && window.NET.R, netSeat = k => { const q = netR() && netR().seats[k], g = ROSTER[k]; return q && g && q.name === g.name && typeof q.uid === 'string' ? q : null; }, netMine = q => !!q && q.uid === window.NET.uid, netHere = q => !!q && q.uid in netR().on;
+const netKeys = () => ROSTER.map((_, k) => k).filter(k => netSeat(k)), netMe = () => netKeys().find(k => netMine(netSeat(k)) && !netSeat(k).cpu), num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
+function netSig() { let a = 7; const add = v => { a = (Math.imul(a, 31) + Math.round(v * 4)) | 0; }; HOLES.slice(CUP.base, CUP.base + CUP.n).forEach(h => { [h.par, ...h.tee, ...h.pin, ...h.bounds].forEach(add); }); return a; }
+/* --- lobby --- */
+function openOnline() { netUi = { at: 'home', msg: '', bad: false, busy: false }; show('online'); $('#online').scrollTop = 0; scrollTo(0, 0); netDraw(); }
+function netSay(msg, bad) { Object.assign(netUi, { msg, bad: !!bad }); const m = $('#netMsg'); if (m) { m.textContent = msg; m.classList.toggle('bad', !!bad); } }
+const netWhy = e => ({ none: 'No game with that code. Check it with whoever started it.', code: 'The code is 5 letters and numbers.', course: 'This phone could not match the host\'s course. Ask them to pick another one.', off: 'Online play is not set up yet.', version: 'Your game is out of date. Close it, open it again, then join.', empty: 'That course would not load on this phone. Try again.' })[e.message] || 'Could not reach the online server. Check your signal and try again.';
+function netCfg() { const w = CUP.id === 'world', M = w && WM.M; return { v: NETV, cup: CUP.id, title: CUP.title, club: CUP.club, n: CUP.n, sig: netSig(), w: w ? { t: M.id[0], id: +M.id.slice(1), name: M.name, where: M.where, lat: M.lat, lon: M.lon, k: WM.k, span: WM.span, env: store.get(WENV, {})[M.id] || '' } : null }; }
+async function netRun(fn) { if (netUi.busy) return; netUi.busy = true; netDraw(); try { await fn(); } catch (e) { console.warn(e); if (window.NET.R && !window.NET.R.ready) window.NET.leave(); netUi.busy = false; netUi.at = window.NET.R ? 'lobby' : 'home'; netDraw(); netSay(netWhy(e), true); return; } netUi.busy = false; netDraw(); }
+function netHost() { show('online'); netUi = { at: 'home', msg: 'Opening a room…', bad: false, busy: false }; netRun(async () => { const R = await window.NET.create(netCfg()); netHook(R); window.NET.ready(true); netUi.at = 'lobby'; netUi.msg = ''; }); }
+function netJoin(code) { netUi.msg = 'Looking for the game…'; netUi.bad = false; netRun(async () => { const R = await window.NET.open(code); netHook(R); await netLoad(); window.NET.ready(true); netUi.at = 'lobby'; netUi.msg = ''; if (R.state === 'play') netState(); }); }
+function netHook(R) { R.cb = k => { if (k === 'gone') { const was = G.net; netExit(); if (!was || $('#game').classList.contains('on')) { openOnline(); netSay('The host closed the game.', true); } return; }
+    if (G.net) { if (k === 'turn') netFeed(); else if (k === 'seats' || k === 'on') netSeats(); else if (k === 'state' && R.state === 'lobby') { netStop(); netUi.at = 'lobby'; show('online'); netDraw(); } netBar(); return; }
+    if (k === 'cfg' && !R.isHost && R.ready) { netRun(async () => { window.NET.ready(false); await netLoad(); window.NET.ready(true); if (R.state === 'play') netState(); }); return; }
+    if (k === 'state' || k === 'cfg') netState(); if (!G.net) netDraw(); };
+  store.set(NSES, { code: R.code, at: Date.now() }); }
+/* the host's course on this phone: same map data, same scenery, and a check that the holes came out the same */
+const netLoad = async () => { const R = netR(); let c; do { c = R.cfg; await netCourse(); } while (c !== R.cfg); }; // the host may change it while we load
+async function netCourse() { const R = netR(), c = R.cfg, w = c.w; if (c.v !== NETV) throw new Error('version'); if (CUP.id === c.cup && netSig() === c.sig && (!w || WM.M.id === w.t + w.id && (R.isHost || R.env === w.env))) return;
+  if (c.cup !== 'world' || !w) { if (!HOME_CUPS.includes(c.cup)) throw new Error('course'); setCup(c.cup); if (netSig() !== c.sig) throw new Error('version'); return; }
+  if (!/^[NWR]$/.test(w.t) || !Number.isInteger(w.id)) throw new Error('course'); const ref = { t: w.t, id: w.id, name: String(w.name || ''), where: String(w.where || ''), lat: num(w.lat), lon: num(w.lon) }, env = window.ENV.K[w.env] ? w.env : ''; if (netKeep === undefined) netKeep = store.get(WKEY, null);
+  for (let k = 0; k < 2; k++) { if (WM && WM.M.id === ref.t + ref.id && !k) { worldSet(WM.M, num(w.k), w.span, env); } else { const M = await window.WORLD.load(ref, t => netSay(t)); netSay('Building the holes…'); await new Promise(r => setTimeout(r, 40)); if (!worldSet(M, num(w.k), w.span, env)) throw new Error('empty'); } setCup('world'); if (netSig() === c.sig) { R.env = w.env; return; } await window.WORLD.forget(ref); }
+  throw new Error('course'); }
+function netDraw() { const B_ = $('#netBody'); if (!B_ || !$('#online').classList.contains('on')) return; const R = netR(), msg = `<p id="netMsg" role="status" class="${netUi.bad ? 'bad' : ''}">${esc(netUi.msg)}</p>`, head = (t, b) => `<div class="head"><h2>${t}</h2><button class="btn alt" id="nBack">${b}</button></div>`, dis = netUi.busy ? ' disabled' : '';
+  if (netUi.at !== 'lobby' || !R) { const S = store.get(NSES, null), was = S && Date.now() - S.at < 864e5 && window.NET.clean(S.code), typed = $('#netIn') ? $('#netIn').value : '';
+    B_.innerHTML = `${head('Play online', 'Back')}<div class="plate box"><h3>Join a game</h3><label for="netIn" class="muted">Type the code your friend sent you</label><input id="netIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"${dis}><button class="btn big" id="nJoin" style="width:100%;margin-top:12px"${dis}>Join</button>${was ? `<button class="btn alt" id="nAgain" style="width:100%;margin-top:10px"${dis}>Back to game ${esc(was)}</button>` : ''}${msg}</div>
+      <div class="plate box" style="margin-top:12px"><h3>Start a game</h3><p style="margin:0 0 12px">Pick any course and you get a code to send your friends. Everyone plays on their own phone, up to ${NETMAX} golfers.</p><button class="btn big" id="nNew" style="width:100%"${dis}>Pick a course</button></div>`;
+    $('#netIn').value = typed; $('#netIn').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('#nJoin').click(); }; $('#nJoin').onclick = () => { Snd.play('ui'); netJoin($('#netIn').value); }; if (was) $('#nAgain').onclick = () => { Snd.play('ui'); netJoin(was); };
+    $('#nNew').onclick = () => { Snd.play('hapSel'); modeMap('net'); }; $('#nBack').onclick = () => { Snd.play('back'); openModes(); }; return; }
+  const me = netMe(), L = netKeys(), wait = Object.keys(R.on).filter(u => !R.on[u]).length, play = R.state === 'play', people = L.filter(k => !netSeat(k).cpu), hostK = L.find(k => netSeat(k).uid === R.host && !netSeat(k).cpu), hostN = hostK == null ? 'the host' : ROSTER[hostK].name, full = L.length >= NETMAX, open = k => { const q = netSeat(k); return play ? q && !q.cpu && !netHere(q) : !q && (me != null || !full); };
+  const spans = CUP.id === 'world' ? worldSpans(WM.count).map(([id, l]) => [id, l, id === WM.span]) : HOME_CUPS.map(id => [id, CUPS[id].pick, id === CUP.id]), why = me == null ? 'Pick your golfer first' : L.length < 2 ? 'Waiting for another golfer' : wait ? 'Waiting for a phone to load the course' : '';
+  B_.innerHTML = `${head(play ? 'Game in progress' : 'Your room', R.isHost ? 'Close room' : 'Leave')}<div class="plate box"><h3>Game code</h3><div class="netCode" role="img" aria-label="${R.code.split('').join(' ')}">${R.code.split('').map(c => `<b>${c}</b>`).join('')}</div><button class="btn alt" id="nShare" style="width:100%">Send the invite</button><p style="margin:12px 0 0">${esc(CUP.club)}<br><span class="muted">${CUP.n} holes</span></p>
+    ${R.isHost && !play ? `<div class="seaOpt" style="margin-top:8px">${spans.map(([id, l, on]) => `<button class="opt cupb" data-span="${id}" aria-pressed="${on}"${dis}><b>${esc(l)}</b></button>`).join('')}</div>` : ''}${msg}</div>
+    <div class="plate box" style="margin-top:12px"><h3>${me == null ? play ? 'Take over a golfer' : 'Pick your golfer' : 'Your golfer'}</h3><div class="seaCrew netPick">${ROSTER.map((g, k) => `<button data-k="${k}" aria-pressed="${k === me}"${k === me || open(k) && !dis ? '' : ' disabled'}><img src="${SPR[g.name].src}" alt=""><b>${esc(g.name)}</b></button>`).join('')}</div></div>
+    <div class="plate box" style="margin-top:12px"><h3>Playing: ${L.length} of ${NETMAX}</h3><ul class="netL">${L.map(k => { const q = netSeat(k); return `<li><img src="${SPR[q.name].src}" alt=""><span>${esc(q.name)}</span><span>${q.cpu ? R.isHost && !play ? `<button class="btn alt" data-drop="${k}">Remove CPU</button>` : '<span class="tag cpu">CPU</span>' : k === me ? '<span class="tag hum">You</span>' : R.isHost && !play && !netHere(q) ? `<button class="btn alt" data-drop="${k}">Remove</button>` : `<span class="tag cpu">${!netHere(q) ? 'No signal' : R.on[q.uid] ? 'Ready' : 'Loading'}</span>`}</span></li>`; }).join('') || '<li>Nobody yet</li>'}</ul>${R.isHost && !play ? `<button class="btn alt" id="nCpu" style="width:100%;margin-top:10px"${full || L.length >= ROSTER.length ? ' disabled' : ''}>Add a CPU golfer</button>` : ''}</div>
+    <div class="foot">${play ? `<button class="btn big" id="nWatch">${me == null ? 'Just watch' : 'Back to the round'}</button>` : R.isHost ? `<button class="btn big" id="nStart"${why || dis ? ' disabled' : ''}>${why || 'Tee off'}</button>` : `<p style="margin:0">Waiting for ${esc(hostN)} to tee off${people.length > 1 ? '' : '. Pick a golfer above'}</p>`}</div>`;
+  const fail = () => netSay('That did not go through. Try again.', true), S = window.NET.seat, on = (q, f) => { const b = $(q); if (b) b.onclick = f; };
+  on('#nBack', () => { Snd.play('back'); store.del(NSES); netExit(true); openOnline(); }); on('#nShare', netShare); on('#nWatch', () => { Snd.play('hapStart'); netBegin(); });
+  B_.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const k = +b.dataset.k, old = netMe(); if (k === old) return; Snd.play('hapSel'); try { await S(k, { uid: window.NET.uid, name: ROSTER[k].name, cpu: false }); if (old != null && !play) await S(old, null); if (play) netBegin(); } catch (e) { netSay(ROSTER[k].name + ' was just taken. Pick another golfer.', true); } });
+  B_.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { Snd.play('tick'); S(+b.dataset.drop, null).catch(fail); });
+  on('#nCpu', () => { const free = ROSTER.filter((_, k) => !netSeat(k)), g = drawOne(free); Snd.play('hapSel'); S(ROSTER.indexOf(g), { uid: window.NET.uid, name: g.name, cpu: true }).catch(fail); });
+  B_.querySelectorAll('[data-span]').forEach(b => b.onclick = () => { Snd.play('hapSel'); if (CUP.id === 'world') { worldSpan(b.dataset.span); setCup('world'); } else setCup(b.dataset.span); window.NET.setCfg(netCfg()).catch(fail); netDraw(); });
+  on('#nStart', e => { e.currentTarget.disabled = true; Snd.play('hapStart'); const ord = netKeys().sort(() => Math.random() - .5), w = randWinds().slice(CUP.base, CUP.base + CUP.n).map(q => [q.mph, +q.dir.toFixed(3)]); window.NET.start(Object.assign(netCfg(), { ord, winds: w })).catch(fail); }); }
+async function netShare(e) { const b = e.currentTarget, c = netR().code, url = location.origin + location.pathname + '?room=' + c, text = `Golf at ${CUP.club}. Game code ${c}`; Snd.play('ui'); if (navigator.share) try { await navigator.share({ title: 'GOLFFELLAS World Tour', text, url }); return; } catch (x) { if (x.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); b.textContent = 'Copied. Paste it in your chat'; } catch (x) { b.textContent = 'Tell them the code: ' + c; } }
+/* --- the round --- */
+function netState() { const R = netR(); if (!R || R.state !== 'play' || G.net || !R.ready) return; if (!Array.isArray(R.cfg.ord)) return; if (netMe() != null) netBegin(); else if ($('#online').classList.contains('on')) netDraw(); }
+function netBegin() { const R = netR(), ord = (R.cfg.ord || []).filter((k, i, a) => Number.isInteger(k) && ROSTER[k] && a.indexOf(k) === i).slice(0, NETMAX); if (!ord.length) return; G.auto = !!G.debug.netAuto; G.ff = false; $('#bFF').setAttribute('aria-pressed', false);
+  G.net = { starting: true, keys: ord, at: 0, shot: null, orig: store.get(NSES, {}).orig || {}, since: Date.now(), lost: {} }; let h = 0; startTournament(ord.map(k => ({ name: ROSTER[k].name, human: false, num: ++h }))); G.net.starting = false; $('#mPractice').hidden = true; netWho(); netAwake(); netBar(); if (R.log.some(q => q && q.t === 'end')) netSync(); }
+function netWinds() { const W_ = netR().cfg.winds || []; for (let i = 0; i < CUP.n; i++) { const w = W_[i] || []; G.winds[CUP.base + i] = { mph: clamp(num(w[0], 5), 0, 40), dir: num(w[1]) }; } }
+function netWho() { const N = G.net; G.players.forEach((p, i) => { const q = netSeat(N.keys[i]), me = netMine(q); p.human = me && !q.cpu; p.netCpu = me && !!q.cpu; p.tag = p.human ? 'YOU' : q && q.cpu ? 'CPU' : 'ONLINE'; }); }
+const netNext = () => netR().log[G.net.at], netWaits = p => !p.human && !p.netCpu || !!netNext();
+function netMyTurn() { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { } Snd.play('start'); }
+function netPush(d) { const N = G.net, R = netR(), k = N.keys[G.cur]; if (N.at !== R.log.length) { setTimeout(netSync, 0); return; } N.at++; window.NET.push(k, d).catch(e => { console.warn('turn refused', e); if (G.net === N) netSync(); }); } // refused: somebody else has this golfer now, so go back to what the room says
+function netFire(p, kind) { const N = G.net; if (N.shot) return N.shot.s; const s = resolveShot(p, kind, M.P, M.e, G.aim, false); netPush({ t: 'shot', c: p.club, l: p.low ? 1 : 0, a: G.aim, g: G.tgt, m: G.puttMax, P: M.P, E: M.e, x: p.armed ? 1 : 0, s }); return s; }
+function netShotOf(r) { const s = r.s || {}, o = s.putt ? { putt: true, yaw: num(s.yaw), v0: clamp(num(s.v0), 0, 60) } : { yaw: num(s.yaw), carry: clamp(num(s.carry, 1), .1, 500), T: clamp(num(s.T, 2), .3, 15), apex: clamp(num(s.apex, 1), .05, 200), curve: num(s.curve), keep: num(s.keep, .1), spin: clamp(num(s.spin), -1, 1), spinPow: num(s.spinPow) }; o.tag = /^(PURE|SLICE|HOOK|SHANK)$/.test(s.tag) ? s.tag : ''; o.special = SPECIAL[s.special] ? s.special : null; return o; }
+/* the next shot in the room's list, played through the same meter and swing a CPU golfer uses */
+function netFeed() { const N = G.net, p = curP(); if (!N || !p || G.phase !== 'aim' || N.shot) return; if (netSkip()) return; const R = netR(); while (netNext() && netNext().t === 'spin') N.at++; const r = netNext(); if (!r) return;
+  if (r.t !== 'shot' || r.i !== N.keys[G.cur]) { console.warn('out of step', r.t, r.i); netSync(); return; }
+  N.at++; N.shot = { s: netShotOf(r) }; p.human = false; p.armed = !!r.x; G.puttMax = clamp(num(r.m, G.puttMax), 1, 80); G.cpu = { net: true, wait: .2, club: clamp(Math.round(num(r.c)), 0, PT), low: !!r.l, yaw: num(r.a), tgt: num(r.g, 10), P: num(r.P), execP: clamp(num(r.P), 0, 1), execE: clamp(num(r.E), -.94, 1), voiced: true }; syncControls(); netBar(); }
+function netSpin(dir) { if (!G.net.shot) netPush({ t: 'spin', d: dir, at: ball.t }); }
+function netStep(dt) { G.acc = (G.acc || 0) + dt; const h = 1 / 120; while (G.acc >= h) { G.acc -= h; if (G.net.shot && !ball.spin) { const r = netNext(); if (r && r.t === 'spin' && ball.t >= num(r.at) - 1e-6) { G.net.at++; applySpin(r.d < 0 ? -1 : 1); } } stepBall(ball, h, COURSE, ballEvent); if (ball.mode === 'rest' || ball.mode === 'cup' || ball.t > 40) { G.acc = 0; break; } } } // whole steps only, so every phone rolls the same ball
+function netHold() { const N = G.net; if (!N.shot) return false; while (netNext() && netNext().t === 'spin') N.at++; const r = netNext(); if (r) return false; return !netMine(netSeat(N.keys[G.cur])); }
+function netRest() { const N = G.net, r = N.shot && netNext(); if (r && r.t === 'end') { ball.x = num(r.x, ball.x); ball.y = num(r.y, ball.y); ball.mode = r.m === 'cup' ? 'cup' : 'rest'; } }
+function netSnap() { return { h: cupK(), po: G.po, o: G.order, p: G.players.map(p => [p.scores, p.pens, p.po, p.strokes, p.penNow, p.holed ? 1 : 0, p.teed ? 1 : 0, +p.x.toFixed(3), +p.y.toFixed(3), p.lie, p.specialUsed ? 1 : 0]) }; }
+function netCard(s) { const n = G.players.length, ints = (a, m) => Array.isArray(a) ? a.slice(0, m).map(v => clamp(Math.round(num(v)), 0, 99)) : [], who = a => (Array.isArray(a) ? a : []).filter((i, k, L) => Number.isInteger(i) && i >= 0 && i < n && L.indexOf(i) === k); if (!s || !Array.isArray(s.p) || s.p.length !== n || !Number.isInteger(s.h) || s.h < 0 || s.h >= CUP.n) return false;
+  s.p.forEach((q, i) => { const p = G.players[i]; if (!Array.isArray(q)) return; Object.assign(p, { scores: ints(q[0], CUP.n), pens: ints(q[1], CUP.n), po: ints(q[2], 40), strokes: clamp(Math.round(num(q[3])), 0, 99), penNow: clamp(Math.round(num(q[4])), 0, 99), holed: !!q[5], teed: !!q[6], x: num(q[7]), y: num(q[8]), lie: SURF[q[9]] ? q[9] : T.ROUGH, specialUsed: !!q[10], armed: false }); });
+  const o = who(s.o); if (o.length) G.order = o; G.po = s.po && who(s.po.alive).length ? { round: Math.max(1, Math.round(num(s.po.round, 1))), alive: who(s.po.alive), out: (Array.isArray(s.po.out) ? s.po.out : []).filter(q => q && Number.isInteger(q.i) && q.i >= 0 && q.i < n).map(q => ({ i: q.i, r: num(q.r) })) } : null; return true; }
+function netSettled() { const N = G.net, own = !N.shot || !netNext(); N.shot = null; if (own) { const d = { t: 'end', x: ball.x, y: ball.y, m: ball.mode === 'cup' ? 'cup' : 'rest', s: netSnap() }; netCard(d.s); netPush(d); } else { const r = netNext(); N.at++; if (r.t !== 'end' || r.s && r.s.h !== cupK() || !netCard(r.s)) setTimeout(netSync, 0); } }
+/* fallen behind (screen was off, or just joined): go straight to the last finished shot */
+const netEnds = () => netR().log.reduce((a, q, i) => q && q.t === 'end' && i >= G.net.at ? a.concat(i) : a, []);
+function netSkip() { const N = G.net; if (N.starting || N.shot) return false; netWho(); const E = netEnds(); if (E.length < 3) return false; netSync(); return true; }
+function netSync() { const N = G.net, R = netR(); if (!N || !R) return; let e = -1; R.log.forEach((q, i) => { if (q && q.t === 'end') e = i; }); N.shot = null; G.cpu = null; settledId = shotId; $('#bSkip').hidden = true; clearInterval(N.tick); const s = e >= 0 && R.log[e].s; N.at = e + 1;
+  const h0 = G.holeIdx, r0 = G.po ? G.po.round : 0; if (e < 0) { N.starting = true; startTournament(G.players.map(p => ({ name: p.name, human: false, num: p.num }))); N.starting = false; netWho(); return; } if (!netCard(s)) return; netWho(); G.holeIdx = CUP.base + s.h; G.winner = -1; G.next = null; if (G.holeIdx !== h0 || r0 !== (G.po ? G.po.round : 0) || !COURSE) COURSE = buildCourse(G.holeIdx);
+  if (!$('#game').classList.contains('on')) show('game'); layout(); G.cur = -1; G.relief = G.banner = G.react = G.pendingReact = null; G.phase = 'pre'; nextTurn(); if (curP()) aimCamTarget(true); syncControls(); netBar(); }
+function netSeats() { const N = G.net, R = netR(), p = curP(); if (!N.shot) { const was = p && p.tag; netWho(); if (p && G.phase === 'aim' && p.tag !== was) { G.cpu = null; nextTurn(); } } if (R.isHost) netGive(); }
+/* a golfer whose phone is gone: the host can hand the shots to the CPU, and gives the golfer back when the phone returns */
+function netTake(k) { const N = G.net, q = netSeat(k); if (!q || q.cpu || netHere(q)) return; N.orig[k] = q.uid; store.set(NSES, Object.assign(store.get(NSES, {}), { orig: N.orig })); window.NET.seat(k, { uid: window.NET.uid, name: q.name, cpu: true }).catch(() => { }); }
+function netGive() { const N = G.net, R = netR(); for (const k in N.orig) { if (!(N.orig[k] in R.on) || !netSeat(k)) continue; if (N.keys[G.cur] === +k && ['power', 'return', 'swing', 'flight', 'result'].includes(G.phase)) continue; const u = N.orig[k]; delete N.orig[k]; store.set(NSES, Object.assign(store.get(NSES, {}), { orig: N.orig })); window.NET.seat(+k, { uid: u, name: ROSTER[k].name, cpu: false }).catch(() => { }); } }
+function netBar() { let b = $('#netBar'); const N = G.net, R = netR(); if (!N || !R) { if (b) b.hidden = true; return; } if (!b) { b = document.createElement('div'); b.id = 'netBar'; b.setAttribute('role', 'status'); $('#stage').appendChild(b); }
+  let t = '', act = null; const p = curP(), k = N.keys[G.cur], q = p && netSeat(k), idle = p && (G.phase === 'aim' && !G.cpu && netWaits(p) || G.phase === 'flight' && netHold() && (ball.mode === 'rest' || ball.mode === 'cup'));
+  if (!R.conn) t = 'No signal. Reconnecting…'; else if (idle && q) { const gone = !netHere(q); if (!gone) N.lost[k] = 0; else if (!N.lost[k]) N.lost[k] = Date.now(); if (gone && Date.now() - N.lost[k] > 6000) { t = (q.cpu ? 'The host' : p.name) + ' lost signal'; if (R.isHost && !q.cpu) act = k; } else if (!q.cpu && G.phase === 'aim' && Date.now() - N.since > 4000) t = p.name + ' is lining it up'; } if (!idle) N.since = Date.now();
+  const key = t + '|' + act; if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = `<span>${esc(t)}</span>${act != null ? '<button class="btn">Let the CPU play</button>' : ''}`; if (act != null) b.querySelector('button').onclick = () => { Snd.play('ui'); netTake(act); }; } b.hidden = !t; }
+setInterval(() => { if (!G.net) return; if (netR() && netR().isHost) netGive(); netBar(); }, 700);
+let netLock = null; async function netAwake() { try { if (G.net && navigator.wakeLock && document.visibilityState === 'visible') netLock = await navigator.wakeLock.request('screen'); } catch (e) { } } document.addEventListener('visibilitychange', netAwake); // waiting on friends shouldn't put the phone to sleep
+function netNextSoon() { const N = G.net, b = $('#hNext'), t0 = b.textContent; let n = 12; clearInterval(N.tick); const go = () => { b.textContent = `${t0} (${n})`; }; go(); N.tick = setInterval(() => { if (G.net !== N || !b.isConnected || !$('#hole').classList.contains('on')) { clearInterval(N.tick); return; } if (--n <= 0) { clearInterval(N.tick); advance(); } else go(); }, 1000); }
+function netFinal() { const R = netR(), re = $('#fRe'), su = $('#fSetup'); if (su) su.remove(); $('#fTitle').textContent = 'Leave game'; $('#fTitle').onclick = () => { Snd.play('ui'); netLeave(true); }; if (R && R.isHost) { re.textContent = 'Play again'; re.onclick = () => { Snd.play('ui'); re.disabled = true; window.NET.again().catch(() => { re.disabled = false; }); }; } else { re.textContent = 'Waiting for the host'; re.disabled = true; } }
+function netStop() { const N = G.net; if (!N) return; clearInterval(N.tick); $('#mPractice').hidden = false; G.net = null; G.phase = 'idle'; G.cpu = null; G.players = []; G.cur = -1; G.auto = false; closeOv(); netBar(); try { if (netLock) netLock.release(); } catch (e) { } netLock = null; }
+function netExit(close) { netStop(); if (window.NET) window.NET.leave(close); if (netKeep !== undefined) { const K = netKeep; netKeep = undefined; setCup('nine'); if (K) store.set(WKEY, K); else store.del(WKEY); delete CUPS.world; WM = null; } }
+function netLeave(done) { if (done) store.del(NSES); netExit(done && netR() && netR().isHost); openOnline(); }
+
 
 /* ---------- practice ---------- */
 function calibrate() { // ?calibrate: Pablo on The Wash tee with Lil Jesse, a cart, a tee block and the ball lined up at one depth
@@ -2302,7 +2413,7 @@ function drawCallout() {
 function spinPower(p) { const c = p.club, k = shotKind(p), base = U * (k === 'chip' ? 2.6 : [1.6, 2.2, 3, 3.4][c] || 0); return base * (c === WG || k === 'chip' ? .7 + p.g.shortGame * .05 : 1); }
 function applySpin(dir) { // dir: -1 backspin, +1 topspin; once per shot, while airborne
   const p = curP(); if (!p || G.phase !== 'flight' || ball.mode !== 'air' || ball.spin || ball.putt) return false;
-  ball.spin = dir; ball.spinPow = spinPower(p); Snd.play('tick'); banner(dir < 0 ? 'BACKSPIN' : 'TOPSPIN', null, .8, '#7dd8ff'); fx('breeze', ball.x, ball.y, ball.z, { scale: .35, add: true }); return true;
+  ball.spin = dir; ball.spinPow = spinPower(p); if (G.net) netSpin(dir); Snd.play('tick'); banner(dir < 0 ? 'BACKSPIN' : 'TOPSPIN', null, .8, '#7dd8ff'); fx('breeze', ball.x, ball.y, ball.z, { scale: .35, add: true }); return true;
 }
 
 /* ---------- RING SHOT: fly the ball through every ring and hole out; medals by strokes ---------- */
@@ -2529,10 +2640,10 @@ function update(dt) {
     G.flightT += sdt; if (G.cpuSpin && G.flightT > G.cpuSpin.at) { applySpin(G.cpuSpin.dir); G.cpuSpin = null; }
     if (G.spTrail && ball.mode !== 'rest' && ball.mode !== 'cup' && Math.random() < .8) emit(ball.x, ball.y, ball.z, (Math.random() - .5) * .6, (Math.random() - .5) * .6, Math.random() * .8, .6, .12, Math.random() < .6 ? G.spTrail : '#ffffff', 0);
     if (G.pureTrail && ball.mode === 'air' && Math.random() < .7) emit(ball.x, ball.y, ball.z, (Math.random() - .5) * .8, (Math.random() - .5) * .8, (Math.random() - .5) * .8, .5, .1, Math.random() < .5 ? '#ffe680' : '#ffffff', 0);
-    let acc = sdt; while (acc > 1e-6) { const h = Math.min(acc, 1 / 120), pv = [ball.x, ball.y, ball.z]; stepBall(ball, h, COURSE, ballEvent); if (G.ring && ball.mode === 'air') ringCross(pv, ball); acc -= h; if (advIs('kill')) { killStep(h); continue; } if (ball.mode === 'rest' || ball.mode === 'cup' || ball.t > 40) break; }
+    if (G.net) netStep(sdt); let acc = G.net ? 0 : sdt; while (acc > 1e-6) { const h = Math.min(acc, 1 / 120), pv = [ball.x, ball.y, ball.z]; stepBall(ball, h, COURSE, ballEvent); if (G.ring && ball.mode === 'air') ringCross(pv, ball); acc -= h; if (advIs('kill')) { killStep(h); continue; } if (ball.mode === 'rest' || ball.mode === 'cup' || ball.t > 40) break; }
     if (ball.t > 40) ball.mode = 'rest';
     if (G.follow && G.flightT > .35) { const F = norm(Math.sin(G.shotYaw), Math.cos(G.shotYaw)); const gb = gz(ball.x, ball.y); if (!G.landed && G.flightT > .8 && ball.z - gb < .25) G.landed = true; const bk = G.landed ? 12 : 22; Object.assign(camT, { x: ball.x - F[0] * bk, y: ball.y - F[1] * bk, z: gb + (G.landed ? 4.9 : 7.3) + Math.max(0, ball.z - gb) * .55, yaw: G.shotYaw, pitch: (G.landed ? 19 : 16) * DEG, f: FOCAL }); }
-    if ((ball.mode === 'rest' || ball.mode === 'cup') && !(advIs('kill') && killMoving() && ball.t < 40)) { settleT += sdt; if (settleT > .45) { settleT = 0; G.phase = 'result'; G.resT = 0; settle(); lookAtResult(); } }
+    if ((ball.mode === 'rest' || ball.mode === 'cup') && !(advIs('kill') && killMoving() && ball.t < 40) && !(G.net && netHold())) { settleT += sdt; if (settleT > .45) { settleT = 0; G.phase = 'result'; G.resT = 0; settle(); lookAtResult(); } }
   } else if (G.phase === 'result') { G.resT += sdt; const need = Math.max(G.banner ? Math.min(G.banner.life - G.banner.t, 2.2) + .3 : .6, G.react ? G.react.life - G.react.t : 0); if (G.resT > need) { G.banner = null; G.phase = 'pre'; nextTurn(); } }
   const k = 1 - Math.exp(-dt * fast * (G.phase === 'aim' ? 14 : G.phase === 'flight' ? 3 : 4));
   cam.x = lerp(cam.x, camT.x, k); cam.y = lerp(cam.y, camT.y, k); cam.z = lerp(cam.z, camT.z, k); cam.pitch = lerp(cam.pitch, camT.pitch, k); cam.f = lerp(cam.f || FOCAL, camT.f || FOCAL, k); cam.yaw += angDiff(camT.yaw - cam.yaw) * k;
@@ -2605,7 +2716,7 @@ function wipe(col = '#17121f', dur = 320) { if (settings.reduce || RM) return; l
   const step = now => { const t = Math.min(1, (now - t0) / dur), q = Math.floor(t * 10) / 10; x.clearRect(0, 0, w, h); x.fillStyle = col;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const th = BAYER4[(i & 3) + (j & 3) * 4] / 16 * .45 + ((w - i) / w + j / h) / 2 * .55; if (th > q) x.fillRect(i, j, 1, 1); }
     if (t < 1) c._raf = requestAnimationFrame(step); else c.style.display = 'none'; }; c._raf = requestAnimationFrame(step); }
-function show(id) { if (id === 'tour' && !$('#tour').classList.contains('on')) setTimeout(tourEnter, 0); const prev = document.querySelector('.screen.on'); if (prev && prev.id !== id) { wipe(); if (id !== 'game') Snd.play('swoosh'); } setTimeout(liveAudio, 0); if (prev && prev.id !== id && id !== 'game') Snd.play('swoosh');
+function show(id) { if (G.net && ['title', 'modes', 'tour', 'setup', 'season', 'rings', 'passport'].includes(id)) netExit(); if (id === 'tour' && !$('#tour').classList.contains('on')) setTimeout(tourEnter, 0); const prev = document.querySelector('.screen.on'); if (prev && prev.id !== id) { wipe(); if (id !== 'game') Snd.play('swoosh'); } setTimeout(liveAudio, 0); if (prev && prev.id !== id && id !== 'game') Snd.play('swoosh');
   Snd.setSong(id === 'game' ? 'course' : 'title'); Snd.setEnv(id === 'game' ? 'course' : id === 'title' ? 'title' : null); document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('.ov').forEach(o => o.classList.remove('on')); paused = false; if (id === 'game') layout(); }
 let setupH = 1, setupC = 3; // default field: you + 3 CPU golfers
 function openSetup() { show('setup'); renderSetup(); syncAura(); }
@@ -2704,7 +2815,7 @@ function updatePhud() {
   else { const h = hole(), p = curP(), w = wind(); html = `<div><b>${G.po ? 'SUDDEN DEATH ' + G.po.round : 'HOLE ' + h.n + ' · ' + esc(h.name)}</b><br>Par ${h.par} · ${Math.round(toYd(Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1])))} yd</div>`;
     if (p && G.phase !== 'flyover') { const kind = shotKind(p), putt = kind === 'putt', d = pinDistP(p), fr = frontDist(p, Math.atan2(h.pin[0] - p.x, h.pin[1] - p.y), d), rel = ((w.dir - cam.yaw) * 180 / Math.PI + 720) % 360, arrow = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][Math.round(rel / 45) % 8];
       html += `<div class="r"><b>PIN ${fmtDist(d, putt)}</b><br>${fr != null ? 'Front ' + Math.round(toYd(fr)) + ' yd' : ''} · Wind ${w.mph} ${arrow}</div>`;
-      html += `<div>${esc(p.name)} <span class="tag ${p.human ? 'hum' : 'cpu'}">${G.practice ? 'PRACTICE' : p.human ? 'P' + p.num : 'CPU'}</span><br>${CLUBS[p.club].id} ${putt ? 'putt' : kind === 'chip' ? 'chip' : 'full'}${p.low && !putt ? ' low' : ''} · ${putt ? fmtDist(G.tgt, true) : Math.round(toYd(G.tgt)) + ' yd'}</div>`;
+      html += `<div>${esc(p.name)} <span class="tag ${p.human ? 'hum' : 'cpu'}">${G.practice ? 'PRACTICE' : tagOf(p)}</span><br>${CLUBS[p.club].id} ${putt ? 'putt' : kind === 'chip' ? 'chip' : 'full'}${p.low && !putt ? ' low' : ''} · ${putt ? fmtDist(G.tgt, true) : Math.round(toYd(G.tgt)) + ' yd'}</div>`;
       let er = ''; if (!putt && ['aim', 'power', 'return'].includes(G.phase)) { const e = estimate(); er = `Carry ${Math.round(toYd(e.carry))} · Roll ${Math.round(toYd(e.roll))}${e.banked ? ' · bank' : ''}`; } else if (putt) er = 'Max ' + Math.round(toFt(G.puttMax)) + ' ft';
       html += `<div class="r">Lie: ${lieName(p.lie).toLowerCase()}<br>${er}</div>`;
       if (p.g.special) html += `<div class="full" style="color:${p.specialUsed ? '#8a7a96' : SPECIAL[p.g.special.id].col}">★ ${esc(p.g.special.name)} · ${p.specialUsed ? 'used this round' : p.armed ? '<b>ARMED</b>' : specialBlock(p) ? 'not for this shot' : 'ready'}</div>`;
@@ -2732,7 +2843,7 @@ const ITEMS = {
   mystery: { name: 'Mystery capsules', label: 'MYSTERY', img: 'capsules-and-empty-bag', col: '#ff8ad8' }
 };
 const IIMG = {}; ['joint', 'joint-lit', 'joint-smoke', 'bud', 'capsule-bag', 'capsules-and-empty-bag', 'lot-items'].forEach(n => { const i = new Image(); i.src = 'sprites/items/' + n + '.png'; IIMG[n] = i; });
-const itemsOn = () => settings.optItems !== false;
+const itemsOn = () => settings.optItems !== false && !G.net;
 const LOT_ITEM_COL = { joint: 0, bud: 1, focus: 2, mystery: 3, can: 4, canOpen: 5 };
 function lotItems() { // two on the walking route, two on side routes worth a detour; plus three beer cans
   const kinds = ['joint', 'bud', 'focus', 'mystery'].sort(() => Math.random() - .5), spots = [[470, 296], [780, 288], [214, 168], [880, 384]];
@@ -2790,7 +2901,7 @@ function toggleSpecial() {
 }
 function toggleLow() { const p = curP(); if (!p || !p.human || G.phase !== 'aim' || p.club === PT) return; p.low = !p.low; G.tgt = Math.min(G.tgt, carryMax(p)); EST = null; syncControls(); Snd.play('tick'); }
 function openScore() { if (G.mode === 'adv') { $('#scTitle').textContent = CUP.title + (CUP.n > 1 ? ' · hole ' + (cupK() + 1) + ' of ' + CUP.n : ''); $('#scBody').innerHTML = (advIs('kill') ? '<ul class="advr">' + G.players.map((p, i) => { const q = G.adv.h.st[i]; return `<li><b>${esc(p.name)}</b> ${q.out ? 'out' : ['heading for the far marker', 'on the way back', 'poison'][q.stage]}</li>`; }).join('') + '</ul>' : advTable()) + '<ul class="advr muted">' + ADV.GAMES[G.adv.id].rules.map(r => `<li>${esc(r)}</li>`).join('') + '</ul>'; $('#ovScore').classList.add('on'); paused = true; return; } $('#scTitle').textContent = G.po ? 'Scorecard · sudden death ' + G.po.round : 'Scorecard · hole ' + (cupK() + 1) + ' of ' + CUP.n; $('#scBody').innerHTML = scoreTable(true) + '<p class="muted" style="font-size:17px">* strokes so far on this hole. <span class="penNote">Pen = penalty strokes.</span> ± is against par for completed holes.</p>'; $('#ovScore').classList.add('on'); paused = true; }
-function openMenu(fromTitle) { const t = fromTitle === true; $('#ovMenu').classList.toggle('fromTitle', t); $('#menuH').textContent = t ? 'Options' : 'Paused'; $('#mResume').firstChild.textContent = t ? 'Done' : 'Resume'; $('#mQuit').firstChild.textContent = G.mode === 'adv' ? 'Quit game' : G.mode === 'dash' ? 'Quit race' : G.mode === 'rings' || G.practice ? 'Quit' : 'Save & quit';
+function openMenu(fromTitle) { const t = fromTitle === true; $('#ovMenu').classList.toggle('fromTitle', t); $('#menuH').textContent = t ? 'Options' : 'Paused'; $('#mResume').firstChild.textContent = t ? 'Done' : 'Resume'; $('#mQuit').firstChild.textContent = G.net ? 'Leave game' : G.mode === 'adv' ? 'Quit game' : G.mode === 'dash' ? 'Quit race' : G.mode === 'rings' || G.practice ? 'Quit' : 'Save & quit';
   syncToggles(); syncAura(); syncLiveUi(); refreshPrompts(); $('#ovMenu').classList.add('on'); paused = true; if (!t) Snd.play('pop'); }
 function closeOv() { const was = ['#ovMenu', '#ovScore', '#ovResume'].some(s => $(s).classList.contains('on')); ['#ovMenu', '#ovScore', '#ovResume'].forEach(s => $(s).classList.remove('on')); paused = false; if (was) Snd.play('back');
   if ($('#title').classList.contains('on')) { const b = $('#optBtn'); if (b && document.body.dataset.input !== 'touch') b.focus({ preventScroll: true }); } }
@@ -2910,7 +3021,8 @@ function bind() { bindOpts(); syncAura();
   $('#hMinus').onclick = st(() => setupH = Math.max(1, setupH - 1)); $('#hPlus').onclick = st(() => { setupH = Math.min(ROSTER.length, setupH + 1); if (setupH + setupC > ROSTER.length) setupC = ROSTER.length - setupH; });
   $('#cMinus').onclick = st(() => setupC = Math.max(0, setupC - 1)); $('#cPlus').onclick = st(() => setupC = Math.min(ROSTER.length - setupH, setupC + 1));
   $('#setupBack').onclick = () => { Snd.play('back'); show('tour'); };
-  $('#startBtn').onclick = () => { Snd.play('hapStart'); liveRefresh(false); openModes(); };
+  $('#startBtn').onclick = () => { Snd.play('hapStart'); liveRefresh(false); if (netLink) { const c = netLink; netLink = null; openOnline(); netJoin(c); } else openModes(); };
+  $('#netBtn').hidden = !window.NET || !window.NET.on; $('#netBtn').onclick = () => { Snd.play('hapSel'); openOnline(); };
   $('#modesBack').onclick = () => { Snd.play('back'); show('title'); };
   $('#pracBtn').onclick = () => { Snd.play('hapSel'); modeMap('prac'); }; pracGo = () => { pracSelect = true; dashSelect = false; setupH = 1; setupC = 0; openSelect(); }; $('#setupGo').onclick = () => { Snd.play('ui'); openSelect(); };
   $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || c.classList.contains('taken')) return; focusName = c.dataset.n; Snd.play('tick'); renderSelect(); document.querySelector(`.card[data-n="${CSS.escape(focusName)}"]`)?.focus(); });
@@ -2925,7 +3037,7 @@ function bind() { bindOpts(); syncAura();
   $('#bMenu').onclick = openMenu; $('#bScore').onclick = openScore; $('#scClose').onclick = closeOv; $('#mResume').onclick = closeOv;
   $('#bFF').onclick = () => { G.ff = !G.ff; $('#bFF').setAttribute('aria-pressed', G.ff); };
   $('#mPractice').onclick = startPractice; $('#mExitPr').onclick = exitPractice; $('#bReset').onclick = () => { if (G.practice) practiceReset(); else if (G.ring) { Snd.play('ui'); startRingShot(G.ring.hi); } };
-  $('#mQuit').onclick = () => { if (G.mode === 'dash') dashExit(); if (G.mode === 'adv') { advExit(); closeOv(); openAdv(); return; } if (G.ring) { G.ring = null; G.mode = null; $('#bReset').hidden = true; } if (G.practice) exitPractice(); if (BL.on) { BL.on = false; document.body.classList.remove('walking'); $('#walk').hidden = true; hideDlg(); Snd.ambStop(); } show('tour'); };
+  $('#mQuit').onclick = () => { if (G.net) { closeOv(); netLeave(); return; } if (G.mode === 'dash') dashExit(); if (G.mode === 'adv') { advExit(); closeOv(); openAdv(); return; } if (G.ring) { G.ring = null; G.mode = null; $('#bReset').hidden = true; } if (G.practice) exitPractice(); if (BL.on) { BL.on = false; document.body.classList.remove('walking'); $('#walk').hidden = true; hideDlg(); Snd.ambStop(); } show('tour'); };
   let down = null;
   cvs.addEventListener('pointerdown', e => { if (BL.on) { BL.joyStart = [e.clientX, e.clientY]; BL.joy = { x: 0, y: 0 }; cvs.setPointerCapture(e.pointerId); return; } const r = cvs.getBoundingClientRect(); down = { x: e.clientX, y: e.clientY, aim: G.aim, tgt: G.tgt, moved: false, sx: (e.clientX - r.left) / r.width * W, sy: (e.clientY - r.top) / r.height * H, sc: W / r.width }; cvs.setPointerCapture(e.pointerId); });
   cvs.addEventListener('pointermove', e => { if (G.phase === 'flight') return; if (BL.on) { if (BL.joyStart) { const dx = e.clientX - BL.joyStart[0], dy = e.clientY - BL.joyStart[1], m = Math.hypot(dx, dy); BL.joy = m < 8 ? { x: 0, y: 0 } : { x: dx / Math.max(m, 40), y: dy / Math.max(m, 40) }; } return; } const p = curP(); if (!down || !p || !p.human || G.phase !== 'aim') return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 7) down.moved = true;
@@ -2986,7 +3098,7 @@ function bind() { bindOpts(); syncAura();
     let done = false; const tap = e => { if (done) return; done = true; if (e) { e.preventDefault(); e.stopImmediatePropagation(); } removeEventListener('keydown', key, true); clearInterval(pad); Snd.init(); Snd.trackSync(); Snd.play('hapStart'); go(); }, key = e => { if (!e.repeat && !/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) tap(e); }, pad = setInterval(() => { if ([...(navigator.getGamepads ? navigator.getGamepads() : [])].some(p => p && p.buttons.some(b => b.pressed))) tap(); }, 80);
     L.addEventListener('click', tap); addEventListener('keydown', key, true); } } setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
     requestAnimationFrame(t => { last = t; tick(t); });
-    window.__cpo = { startAdv, openAdv, advSetup, advExit, PPL, get camFrame() { return frame; }, RIG, solveFrame, get G() { return G; }, get hole() { return hole(); }, typeAt, defaultSetup, frameFor, aimCamTarget, curP, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
+    window.__cpo = { openOnline, netJoin, netHost, netFeed, setCup, startAdv, openAdv, advSetup, advExit, PPL, get camFrame() { return frame; }, RIG, solveFrame, get G() { return G; }, get hole() { return hole(); }, typeAt, defaultSetup, frameFor, aimCamTarget, curP, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
       swingProbe: () => { const p = curP(); return { launched: M.launched, animT: M.launchAnimT, cue: M.cue, frame: REAR[p.name].frames[rearFrame(p)].pose, phase: G.phase }; },
       camCheck: () => { const p = curP(), F = [Math.sin(G.aim), Math.cos(G.aim)]; return { lie: SURF[p.lie].name, pin: +pinDistP(p).toFixed(1), camToTarget: +Math.hypot(cam.x - camT.x, cam.y - camT.y, cam.z - camT.z).toFixed(2), camBehindBall: +(((p.x - cam.x) * F[0] + (p.y - cam.y) * F[1])).toFixed(1), ballScreenY: (() => { basis(); const q = projG(p.x, p.y); return q ? +(q.y / H).toFixed(2) : null; })() }; },
@@ -3328,7 +3440,7 @@ function dashDrawCart(r, p, inCart) { const c = r.cart; if (p.z < 5.5 && G.phase
     if (a) { const k = a.s * SEATED.heightM / SD.ch, w = Math.round(SD.cw * k), h = Math.round(SD.ch * k); if (h >= 3) figDraw(SD.img, v * SD.cw, 0, SD.cw, SD.ch, Math.round(a.x - w / 2), Math.round(a.y - h), w, h); } }
   drawCart3D({ x: c.x, y: c.y, yaw: c.yaw, v: 0 }, p); ctx.globalAlpha = 1; if (c.turbo > 0 || c.boosting) dashFlames(r, c);
   const roof = proj(c.x, c.y, gz(c.x, c.y) + CART.h + .25); if (!roof) return; const s = Math.max(3, Math.round(roof.s * .32));
-  ctx.fillStyle = '#17121f'; ctx.fillRect(Math.round(roof.x) - 1, Math.round(roof.y) - s * 2, 2, s * 2); ctx.fillStyle = r.col; ctx.fillRect(Math.round(roof.x) + 1, Math.round(roof.y) - s * 2, s * 2, s); // team pennant
+  flagOn(Math.round(roof.x), Math.round(roof.y + s * .6), Math.round(s * 2.6), Math.max(6, Math.round(s * 2.1)), r.col, true, (Math.sin(c.yaw) * B.r[0] + Math.cos(c.yaw) * B.r[1]) > .1, Math.max(1, Math.round(s * .16)), r.i); // team flag: the racer's colour with a checkered edge, streaming behind the cart
   if (inCart && !(SEATED && SEATED.golfers[r.p.name])) { const W_ = LOTSPR && LOTSPR.walk[r.p.name]; if (W_ && W_.img) { const seat = proj(c.x, c.y, gz(c.x, c.y) + CART.seat - .2); if (!seat) return; const k = seat.s / 26.1, cw = W_.cw, ch = W_.ch, f = 3;
       const sh = Math.round(ch * .58); figDraw(W_.img, f * cw, 3 * ch, cw, sh, Math.round(seat.x - W_.pivot[0] * k), Math.round(seat.y - W_.sit[f].pelvis[1] * k), Math.round(cw * k), Math.round(sh * k)); } }
   if (c.turbo > 0 && Math.random() < .7) emit(c.x - Math.sin(c.yaw) * 1.3, c.y - Math.cos(c.yaw) * 1.3, gz(c.x, c.y) + .3, (Math.random() - .5), (Math.random() - .5), .3, .35, .1, Math.random() < .5 ? '#7ae06a' : '#ffffff', 0);
@@ -3345,11 +3457,17 @@ function dashDrawGolfer(r, p) { const W_ = LOTSPR && LOTSPR.walk[r.p.name];
 function dashDrawBall(r, b, p) { const air = b.z != null && b.z - gz(b.x, b.y) > .05, q = air ? proj(b.x, b.y, b.z) : p; if (!q) return; const d = Math.max(2, Math.round(BALL_D * q.s)), x = Math.round(q.x - d / 2), y = Math.round(q.y - d);
   if (!air) { ctx.fillStyle = 'rgba(40,10,30,.5)'; ctx.fillRect(x, Math.round(p.y) - 1, d, 1); } ctx.fillStyle = r.col; ctx.fillRect(x, y, d, d); ctx.fillStyle = '#fff'; if (d >= 3) ctx.fillRect(x, y, 1, 1);
   if (!air && p.z > 12) { const by = Math.round(p.y) - 9 - (Math.floor(performance.now() / 300) % 2); ctx.fillStyle = '#17121f'; ctx.fillRect(Math.round(p.x) - 3, by - 1, 7, 5); ctx.fillStyle = r.col; ctx.fillRect(Math.round(p.x) - 2, by, 5, 2); ctx.fillRect(Math.round(p.x) - 1, by + 2, 3, 1); ctx.fillRect(Math.round(p.x), by + 3, 1, 1); } }
-function dashDrawBox(b, p) { const s = Math.max(4, Math.round(.95 * p.s)), bob = Math.round(Math.sin(b.t * 3 + b.ph) * s * .12), x = Math.round(p.x - s / 2), y = Math.round(p.y - s * 1.35 - bob), spin = (b.t * 1.6 + b.ph) % 1, w = Math.max(2, Math.round(s * (.55 + .45 * Math.abs(Math.cos(spin * Math.PI)))));
-  ctx.fillStyle = 'rgba(40,10,30,.35)'; ctx.fillRect(Math.round(p.x - s * .45), Math.round(p.y) - 1, Math.round(s * .9), 2);
-  const hue = Math.floor(b.t * 4 + b.ph * 3) % 4, cols = ['#ff4a3a', '#3fa0ff', '#ffd23f', '#7ae06a'], cx = Math.round(p.x - w / 2);
-  ctx.fillStyle = '#17121f'; ctx.fillRect(cx - 1, y - 1, w + 2, s + 2); ctx.fillStyle = cols[hue]; ctx.fillRect(cx, y, w, s); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(cx, y, w, Math.max(1, Math.round(s * .18)));
-  if (s >= 8 && w > s * .6) { ctx.fillStyle = '#fff'; const u = Math.max(1, Math.round(s / 8)), qx = Math.round(p.x) - u, qy = y + Math.round(s * .2); ctx.fillRect(qx - u, qy, u * 3, u); ctx.fillRect(qx + u * 2, qy + u, u, u); ctx.fillRect(qx + u, qy + u * 2, u, u); ctx.fillRect(qx, qy + u * 3, u, u); ctx.fillRect(qx, qy + u * 5, u, u); } }
+/* Power-up crates in the menu style: blue panel, light double border, gold question mark. Each size is drawn once, then the two faces you can see turn like a real cube. */
+const BOXF = new Map(), BOXQ = ['.####.', '##..##', '....##', '...##.', '..##..', '......', '..##..'];
+function boxFace(s, dark) { const key = s * 2 + (dark ? 1 : 0); let c = BOXF.get(key); if (c) return c; if (BOXF.size > 160) BOXF.clear(); let x; [c, x] = cv(s, s); const u = Math.max(1, Math.round(s / 18)), k = dark ? .66 : 1, col = h => { x.fillStyle = `rgb(${hex(h).map(v => Math.round(v * k)).join()})`; }, box = (m, h) => { col(h); x.fillRect(m, m, s - m * 2, s - m * 2); };
+  box(0, '#17121f'); box(u, '#4fb0ff'); if (s >= 14) { box(u * 2, '#d8f1ff'); box(u * 3, '#0a1a3a'); } const m = s >= 14 ? u * 3 : u * 2, n = s - m * 2; for (let y = 0; y < n; y++) { const t = y / n; col(t < .5 ? '#2f7ad8' : t < .8 ? '#1f5cb4' : '#164488'); x.fillRect(m, m + y, n, 1); } if (s >= 14) { col('#6cc0ff'); x.fillRect(m, m, n, u); }
+  if (s >= 24) { for (const [a, b] of [[m + u, m + u * 2], [s - m - u * 2, m + u * 2], [m + u, s - m - u * 2], [s - m - u * 2, s - m - u * 2]]) { col('#ffce3a'); x.fillRect(a, b, u, u); } }
+  const q = Math.max(1, Math.floor(n * .74 / 7)), qx = Math.round((s - q * 6) / 2), qy = Math.round((s - q * 7) / 2), put = (dx, dy, f) => { for (let b = 0; b < 7; b++) for (let a = 0; a < 6; a++) if (BOXQ[b][a] === '#') { col(typeof f === 'string' ? f : f(b)); x.fillRect(qx + a * q + dx, qy + b * q + dy, q, q); } };
+  if (n >= 7) { if (s >= 14) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) put(a * Math.max(1, q >> 1), b * Math.max(1, q >> 1), '#17121f'); put(0, 0, b => b < 2 ? '#fff0a0' : b < 5 ? '#ffce3a' : '#f0930f'); } else { col('#ffce3a'); x.fillRect(s >> 1, m, 1, Math.max(1, n)); }
+  x.clearRect(0, 0, u, u); x.clearRect(s - u, 0, u, u); x.clearRect(0, s - u, u, u); x.clearRect(s - u, s - u, u, u); BOXF.set(key, c); return c; }
+function dashDrawBox(b, p) { const s = Math.max(5, Math.round(1.05 * p.s)), bob = Math.round(Math.sin(b.t * 3 + b.ph) * s * .12), y = Math.round(p.y - s * 1.3 - bob), a = settings.reduce ? .32 : Math.floor(((b.t * .9 + b.ph) % 1.5708) * 14) / 14, w1 = Math.round(s * Math.cos(a)), w2 = Math.round(s * Math.sin(a)), x = Math.round(p.x - (w1 + w2) / 2);
+  ctx.fillStyle = 'rgba(20,10,40,.32)'; ctx.fillRect(Math.round(p.x - s * .55), Math.round(p.y) - 1, Math.round(s * 1.1), Math.max(2, Math.round(s * .1)));
+  if (w1 > 1) ctx.drawImage(boxFace(s, a > .8), x, y, w1, s); if (w2 > 1) ctx.drawImage(boxFace(s, a <= .8), x + w1, y, w2, s); }
 
 /* ---------- HUD + controls ---------- */
 const dashHold = { gas: false, brake: false, l: false, r: false, hb: false, boost: false }, padDash = { gas: false, brake: false, hb: false, steer: 0, boost: false }, dashTouch = { on: false, id: null, steer: 0, x: 0, y: 0 };
@@ -3359,7 +3477,7 @@ function dashHud() { if (!DASH.on) return; ctx.save(); ctx.setTransform(1, 0, 0,
   // minimap with every golfer, ball and item box
   try { const C = COURSE, pt = isPort(), M_ = pt ? { mm: C.mm, mw: C.mmW, mh: C.mmH } : C.mmBig, mw = M_.mw, mh = M_.mh, mx = W - 6 - mw, my = pt ? (() => { const st = $('#stage').getBoundingClientRect(), ur = $('#hud .ur').getBoundingClientRect(), u = st.width / W; return Math.round((Math.max(ur.bottom, st.top + 110) - st.top) / u) + 6; })() : OY + 56, sc = mw / C.mb.w; if (G.phase !== 'aim' || pinFar()) {
       ctx.setTransform(1, 0, 0, 1, 0, 0); plate(mx - 2, my - 2, mw + 4, mh + 4); ctx.drawImage(M_.mm, mx, my); const P2 = (x, y) => [Math.round(mx + (x - C.mb.x0) * sc), Math.round(my + mh - (y - C.mb.y0) * sc)];
-      for (const b of DASH.boxes) if (b.gone <= 0) { const [a, c] = P2(b.x, b.y); ctx.fillStyle = '#fff'; ctx.fillRect(a - 1, c - 1, 2, 2); }
+      for (const b of DASH.boxes) if (b.gone <= 0) { const [a, c] = P2(b.x, b.y); ctx.fillStyle = '#17121f'; ctx.fillRect(a - 2, c - 2, 4, 4); ctx.fillStyle = '#ffce3a'; ctx.fillRect(a - 1, c - 1, 2, 2); }
       const pin = hole().pin, [px, py] = P2(pin[0], pin[1]); ctx.fillStyle = '#ff3a1a'; ctx.fillRect(px, py - 4, 1, 4); ctx.fillRect(px + 1, py - 4, 2, 2);
       for (const r of DASH.racers) { const [bx, by] = P2(r.p.x, r.p.y); ctx.fillStyle = r.col; if (r.finish == null) ctx.fillRect(bx - 1, by - 1, 2, 2);
         const at = r.st === 'drive' || r.st === 'enter' ? r.cart : r.st === 'walk' || r.st === 'exit' ? r.pos : null; if (at) { const [cx, cy] = P2(at.x, at.y); ctx.fillStyle = '#17121f'; ctx.fillRect(cx - 2, cy - 2, 5, 5); ctx.fillStyle = r.col; ctx.fillRect(cx - 1, cy - 1, 3, 3); } } } } catch (e) { }
