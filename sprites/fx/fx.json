@@ -1,0 +1,87 @@
+{
+ "source": "pixelfx by Patch and Hugo Duprez, MIT (github.com/patch-gg/pixelfx). Grid sheets: 8 columns, row-major.",
+ "fx": {
+  "pfxSplash": {
+   "w": 126,
+   "h": 91,
+   "px": 66,
+   "py": 78,
+   "frames": 36,
+   "ms": 67,
+   "loop": false,
+   "file": "sprites/fx/splash.webp"
+  },
+  "fireA": {
+   "w": 180,
+   "h": 190,
+   "px": 93,
+   "py": 57,
+   "frames": 29,
+   "ms": 100,
+   "loop": false,
+   "file": "sprites/fx/firework-a.webp"
+  },
+  "fireB": {
+   "w": 254,
+   "h": 288,
+   "px": 122,
+   "py": 279,
+   "frames": 37,
+   "ms": 100,
+   "loop": false,
+   "file": "sprites/fx/firework-b.webp"
+  },
+  "confetti": {
+   "w": 160,
+   "h": 85,
+   "px": 78,
+   "py": 80,
+   "frames": 50,
+   "ms": 67,
+   "loop": false,
+   "file": "sprites/fx/confetti.webp"
+  },
+  "count": {
+   "w": 127,
+   "h": 127,
+   "px": 64,
+   "py": 64,
+   "frames": 46,
+   "ms": 67,
+   "loop": false,
+   "file": "sprites/fx/countdown.webp"
+  },
+  "bird": {
+   "w": 48,
+   "h": 37,
+   "px": 34,
+   "py": 17,
+   "frames": 24,
+   "ms": 100,
+   "loop": true,
+   "file": "sprites/fx/bird.webp"
+  },
+  "aurora": {
+   "w": 320,
+   "h": 130,
+   "px": 160,
+   "py": 180,
+   "frames": 40,
+   "ms": 300,
+   "loop": true,
+   "file": "sprites/fx/aurora.webp"
+  }
+ },
+ "bits": {
+  "petal": {
+   "s": 11,
+   "n": 14,
+   "file": "sprites/fx/petals.webp"
+  },
+  "leaf": {
+   "s": 13,
+   "n": 14,
+   "file": "sprites/fx/leaves.webp"
+  }
+ }
+}

@@ -24,6 +24,8 @@ Plain HTML, CSS and JavaScript. No build step.
 - `data/vista.js` (Rancho Vista) is built by `tools/import_vista.py`.
 - `tour.js` holds the map, the famous stops and the passport.
 
+- `life.js` draws birds, petals, leaves, fireflies, northern lights, the Cart Dash countdown and the win fireworks, with art packed from pixelfx by `tools/make_pixelfx.py`.
+
 Keep the OpenStreetMap credit in the search box, round setup and pause menu.
 
 ## Run it locally

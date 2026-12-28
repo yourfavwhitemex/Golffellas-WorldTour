@@ -315,7 +315,7 @@ function openSeason() { const S = seasonGet(); show('season'); $('#season').scro
   $('#sBack').onclick = () => { Snd.play('back'); seasonGo = null; show('tour'); }; if (!done) $('#sFly').onclick = () => { Snd.play('ui'); seasonFly(); };
   if ($('#sSwap')) $('#sSwap').onclick = async () => { Snd.play('hapSel'); const L = (await seasonStops()).filter(p => !S.ev.some(v => v.name === p.name)), p = L[Math.floor(Math.random() * L.length)]; if (!p) return; Object.assign(S.ev[S.k], { name: p.name, where: p.where, lat: p.lat, lon: p.lon }); store.set(SN.KEY, S); openSeason(); };
   $('#sNew').onclick = e => { const b = e.currentTarget; if (!done && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to end it'; return; } Snd.play('ui'); if (seasonSave(S)) store.del(TKEY); store.del(SN.KEY); seasonNew = null; openSeason(); };
-  if (done) Snd.play('winner'); }
+  if (done) { Snd.play('winner'); window.LIFE.party($('#seasonBody .champ').parentNode, true); } }
 function seasonSetup() { const N = seasonNew || (seasonNew = { humans: ['Big Jesse'], len: 6, holes: 3 }), H = store.get(SN.HALL, []), opt = (k, v, a, b) => `<button class="opt cupb" data-k="${k}" data-v="${v}" aria-pressed="${N[k] === v}"><b>${a}</b><small>${b}</small></button>`;
   $('#seasonBody').innerHTML = `<div class="head"><h2>New season</h2><button class="btn alt" id="sBack">World map</button></div>
     <div class="plate box"><p style="margin:0 0 12px">Tour the world chasing points against the whole crew. You play each stop in a small group while the rest of the field posts scores. Majors pay double and the final pays triple.</p>
@@ -963,6 +963,9 @@ function liveNight(V, hz) { // the night layer with holes cut where the beams la
       for (const [k, lift] of steps) { const pts = poolPoly(L, L.r * k); if (!pts) continue; x.fillStyle = `rgba(0,0,0,${(lift * on).toFixed(3)})`; fillPoly(x, pts); if (k === .55) pools.push(pts); } } }
   ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(LT.cv, 0, 0); ctx.globalCompositeOperation = 'source-over';
   if (pools.length) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,248,225,${(.22 * on).toFixed(3)})`; for (const p of pools) fillPoly(ctx, p); ctx.globalCompositeOperation = 'source-over'; } }
+let lifeT = 0;
+function lifeAir() { const now = performance.now(), dt = Math.min(.05, (now - lifeT) / 1000); lifeT = now; if (paused) return; const h = hole(), V = liveOn() ? LIVE.V : { night: 0, rain: 0, snow: 0 }, w = G.winds[G.holeIdx] || { mph: 0, dir: 0 }; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  window.LIFE.air(ctx, { W, H, dt, hz: clamp(LIVE.hz || 90, 30, H), env: h.env, night: V.night, wet: Math.max(V.rain, V.snow), tempF: liveOn() ? LIVE.tempF : null, month: (new Date().getMonth() + (h.env && h.env.lat < 0 ? 6 : 0)) % 12, wind: clamp(w.mph / 20, 0, 1) * Math.sin(w.dir - cam.yaw), reduce: settings.reduce, still: G.mode === 'dash' }); ctx.restore(); }
 function liveGolfer(p) { // bring the golfer back up out of the night: bright in a light pool, a rim of moonlight outside it
   if (!liveOn() || LIVE.V.night < .3 || !p || !p.feet || !['aim', 'power', 'return', 'swing', 'flight', 'handoff'].includes(G.phase)) return;
   const inPool = COURSE.lights && COURSE.lights.some(L => Math.hypot(L.px - p.feet.x, L.py - p.feet.y) < L.r * .9); ctx.save(); ctx.globalAlpha = LIVE.V.night * (inPool ? .82 : .35); drawGolfer(true); ctx.restore(); }
@@ -1055,7 +1058,7 @@ function drawShadow(x, y, h, hw) {
 const halfOf = im => { const [c, x] = cv(Math.max(1, im.width >> 1), Math.max(1, im.height >> 1)); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c; };
 function bill(img, p, hYd, wYd) { const hp = hYd * p.s, wp = wYd ? wYd * p.s : img.width * hp / img.height; if (hp < 1.5) return; while (img.height > hp * SS * 1.7 && img.height > 6 && !(img instanceof Image)) img = img._half || (img._half = halfOf(img)); ctx.drawImage(img, Math.round(p.x - wp / 2), Math.round(p.y - hp), Math.max(1, Math.round(wp)), Math.round(hp)); }
 function drawWorld() {
-  const hz = renderGround(); LIVE.hz = hz; drawSky(hz);
+  const hz = renderGround(); LIVE.hz = hz; drawSky(hz); if (liveOn()) window.LIFE.sky(ctx, { W, hz, t: performance.now() / 1000, night: LIVE.V.night, cloud: Math.max(LIVE.V.cloud, LIVE.V.rain, LIVE.V.snow), lat: CUP.loc && CUP.loc.lat, yaw: cam.yaw });
   ctx.drawImage(gcan, 0, 0);
   if (hz > -40) { const g = ctx.createLinearGradient(0, Math.max(hz, 0), 0, hz + 50); const lv = liveOn(), hzc = lv && LIVE.V.night > .5 ? '70,66,130' : lv && LIVE.V.gold < .35 ? '214,226,232' : hole().golden || lv ? '255,170,110' : '255,190,140'; g.addColorStop(0, `rgba(${hzc},.55)`); g.addColorStop(1, `rgba(${hzc},0)`); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, hz), W, 52); }
   ctx.fillStyle = hole().golden ? 'rgba(60,15,45,.38)' : 'rgba(70,20,50,.32)';
@@ -1894,7 +1897,7 @@ function finalBoard() { const ST = stampPassport(), SE = seasonFinish();
   $('#fRe').onclick = () => { Snd.play('ui'); if (SE) { openSeason(); return; } startTournament(G.players.map(p => ({ name: p.name, human: p.human, num: p.num }))); }; $('#fCopy').onclick = e => { const b = e.currentTarget, t = b.dataset.t; Snd.play('ui'); const ok = () => { b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Copy result'; }, 1600); }; try { navigator.clipboard.writeText(t).then(ok, () => { b.textContent = 'Copy failed'; }); } catch (err) { b.textContent = 'Copy failed'; } };
   if (!SE) $('#fSetup').onclick = () => { Snd.play('ui'); openSetup(); };
   $('#fTitle').onclick = () => { Snd.play('ui'); show('tour'); }; if (ST) { TOUR.stamp($('#fStamp'), ST.S, ST.id); if (!settings.reduce) $('#fStamp').classList.add('thunk'); }
-  show('final'); Snd.play('winner');
+  show('final'); Snd.play('winner'); if (win.human) window.LIFE.party($('#finalBody .champ').parentNode, false);
 }
 
 /* ---------- practice ---------- */
@@ -2043,6 +2046,7 @@ let VFX = {};
 async function loadVfx() {
   try { const j = await fetch('vfx/vfx.json').then(r => r.json());
     await Promise.all(Object.entries(j.fx).map(([k, f]) => new Promise(res => { const img = new Image(); img.onload = () => { VFX[k] = Object.assign({ img }, f); res(); }; img.onerror = res; img.src = 'vfx/' + f.file; })));
+    const L = await window.LIFE.ready; if (L) for (const k of ['pfxSplash', 'fireA', 'fireB']) { const f = L.fx[k], img = new Image(); img.onload = () => { VFX[k] = Object.assign({ img }, f); }; img.src = f.file; }
   } catch (e) { console.warn('effects pack missing', e); }
 }
 const FX = [], PARTS = []; for (let i = 0; i < 360; i++) PARTS.push({ on: false }); let partHead = 0;
@@ -2053,14 +2057,14 @@ function burst(x, y, z, n, colors, speed, up, size, life, grav) {
     emit(x, y, z + .05, Math.cos(a) * s, Math.sin(a) * s, up * (.5 + Math.random() * .7), life * (.6 + Math.random() * .6), size * (.6 + Math.random() * .8), colors[i % colors.length], grav); }
 }
 function updateFx(dt) {
-  for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], v = VFX[f.key]; f.t += dt; const fr = Math.floor(f.t * 1000 / v.ms); if (f.life != null ? f.t > f.life : (!v.loop && fr >= v.frames)) FX.splice(i, 1); }
+  for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], v = VFX[f.key]; if (!v) { FX.splice(i, 1); continue; } f.t += dt; const fr = Math.floor(f.t * 1000 / v.ms); if (f.life != null ? f.t > f.life : (!v.loop && fr >= v.frames)) FX.splice(i, 1); }
   for (const p of PARTS) { if (!p.on) continue; p.life -= dt; if (p.life <= 0) { p.on = false; continue; } p.vz -= p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     const g = gz(p.x, p.y); if (p.z < g) { p.z = g; p.vz *= -.25; p.vx *= .6; p.vy *= .6; } }
 }
 function drawFx() {
   for (const p of PARTS) { if (!p.on) continue; const q = proj(p.x, p.y, p.z); if (!q) continue; const s = clamp(p.size * q.s, 1, 4); ctx.globalAlpha = clamp(p.life / p.max * 1.6, 0, 1); ctx.fillStyle = p.color; ctx.fillRect(Math.round(q.x - s / 2), Math.round(q.y - s / 2), Math.ceil(s), Math.ceil(s)); }
   ctx.globalAlpha = 1;
-  for (const f of FX) { const v = VFX[f.key], q = f.screen ? f.screen : proj(f.x, f.y, f.z); if (!q) continue;
+  for (const f of FX) { if (f.t < 0 || !VFX[f.key]) continue; const v = VFX[f.key], q = f.screen ? f.screen : proj(f.x, f.y, f.z); if (!q) continue;
     const fr = v.loop ? Math.floor(f.t * 1000 / v.ms) % v.frames : Math.min(v.frames - 1, Math.floor(f.t * 1000 / v.ms)), sx = (fr % 8) * v.w, sy = Math.floor(fr / 8) * v.h;
     const k = (f.screen ? 1 : clamp(q.s / 14, .3, 1.1)) * f.scale; if (f.add) ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(v.img, sx, sy, v.w, v.h, Math.round(q.x - v.px * k), Math.round(q.y - v.py * k), Math.round(v.w * k), Math.round(v.h * k)); ctx.globalCompositeOperation = 'source-over'; }
@@ -2134,7 +2138,7 @@ function landFx(e, b) {
   try { skLand(e, b); } catch (e2) { }
   if (b.soft && !b.touched && e !== 'splash' && DASH.on) { b.touched = true; DASH.touch = { x: b.x, y: b.y, t: performance.now() }; }
   const t = typeAt(b.x, b.y), z = gz(b.x, b.y), c = DIRT[t] || DIRT[T.DESERT];
-  if (e === 'splash') { burst(b.x, b.y, z, 30, ['#ffffff', '#bfe8f4', '#5fb4d8'], 2.6, 7, .11, .9); burst(b.x, b.y, z, 14, ['#e8fbff', '#8fd0e8'], 5, 2.5, .08, .6); }
+  if (e === 'splash') { fx('pfxSplash', b.x, b.y, z, { scale: 1.1 }); burst(b.x, b.y, z, 14, ['#ffffff', '#bfe8f4', '#5fb4d8'], 2.6, 7, .11, .9); burst(b.x, b.y, z, 14, ['#e8fbff', '#8fd0e8'], 5, 2.5, .08, .6); }
   else if (e === 'sand') { fx('pebble2', b.x, b.y, z, { scale: .8 }); burst(b.x, b.y, z, 24, c, 3, 5, .12, .9); }
   else if (e === 'path') { fx('spark', b.x, b.y, z + .2, { add: true, scale: .5 }); burst(b.x, b.y, z, 12, c, 4, 4, .08, .5); }
   else if (e === 'bank') { fx('spark2', b.x, b.y, z, { add: true, scale: .55 }); burst(b.x, b.y, z, 18, DIRT[T.PATH], 5, 5, .08, .6); }
@@ -2142,7 +2146,7 @@ function landFx(e, b) {
   else if (e === 'backspin' || e === 'topspin') { fx('breeze', b.x, b.y, z + .3, { scale: .4, add: true }); }
   else if (e === 'cactus') fx('dizzy', b.x, b.y, z + 1.5, { life: 1.2 });
 }
-function cupFx(p, good) { try { skCup(good); } catch (e) { } const pin = hole().pin, z = gz(pin[0], pin[1]); fx('sparkle', pin[0], pin[1], z + .4, { add: true, life: 1.2 }); burst(pin[0], pin[1], z, 16, ['#ffe680', '#ffffff', '#ff8a3d'], 1.5, 6, .08, 1);
+function cupFx(p, good) { if (!settings.reduce && (p.strokes === 1 || p.strokes <= hole().par - 2)) { const q = hole().pin, w = gz(q[0], q[1]), n = p.strokes === 1 ? 6 : 3; for (let i = 0; i < n; i++) FX.push({ key: i % 2 ? 'fireB' : 'fireA', x: q[0] + Math.cos(i * 2.4) * (3 + i), y: q[1] + 5 + i, z: w + (i % 2 ? 0 : 5), t: -i * .45, scale: .9, add: false, life: null }); } try { skCup(good); } catch (e) { } const pin = hole().pin, z = gz(pin[0], pin[1]); fx('sparkle', pin[0], pin[1], z + .4, { add: true, life: 1.2 }); burst(pin[0], pin[1], z, 16, ['#ffe680', '#ffffff', '#ff8a3d'], 1.5, 6, .08, 1);
   if (good) { fx('levelup', pin[0], pin[1], z, { add: true, scale: .9 }); burst(pin[0], pin[1], z + .5, 40, ['#ff4a3a', '#ffd23f', '#4fd04a', '#3fa0ff', '#ff8ad8'], 3, 8, .1, 1.8, 6); } }
 function drawSpinPrompt() {
   const p = curP(); if (!p || !p.human || G.auto || G.phase !== 'flight' || ball.mode !== 'air' || ball.putt) return;
@@ -2314,7 +2318,7 @@ function draw() {
   drawRings(); if (G.calib) drawCalibration(); drawFx(); if (G.flash > 0) { ctx.fillStyle = `rgba(255,250,230,${G.flash})`; ctx.fillRect(0, 0, W, H); }
   if (G.range && p && p.name === 'Pablo' && G.phase === 'aim') drawRangefinder(p);
   try { drawItemFx(); } catch (e) { }
-  try { liveGrade(); liveGolfer(p); if (liveOn() && LIVE.V.night > .35 && p && G.phase !== 'flyover' && G.phase !== 'pre') { if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p); } } catch (e) { console.warn(e); }
+  try { liveGrade(); lifeAir(); liveGolfer(p); if (liveOn() && LIVE.V.night > .35 && p && G.phase !== 'flyover' && G.phase !== 'pre') { if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p); } } catch (e) { console.warn(e); }
   ppGrade(); if (G.tagAt) pinTag(G.tagAt[0], G.tagAt[1]);
   ctx.setTransform(1, 0, 0, 1, 0, OY); drawHUD(); drawReact(); drawSpecialPlate(); drawCallout(); drawSpinPrompt(); updateHud();
   if (G.mode === 'dash') try { dashSpeedLines(); dashHud(); } catch (e) { console.warn(e); }
@@ -2746,7 +2750,7 @@ function bind() { bindOpts(); syncAura();
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
       swingProbe: () => { const p = curP(); return { launched: M.launched, animT: M.launchAnimT, cue: M.cue, frame: REAR[p.name].frames[rearFrame(p)].pose, phase: G.phase }; },
       camCheck: () => { const p = curP(), F = [Math.sin(G.aim), Math.cos(G.aim)]; return { lie: SURF[p.lie].name, pin: +pinDistP(p).toFixed(1), camToTarget: +Math.hypot(cam.x - camT.x, cam.y - camT.y, cam.z - camT.z).toFixed(2), camBehindBall: +(((p.x - cam.x) * F[0] + (p.y - cam.y) * F[1])).toFixed(1), ballScreenY: (() => { basis(); const q = projG(p.x, p.y); return q ? +(q.y / H).toFixed(2) : null; })() }; },
-      get Gtgt() { return G.tgt; }, stepBallPub: (b, dt) => stepBall(b, dt, COURSE, null), buildRings, startRingShot, applySpin, spinPower, zoneW, shotParams, meterSpec, SPECIAL, specialBlock, toggleSpecial, estimate: () => estimate(), wind: () => wind(), get EST() { return EST; }, set EST(v) { EST = v; }, get VFX() { return VFX; }, startHoleAt: i => { G.holeIdx = i; startHole(); }, gz: (x, y) => gz(x, y), BL, startBacklot, openLot, settings, G, M, ball, curP, press, CLUBS, HOLES, ROSTER, T, SURF, buildCourse, newBall, launchBall, runBall, resolveShot, carryMax, shotKind, typeAtC, reliefSpot, planCPU, newPlayer, startTournament, store, TKEY, openSeason, seasonGet,
+      get Gtgt() { return G.tgt; }, stepBallPub: (b, dt) => stepBall(b, dt, COURSE, null), buildRings, startRingShot, applySpin, spinPower, zoneW, shotParams, meterSpec, SPECIAL, specialBlock, toggleSpecial, estimate: () => estimate(), wind: () => wind(), get EST() { return EST; }, set EST(v) { EST = v; }, get VFX() { return VFX; }, startHoleAt: i => { G.holeIdx = i; startHole(); }, gz: (x, y) => gz(x, y), BL, startBacklot, openLot, settings, G, M, ball, curP, press, CLUBS, HOLES, ROSTER, T, SURF, buildCourse, newBall, launchBall, runBall, resolveShot, carryMax, shotKind, typeAtC, reliefSpot, planCPU, newPlayer, startTournament, store, TKEY, LIVE, cupFx, landFx, FX, openSeason, seasonGet,
       placeAt: (x, y) => { const p = curP(); p.x = x; p.y = y; p.lie = typeAt(x, y); p.teed = true; G.phase = 'pre'; G.react = null; G.pendingReact = null; nextTurn(); aimCamTarget(true); return SURF[p.lie].name; },
       calibrate, MPF: () => MPF, MPR: () => MPR, scaleInfo: () => ROSTER.map(g => ({ name: g.name, Hm: +SPR[g.name].Hm.toFixed(3), visPx: SPR[g.name].vis.h })), CART, pinFar, frame: () => frame, cam,
       setCourse: i => { G.holeIdx = i; COURSE = buildCourse(i); return COURSE; }, get COURSE() { return COURSE; }, expStrokes, wind, defaultSetup, PENALTY, isPressure, setWind: (i, w) => { G.winds[i] = w; } };
@@ -2825,7 +2829,7 @@ function dashStartHole() {
   show('game'); document.body.classList.add('dash'); document.body.classList.remove('walking'); $('#walk').hidden = true; $('#dashHud').hidden = false; layout();
   const me = DASH.racers[G.cur]; defaultSetup(me.p); frameFor(me.p); aimCamTarget(); Object.assign(cam, camT);
   G.phase = 'dwait'; syncControls(); dashSyncCtl(); Snd.play('start');
-  banner('CART DASH · ' + h.name, (DASH.mode === 'cup' ? 'HOLE ' + (DASH.hi + 1) + ' OF ' + DASH.holes.length + ' · ' : '') + 'PAR ' + h.par + ' · +30s PER STROKE', 2.4, '#ffd23f');
+  banner(isPort() ? 'CART DASH' : 'CART DASH · ' + h.name, (DASH.mode === 'cup' ? 'HOLE ' + (DASH.hi + 1) + ' OF ' + DASH.holes.length + ' · ' : '') + 'PAR ' + h.par + ' · +30s PER STROKE', isPort() ? 1 : 2.4, '#ffd23f');
 }
 function dashBoxSpots(h) { // meters. Some on the direct route, some on side routes that make you choose
   const ydp = (a) => a.map(([x, y]) => [x * U, y * U]);
@@ -2840,7 +2844,7 @@ const NO_CART = t => t === T.GREEN || t === T.FRINGE;
 function dashUpdate(dt) { // returns true when this frame belongs to the race (not the player's shot pipeline)
   if (!DASH.on) return false;
   if (DASH.count > 0) { const c0 = Math.ceil(DASH.count); DASH.count -= dt; const c1 = Math.ceil(DASH.count); if (c1 !== c0) Snd.play(c1 > 0 ? 'dcount' : 'dgo');
-    if (DASH.count <= 0) { DASH.count = 0; const me = DASH.racers[G.cur]; if (me && me.human) { G.phase = 'aim'; me.st = 'shot'; syncControls(); } else G.phase = 'dash'; banner('GO!', null, .8, '#7ae06a'); }
+    if (DASH.count <= 0) { DASH.count = 0; const me = DASH.racers[G.cur]; if (me && me.human) { G.phase = 'aim'; me.st = 'shot'; syncControls(); } else G.phase = 'dash'; if (settings.reduce) banner('GO!', null, .8, '#7ae06a'); else DASH.goT = performance.now(); }
     else { dashCam(dt); return true; } }
   if (!DASH.done) DASH.t += dt;
   for (const r of DASH.racers) { if (r.finish != null) continue; if (!r.human) dashCpu(r, dt); else dashHuman(r, dt); }
@@ -3105,7 +3109,8 @@ function dashDrawBox(b, p) { const s = Math.max(4, Math.round(.95 * p.s)), bob =
 /* ---------- HUD + controls ---------- */
 const dashHold = { gas: false, brake: false, l: false, r: false, hb: false, boost: false }, padDash = { gas: false, brake: false, hb: false, steer: 0, boost: false }, dashTouch = { on: false, id: null, steer: 0, x: 0, y: 0 };
 function dashHud() { if (!DASH.on) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); try { drawPow(); } catch (e) { console.warn(e); } ctx.restore(); const me = DASH.racers[G.cur]; if (!me) return; const el = $('#dashHud');
-  if (DASH.count > 0) { const n = Math.ceil(DASH.count); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const s = 1 + (DASH.count % 1) * .6; ctx.translate(W / 2, OY + PH * .6); ctx.scale(s, s); chunk(String(n), 0, -20, 44, '#ffd23f'); ctx.restore(); }
+  if (DASH.count > 0) { const n = Math.ceil(DASH.count); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (n > 3 || (!settings.reduce && window.LIFE.count(ctx, DASH.count, W / 2, OY + PH * .6))) ctx.restore(); else { const s = 1 + (DASH.count % 1) * .6; ctx.translate(W / 2, OY + PH * .6); ctx.scale(s, s); chunk(String(n), 0, -20, 44, '#ffd23f'); ctx.restore(); } }
+  else if (DASH.goT && performance.now() - DASH.goT < 1200) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); window.LIFE.count(ctx, -(performance.now() - DASH.goT) / 1000, W / 2, OY + PH * .6); ctx.restore(); }
   // minimap with every golfer, ball and item box
   try { const C = COURSE, pt = isPort(), M_ = pt ? { mm: C.mm, mw: C.mmW, mh: C.mmH } : C.mmBig, mw = M_.mw, mh = M_.mh, mx = W - 6 - mw, my = pt ? (() => { const st = $('#stage').getBoundingClientRect(), ur = $('#hud .ur').getBoundingClientRect(), u = st.width / W; return Math.round((Math.max(ur.bottom, st.top + 110) - st.top) / u) + 6; })() : OY + 56, sc = mw / C.mb.w; if (G.phase !== 'aim' || pinFar()) {
       ctx.setTransform(1, 0, 0, 1, 0, 0); plate(mx - 2, my - 2, mw + 4, mh + 4); ctx.drawImage(M_.mm, mx, my); const P2 = (x, y) => [Math.round(mx + (x - C.mb.x0) * sc), Math.round(my + mh - (y - C.mb.y0) * sc)];
