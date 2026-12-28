@@ -204,7 +204,8 @@
         "name": "Tiger Read",
         "desc": "Use it on one putt from the green. Shows the full break at the power you pick, and the perfect timing window is 20% wider."
       },
-      "shows": 0.12
+      "shows": 0.12,
+      "best": true
     }
   ],
   "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."

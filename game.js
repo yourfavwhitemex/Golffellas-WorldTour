@@ -159,7 +159,7 @@ async function loadData() {
   FONTS_P = Promise.race([Promise.all([document.fonts.load('8px "Press Start 2P"'), document.fonts.load('16px "Press Start 2P"'), document.fonts.load('20px VT323'), document.fonts.load('22px "Lilita One"')]), new Promise(r => setTimeout(r, 1500))]); // fonts load alongside the data, never longer than 1.5 s
   const [r, a] = await Promise.all([fetch('data/roster.json').then(x => x.json()), fetch('sprites/atlas.json').then(x => x.json())]);
   ROSTER = r.golfers; STATS = r.stats; loadStep(.2);
-  ROSTER.forEach(g => { const t = STATS.reduce((s, k) => s + g[k.key], 0); if (t !== 35) console.warn(g.name + ' totals ' + t); });
+  ROSTER.forEach(g => { const t = STATS.reduce((s, k) => s + g[k.key], 0); if (!g.best && t !== 35) console.warn(g.name + ' totals ' + t); });
   await Promise.all(ROSTER.map(g => new Promise((res, rej) => {
     const s = a.sprites[g.name]; if (!s) return rej(new Error('No sprite for ' + g.name + ' in atlas.json'));
     const img = new Image(); img.onload = () => { const [sil, c] = cv(s.w, s.h); c.drawImage(img, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#2a0e2a'; c.fillRect(0, 0, s.w, s.h);
