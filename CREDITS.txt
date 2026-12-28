@@ -20,3 +20,4 @@ GOLFFELLAS World Tour — third-party assets
 Title posters and layered logo (ui/poster*, ui/logo): original GOLFFELLAS World Tour art supplied by MexGaming.
 Putting and reaction sheets (sprites/putt, sprites/react): original GOLFFELLAS art supplied by MexGaming, prepared by tools/make_moods.py.
 Cart Dash power-up art (sprites/pow): original GOLFFELLAS art supplied by MexGaming, prepared by tools/make_powerups.py.
+Course scenery (sprites/scene), mode cards (ui/mode) and menu backdrop (ui/scene.webp): cut from original GOLFFELLAS art supplied by MexGaming, by tools/make_scene.py.
