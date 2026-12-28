@@ -683,6 +683,14 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
 #tbar .tb-g{background:linear-gradient(#a6ecff 0 40%,#28b0f4 40%)}
 #tbar.back .tb-g{z-index:3;background:#3cc4ff;box-shadow:0 0 0 3px #fff,0 0 16px #5ad0ff;animation:tbStop .3s steps(2) infinite}@keyframes tbStop{50%{background:#a6ecff}}body.reduce #tbar.back .tb-g{animation:none}
 .cards{display:flex!important;flex-wrap:wrap;justify-content:center}.cards .card{flex:0 0 calc((100% - 32px)/5)}@media(min-width:900px){.cards .card{flex:0 0 calc((100% - 60px)/6)}}
+.advg{display:grid;gap:10px}@media(min-width:760px){.advg{grid-template-columns:1fr 1fr}}.opt.advc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;min-height:68px;padding:10px 14px 10px 20px;border-left:8px solid var(--ac)}.advc::before,.advc::after,.advp .opt::before,.advb .opt::before,.advo .opt::before,.advw .opt::before{display:none!important}.advc b{font-weight:400;font-size:21px;color:var(--ac)}.advc small{grid-column:1;font-size:16px;opacity:.85}.advc em{grid-row:1/3;grid-column:2;font-style:normal;color:var(--gold);font-size:16px}
+.advr{margin:0;padding:0;list-style:none}.advr li{padding:4px 0 4px 18px;position:relative;line-height:1.3}.advr li::before{content:'';position:absolute;left:2px;top:12px;width:7px;height:7px;background:var(--gold)}.advr b{font-weight:400;color:var(--gold)}#scBody .advr{margin-top:12px;font-size:17px}
+.advp{display:flex;align-items:center;gap:8px;margin:8px 0}.advp img{height:56px;width:auto;image-rendering:pixelated}.advp b{font-weight:400;flex:1;min-width:0}.advp .btn{min-width:44px;min-height:44px;padding:6px 10px}.advp .opt{min-height:44px;padding:6px 12px;width:auto}
+.advb,.advo{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.advb .opt,.advo .opt,.advo .btn{flex:1 1 52px;min-height:44px;padding:6px 8px;justify-content:center;text-align:center;width:auto}
+.advw{max-width:460px;width:100%;display:grid;gap:10px}.advw h2,.advw p{margin:0}.advw .opt{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left;min-height:64px;padding:8px 12px}.advw img{grid-row:1/3;height:52px;width:auto;image-rendering:pixelated}.advw .opt b{font-weight:400}.advw .opt small{font-size:15px;opacity:.85}
+table.sc.adv tr>*{display:table-cell!important}
+#rings .head{flex-wrap:nowrap}#rings .head h2{min-width:0}#rings .head .btn{flex:none}
+#hAdv{display:block;color:#ffd23f;line-height:1.35}#hAdv[hidden]{display:none}
 </style>
 </head>
 <body data-input="kb">
@@ -712,10 +720,10 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
   <h2 class="sr">Mode select</h2>
   <img class="mtop" src="ui/mode/top.webp" alt="Mode Select">
   <div class="mslots">
-    <button class="mart" id="dashBtn" aria-label="Cart Dash: race four carts to the cup"><img src="ui/mode/dash.webp" alt=""></button>
-    <button class="mart" id="playBtn" aria-label="Tournament: play a round"><img src="ui/mode/tour.webp" alt=""></button>
     <button class="mart" id="seasBtn" aria-label="Season: tour the world for points"><img src="ui/mode/season.webp" alt=""></button>
-    <button class="mart" id="ringBtn" aria-label="Golf Adventure: ring shot challenges"><img src="ui/mode/adv.webp" alt=""></button>
+    <button class="mart" id="playBtn" aria-label="Tournament: play a round"><img src="ui/mode/tour.webp" alt=""></button>
+    <button class="mart" id="dashBtn" aria-label="Cart Dash: race four carts to the cup"><img src="ui/mode/dash.webp" alt=""></button>
+    <button class="mart" id="ringBtn" aria-label="Golf Adventure: ring shots, Bingo Bango Bongo, Wolf and more"><img src="ui/mode/adv.webp" alt=""></button>
     <button class="mart" id="pracBtn" aria-label="Practice: free swings on any hole"><img src="ui/mode/prac.webp" alt=""></button>
   </div>
   <div class="mfoot"><button class="btn alt" id="modesBack">Title screen</button></div>
@@ -766,7 +774,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
       <div class="hname" id="hSub2"></div>
       <div class="hp ul"><b id="hName"></b><span id="hSub">HOLE 1 / PAR 3</span><small id="hWx"></small></div>
       <div class="hp ur"><b id="hYd">142 YD</b><span id="hWind">WIND 6 MPH <i id="hArrow" aria-hidden="true"></i></span><small id="hFront"></small></div>
-      <div class="hp ll"><b id="hPlayer">PABLO</b><span id="hClub">7 IRON</span><small id="hInfo"></small><small id="hSp"></small><div id="hFx" class="hfx"></div></div>
+      <div class="hp ll"><b id="hPlayer">PABLO</b><span id="hClub">7 IRON</span><small id="hAdv" hidden></small><small id="hInfo"></small><small id="hSp"></small><div id="hFx" class="hfx"></div></div>
     </div>
     <div id="topbtns"><button class="ib" id="bScore">CARD</button><button class="ib" id="bFF" aria-pressed="false" title="Fast-forward CPU shots">FF</button><button class="ib" id="bReset" hidden>RESET</button><button class="ib" id="bMute" aria-pressed="false" title="Mute all sound">SND</button><button class="ib" id="bMenu">MENU</button></div>
     <div id="pxToast" aria-live="polite"><b>SPECIAL</b><span></span></div>
@@ -818,6 +826,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
   <div id="wRow"><input id="wQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Course name or city" aria-label="Course name or city" maxlength="80"><button class="btn" id="wGo">Search</button></div>
   <p id="wNote" aria-live="polite"></p><div id="wList"></div><div class="foot"><button class="btn alt" id="wClose">Close</button><button class="btn alt" id="wNear">Near me</button></div>
   <p class="muted" style="margin:10px 0 0;font-size:15px">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Elevation: Open-Meteo, Copernicus. Your search goes to OpenStreetMap services.</p></div></div>
+<div class="ov" id="ovAdv" role="dialog" aria-label="Wolf choice"></div>
 <div class="ov" id="ovHoles"><div class="plate"><h2>Practice which hole?</h2><div id="hpList"></div><div class="foot"><button class="btn alt" id="hpBack">Back</button></div></div></div>
 <div class="ov" id="ovResume"><div class="plate"><h2>Round in progress</h2><p id="resumeTxt"></p><div class="foot"><button class="btn alt plainH" id="rNew">New round</button><button class="btn" id="rGo">Resume</button></div></div></div>
 
@@ -830,6 +839,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
 <script src="tour.js"></script>
 <script src="light.js"></script>
 <script src="season.js"></script>
+<script src="adventure.js"></script>
 <script src="life.js"></script>
 <script src="game.js"></script>
 </body>
