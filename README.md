@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript. No build step.
 - **Golf Adventure:** ring shots on every hole.
 - **Practice:** any hole.
 - **Passport:** finish a round to stamp it. Best scores are kept on the device.
-- **Home course:** Rancho Vista, nine holes built in, no connection needed.
+- **Home course:** Rancho Vista, all 18 holes built in, no connection needed.
 
 ## Where the courses come from
 

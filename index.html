@@ -375,7 +375,8 @@ body.reduce #bItem{animation:none}
 #dashHud .dme b{font-weight:400;font-size:17px;color:#fff}
 #dashHud .dme div:last-child b{color:#ffd23f}
 #dashHud .dlim{align-self:flex-start;background:#ff3a1a;color:#fff;border:2px solid #17121f;border-radius:8px;padding:0 8px;font-size:13px}
-#dashHud .dstand{display:flex;flex-direction:column;gap:2px}
+#dashHud .dpl{pointer-events:auto;cursor:pointer}#dashHud .dpl.on{border-color:#ffd23f}
+#dashHud .dstand{pointer-events:auto;display:flex;flex-direction:column;gap:2px}
 #dashHud .dr{display:grid;grid-template-columns:8px 14px 1fr auto auto;align-items:center;gap:5px;background:rgba(23,18,31,.72);border-radius:7px;padding:1px 6px;font-size:12px;color:#fff}
 #dashHud .dr.me{outline:2px solid #ffd23f}
 #dashHud .dr i{width:8px;height:8px;border-radius:2px;border:1px solid #17121f}
@@ -609,7 +610,7 @@ table.sc{font-size:18px}table.sc td,table.sc th{padding:6px 3px}table.sc .sstar{
 /* mode select: the art is the button */
 #modes{background:#4f9a22}#modes .mtop{display:block;width:100%;max-width:640px;margin:0 auto}.mslots{max-width:640px;margin:0 auto;display:grid}
 .mart{display:block;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}.mart img{width:100%;display:block;transition:transform .08s,filter .08s}.mart:hover img,.mart:focus-visible img{filter:brightness(1.1)}.mart:active img{transform:scale(.975)}.mart:focus-visible{outline:4px solid #fff;outline-offset:-8px;border-radius:26px}
-.mfoot{max-width:640px;margin:0 auto;padding:16px 14px max(24px,env(safe-area-inset-bottom));background:url(ui/mode/foot.webp) top center/100% auto no-repeat}.mfoot .box{padding:14px}.mfoot p{margin:4px 0}.mfoot .head{gap:10px}
+.mfoot{max-width:640px;margin:0 auto;padding:16px 14px max(24px,env(safe-area-inset-bottom));background:url(ui/mode/foot.webp) top center/100% auto no-repeat}.mfoot{text-align:center}
 @media (min-width:760px){#modes .mtop,.mslots,.mfoot{max-width:1180px}#modes{background:#4f9a22}#modes .mtop{height:170px;object-fit:cover;object-position:50% 52%}.mslots{grid-template-columns:1fr 1fr}.mfoot{background-size:cover}}
 /* course panels */
 #hud .hbar{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*4);display:flex;align-items:stretch;height:calc(var(--u)*21);background:#191b38;border:calc(var(--u)*1) solid #0d0e20;border-radius:calc(var(--u)*5);box-shadow:inset 0 0 0 calc(var(--u)*.9) var(--silver),inset 0 0 0 calc(var(--u)*1.7) #0d0e20,0 calc(var(--u)*1.6) 0 rgba(8,10,28,.5);padding:calc(var(--u)*1.7);overflow:hidden;font-family:var(--chunk);color:#fff}
@@ -700,7 +701,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
 
 <section id="tour" class="screen" aria-label="World map">
   <canvas id="tourCv" aria-label="World map. Drag to fly, tap a flag to pick a course."></canvas>
-  <div id="tTop"><button class="btn alt" id="tPass">Passport</button><button class="btn" id="tSeason">Season</button><button class="btn alt" id="tHere">Nearby</button></div>
+  <div id="tTop"><button class="btn alt" id="tPass">Passport</button><button class="btn" id="tModes">Game modes</button><button class="btn alt" id="tHere">Nearby</button></div>
   <div id="tPanel"><p id="tNote" aria-live="polite"></p><div id="tRow"><button class="btn alt" id="tPrev" aria-label="Previous course">◀</button><div id="tInfo"><b id="tName"></b><span id="tWhere"></span><i id="tDone" hidden>STAMPED</i></div><button class="btn alt" id="tNext" aria-label="Next course">▶</button></div>
   <button class="btn big" id="tGo">Fly there</button><div id="tBtns"><button class="btn alt" id="tFind">Search any course</button><button class="btn alt" id="tRand">Surprise me</button></div></div>
 </section>
@@ -716,7 +717,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
     <button class="mart" id="ringBtn" aria-label="Golf Adventure: ring shot challenges"><img src="ui/mode/adv.webp" alt=""></button>
     <button class="mart" id="pracBtn" aria-label="Practice: free swings on any hole"><img src="ui/mode/prac.webp" alt=""></button>
   </div>
-  <div class="mfoot"><div class="plate box"><div class="head"><h2 id="modesName"></h2><button class="btn alt" id="modesBack">World map</button></div><p class="muted" id="modesWhere"></p><p id="modesWx"></p><canvas id="mMap" class="cmap" aria-label="Course map with every hole" hidden></canvas><p class="muted" id="playTxt"></p></div></div>
+  <div class="mfoot"><button class="btn alt" id="modesBack">Title screen</button></div>
 </section>
 <section id="setup" class="screen" aria-label="Round setup">
   <div class="wrap">
@@ -724,7 +725,7 @@ table.sc.sea tr>td{display:table-cell}#season .head{gap:10px}
     <div class="grid2">
       <div class="plate box">
         <h3>Course</h3><div id="cupPick" role="group" aria-label="Course"></div>
-        <div id="wOpts" hidden></div><p id="cupWx" aria-live="polite"></p><p class="muted" id="cupAbout" style="margin:10px 0 12px"></p><h3 id="cupTitle"></h3>
+        <div id="wOpts" hidden></div><p id="cupWx" aria-live="polite"></p><p class="muted" id="cupAbout" style="margin:10px 0 12px"></p><h3 id="cupTitle"></h3><canvas id="mMap" class="cmap" aria-label="Course map with every hole" hidden></canvas><canvas id="mMap2" class="cmap" aria-label="Course map, back nine" hidden></canvas>
         <ul class="holes" id="holeList"></ul>
         <p class="muted" id="cupRule" style="margin:12px 0 0"></p>
         <p class="muted" id="cupPen" style="margin:8px 0 0"></p>
