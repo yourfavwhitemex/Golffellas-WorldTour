@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="ui/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="World Tour">
+<link rel="preload" as="image" href="ui/load-cart.webp"><link rel="preload" as="image" href="ui/load-bg.webp">
 <title>GOLFFELLAS · World Tour</title>
 <meta name="description" content="Play any golf course on Earth with the crew. A free pixel-art golf game by MexGaming.">
 <meta property="og:title" content="GOLFFELLAS World Tour"><meta property="og:description" content="Play any golf course on Earth with the crew."><meta property="og:image" content="https://worldtour.victorianuestra.com/ui/share.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -639,10 +640,23 @@ body.port:not(.dash) #hud .ll{top:calc(max(8px,env(safe-area-inset-top)) + var(-
 @media (max-height:480px) and (min-width:760px){#modes .mtop{height:104px;object-position:50% 48%}}
 .dk:not(.gas):not(.br):not(.turbo):not(.ex){background:linear-gradient(var(--keyHi) 0 12%,var(--key) 12% 82%,var(--keyLo) 82%)}
 #title{overflow:hidden}
+/* loading: the cart drives the bar to the flag */
+#loading{background:#1c7ae8 url(ui/load-bg.webp) 50% 0/max(100%,600px) auto no-repeat;background-color:#2c7a30;gap:0}
+.lcard{width:min(430px,92vw);padding:20px 26px 14px;background:linear-gradient(var(--panel),var(--panel2));border:3px solid var(--panelEdge);border-radius:14px;box-shadow:inset 0 0 0 2px var(--silver),inset 0 0 0 4px var(--panelEdge),0 6px 0 rgba(8,10,28,.55)}
+.lcard b{font-weight:400;font-size:24px;text-shadow:0 3px 0 #0d0e20}#loading .lcard small{display:block;font-family:var(--chunk);font-size:20px;letter-spacing:0;color:#ffd23f;text-shadow:0 2px 0 #0d0e20;margin-top:8px}
+#loadBar{width:auto;height:22px;margin:78px 14px 0 8px;border:0;background:none;box-shadow:none}#loadBar::before,#loadBar::after{content:none}
+#loadBar .lb-track{position:absolute;inset:0;border:3px solid #0d0e20;border-radius:7px;background:#34374f;box-shadow:0 0 0 2px var(--silver),0 0 0 5px #0d0e20;overflow:hidden}
+#loadBar .lb-fill{background:linear-gradient(rgba(255,255,255,.4) 0 28%,transparent 28%),linear-gradient(#8fea34,#5cbc22);box-shadow:none;transition:width .5s linear}
+#loadBar .lb-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(6.25% - 2px),rgba(13,14,32,.85) calc(6.25% - 2px) 6.25%)}
+#loadBar .lb-cart{position:absolute;bottom:20px;left:calc((100% - 98px) * var(--p) / 100 - 14px);width:112px;height:80px;background:url(ui/load-cart.webp) 0 0/336px 80px no-repeat;transition:left .5s linear;animation:lbDrive .33s steps(1) infinite}
+@keyframes lbDrive{0%{background-position:0 0}33%{background-position:-112px 0}66%{background-position:-224px 0}}
+#loadBar .lb-flag{position:absolute;right:-14px;bottom:24px;width:29px;height:54px}
+@media (prefers-reduced-motion:reduce){#loadBar .lb-cart{animation:none}}
+@media (orientation:portrait){#loading{background-size:auto 128%;padding-top:63vh}}
 </style>
 </head>
 <body data-input="kb">
-<div id="loading"><span>Loading the world…</span><div id="loadBar" role="progressbar" aria-label="Loading the course" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-fill"></i><i class="lb-ball"></i></div><small id="loadPct">0%</small></div>
+<div id="loading"><div class="lcard"><b>Loading the world</b><div id="loadBar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-track"><i class="lb-fill"></i></i><i class="lb-cart"></i><svg class="lb-flag" viewBox="0 0 16 30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0e20" d="M1 0h4v1h3v1h3v1h3v5h-3v1H8v1H5v20H1z"/><path fill="#f6f2ea" d="M2 1h2v28H2z"/><path fill="#d81e2a" d="M2 5h2v5H2zM2 15h2v5H2zM2 25h2v4H2zM4 2h3v1h3v1h3v3h-3v1H7v1H4z"/></svg></div><small id="loadPct">0%</small></div></div>
 
 <section id="title" class="screen" aria-label="Title">
   <picture><source media="(orientation:landscape)" srcset="ui/poster-wide.webp"><source media="(min-aspect-ratio:1/2)" srcset="ui/poster-mid.webp"><img id="poster" src="ui/poster.webp" alt="World Tour poster: the crew on a golf course with the Eiffel Tower, Big Ben, the Taj Mahal and other landmarks behind them." decoding="async"></picture>
