@@ -649,9 +649,10 @@ body.port:not(.dash) #hud .ll{top:calc(max(8px,env(safe-area-inset-top)) + var(-
 .llogo{position:relative;z-index:3;width:min(400px,84vw);height:auto;filter:drop-shadow(0 5px 0 rgba(8,10,28,.45))}
 .lsky{position:relative;z-index:2;width:100%;height:clamp(130px,27vh,230px)}.ljet{position:absolute;left:50%;top:50%;width:144px;height:144px;margin:-72px 0 0 -72px;image-rendering:pixelated;background:url(ui/load-jet.webp) 0 0/144px 144px;animation:ljet 2.8s ease-in-out infinite}
 .ljet.sh{filter:brightness(0);opacity:.32;margin:-14px 0 0 -44px;animation:none}.lsky::before{content:"";position:absolute;left:-10px;right:calc(50% + 62px);top:calc(50% - 2px);height:4px;background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 20px);opacity:.85}
+#loading.ready{cursor:pointer}#loading.ready #loadPct{animation:lready 1s steps(2) infinite}@keyframes lready{50%{opacity:.35}}
 @keyframes ljet{50%{transform:translateY(-8px)}}.lcard{position:relative;z-index:3}
 @media (max-height:480px){.lsky{display:none}.llogo{width:min(250px,40vw);margin-bottom:8px}}
-@media (prefers-reduced-motion:reduce){.lmap,.ljet{animation:none}.lmap{transform:translateX(-380px)}}
+@media (prefers-reduced-motion:reduce){.lmap,.ljet,#loading.ready #loadPct{animation:none}.lmap{transform:translateX(-380px)}}
 .lcard{width:min(430px,92vw);padding:20px 26px 14px;background:linear-gradient(var(--panel),var(--panel2));border:3px solid var(--panelEdge);border-radius:14px;box-shadow:inset 0 0 0 2px var(--silver),inset 0 0 0 4px var(--panelEdge),0 6px 0 rgba(8,10,28,.55)}
 .lcard b{font-weight:400;font-size:24px;text-shadow:0 3px 0 #0d0e20}#loading .lcard small{display:block;font-family:var(--chunk);font-size:20px;letter-spacing:0;color:#ffd23f;text-shadow:0 2px 0 #0d0e20;margin-top:8px}
 #loadBar{width:auto;height:22px;margin:78px 14px 0 8px;border:0;background:none;box-shadow:none}#loadBar::before,#loadBar::after{content:none}

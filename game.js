@@ -39,18 +39,20 @@ const Snd = {
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
     try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.sfx = this.ctx.createGain(); this.sfx.connect(this.ctx.destination);
-      this.mus = this.ctx.createGain(); this.mus.connect(this.ctx.destination); this.trackInit(); this.apply(); this.setEnv(this.env); this.next = this.ctx.currentTime + .1; setInterval(() => this.sched(), 90);
+      this.mus = this.ctx.createGain(); this.mus.connect(this.ctx.destination); if (this.open) this.trackInit(); this.apply(); this.setEnv(this.env); this.next = this.ctx.currentTime + .1; setInterval(() => this.sched(), 90);
     } catch (e) { this.ctx = null; }
   },
   apply() { if (!this.ctx) return; const m = settings.mute ? 0 : 1; this.sfx.gain.value = settings.sfx ? .5 * m : 0; this.mus.gain.value = settings.music ? (this.amb ? .05 : .14) * m : 0; this.trackSync(); if (this.ambG) this.ambG.gain.value = this.amb && !settings.mute && settings.sfx ? .22 : 0; if (this.windG) this.setEnv(this.env); },
   /* Soundtrack: the Bluenote '96 live set streams under everything (replaces the chiptune loop); it picks up where it left off. */
-  track: null, trackOk: false,
+  track: null, trackOk: false, open: false, // open: loading is done, so music may play
+  /* As soon as loading ends. Browsers can refuse sound until the first tap: 'blocked' tells the loading screen to ask for one. */
+  async musicStart() { this.open = true; this.trackInit(); const a = this.track; if (!a || !settings.music || settings.mute || G.mute || document.hidden) return 'off'; a.volume = .55; return Promise.race([a.play().then(() => 'on', e => e && e.name === 'NotAllowedError' ? 'blocked' : 'off'), new Promise(q => setTimeout(q, 900, 'slow'))]); },
   trackInit() { if (this.track) return; const a = new Audio(); a.src = 'music/bluenote-1996.mp3'; a.loop = true; a.preload = 'auto'; this.track = a;
     a.addEventListener('playing', () => { this.trackOk = true; }); a.addEventListener('error', () => { this.trackOk = false; this.track = null; });
-    a.addEventListener('loadedmetadata', () => { const t = +store.get('gfTrackT', 0) || 0; if (t > 0 && t < a.duration - 5) a.currentTime = t; });
+    a.addEventListener('loadedmetadata', () => { const t = +store.get('gfTrackT', 0) || 0; a.currentTime = t > 2 && t < a.duration - 5 ? t : 2; }); // the recording opens with two silent seconds
     setInterval(() => { if (this.track && !this.track.paused) store.set('gfTrackT', Math.floor(this.track.currentTime)); }, 5000);
     document.addEventListener('visibilitychange', () => this.trackSync()); },
-  trackSync() { const a = this.track; if (!a) return; const on = settings.music && !settings.mute && !G.mute && !document.hidden;
+  trackSync() { const a = this.track; if (!a || !this.open) return; const on = settings.music && !settings.mute && !G.mute && !document.hidden;
     a.volume = this.amb ? .18 : .55; if (on && a.paused) a.play().catch(() => { }); else if (!on && !a.paused) a.pause(); },
   ambStart() { if (!this.ctx) return; this.amb = true; this.trackSync(); if (this.windG) this.setEnv(this.env); if (!this.ambG) { const c = this.ctx, n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * .985 + (Math.random() * 2 - 1) * .1; a[i] = v; }
     const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 420; this.ambG = c.createGain(); s.connect(f); f.connect(this.ambG); this.ambG.connect(c.destination); s.start(); } this.apply(); },
@@ -2651,7 +2653,7 @@ addEventListener('pointerdown', e => setInput(e.pointerType === 'touch' ? 'touch
 const keys = {}, hold = { l: false, r: false };
 function bindHold(sel, k) { const b = $(sel); b.addEventListener('pointerdown', e => { e.preventDefault(); hold[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => hold[k] = false)); }
 function bind() { bindOpts(); syncAura();
-  addEventListener('pointerdown', () => Snd.init(), { capture: true }); addEventListener('keydown', () => Snd.init(), { capture: true });
+  ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => { Snd.init(); Snd.trackSync(); }, { capture: true })); // touch screens only allow sound once the finger lifts
   $('#wGo').onclick = () => { Snd.play('ui'); worldSearch(); }; $('#wNear').onclick = () => { Snd.play('ui'); worldNear(); }; $('#wClose').onclick = () => { Snd.play('back'); wBusy++; $('#ovWorld').classList.remove('on', 'busy'); };
   $('#ovWorld').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'wQ') worldSearch(); else if (e.key === 'Escape') $('#wClose').click(); });
   $('#playBtn').onclick = () => { Snd.play('hapSel'); let s = store.get(TKEY, null); if (s && s.cup === 'world' && !CUPS.world && !worldRestore()) { store.del(TKEY); s = null; }
@@ -2745,7 +2747,10 @@ function bind() { bindOpts(); syncAura();
     fx.style.width = b[2] * k + 'px'; fx.style.left = (bw - w * k) / 2 + (b[0] - b[2] / 2) * k + 'px'; fx.style.top = b[1] * k + 'px'; };
   const on = () => { document.body.classList.add('posterOn'); requestAnimationFrame(fit); }; if (im.complete && im.naturalWidth) on(); im.addEventListener('load', on); addEventListener('resize', () => setTimeout(fit, 60));
   Promise.all([...fx.children].map(q => q.decode().catch(() => 0))).then(() => { fit(); document.body.classList.add('logoOn'); });
-} loadStep(1); show('title'); { const L = $('#loading'); L.style.transition = 'opacity .35s .45s'; requestAnimationFrame(() => { L.style.opacity = 0; }); L.style.pointerEvents = 'none'; setTimeout(() => L.remove(), 900); } setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
+} loadStep(1); { const L = $('#loading'), go = () => { show('title'); L.style.transition = 'opacity .35s .45s'; requestAnimationFrame(() => { L.style.opacity = 0; }); L.style.pointerEvents = 'none'; setTimeout(() => L.remove(), 900); };
+  if (await Snd.musicStart() !== 'blocked') go(); else { L.classList.add('ready'); L.querySelector('b').textContent = 'Ready to play'; $('#loadPct').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to start' : 'Click to start';
+    let done = false; const tap = e => { if (done) return; done = true; if (e) { e.preventDefault(); e.stopImmediatePropagation(); } removeEventListener('keydown', key, true); clearInterval(pad); Snd.init(); Snd.trackSync(); Snd.play('hapStart'); go(); }, key = e => { if (!e.repeat && !/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) tap(e); }, pad = setInterval(() => { if ([...(navigator.getGamepads ? navigator.getGamepads() : [])].some(p => p && p.buttons.some(b => b.pressed))) tap(); }, 80);
+    L.addEventListener('click', tap); addEventListener('keydown', key, true); } } setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
     requestAnimationFrame(t => { last = t; tick(t); });
     window.__cpo = { PPL, get camFrame() { return frame; }, RIG, solveFrame, get G() { return G; }, get hole() { return hole(); }, typeAt, defaultSetup, frameFor, aimCamTarget, curP, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
