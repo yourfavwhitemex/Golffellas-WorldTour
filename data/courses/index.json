@@ -34,5 +34,5 @@
 {"stop":"Pinehurst No. 2","file":"pinehurst-no-2.json","q":2,"t":"W","id":1358696570,"lat":35.1917072,"lon":-79.4607309,"osm":"Pinehurst No. 2","rounds":[["",18]],"fair":57,"green":66,"extras":"111"},
 {"stop":"Golfklúbburinn Keilir","file":"golfklu-bburinn-keilir.json","q":2,"t":"R","id":8315260,"lat":64.0578791,"lon":-21.9971276,"osm":"Hvaleyrarvöllur","rounds":[["",16]],"fair":34,"green":29,"extras":"111"},
 {"stop":"Karen Country Club","file":"karen-country-club.json","q":2,"t":"W","id":85389595,"lat":-1.3452955,"lon":36.7177971,"osm":"Karen Country Club","rounds":[],"fair":17,"green":18,"extras":"111"},
-{"stop":"Jockey Club, San Isidro","file":"jockey-club-san-isidro.json","q":2,"t":"W","id":174930638,"lat":-34.4889897,"lon":-58.5527412,"osm":"San Isidro Golf Club","rounds":[["",18]],"fair":50,"green":22,"extras":"111"}
+{"stop":"Jockey Club Argentino","file":"jockey-club-argentino.json","q":2,"t":"R","id":15569358,"lat":-34.4880197,"lon":-58.5300258,"osm":"Jockey Club Argentino","rounds":[["",18],["",18]],"fair":28,"green":40,"extras":"111"}
 ]
