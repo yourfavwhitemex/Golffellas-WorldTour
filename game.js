@@ -2748,24 +2748,26 @@ function renderSetup() {
   $('#cupPen').textContent = CUP.id === 'world' ? 'Water and out-of-play ground: +1 stroke and a marked drop. Out of bounds: +1 and replay from the last spot.' : 'Water, scrub and backyards are penalty areas: +1 stroke and a marked drop. The open sand is a waste area, so play it as it lies.';
   $('#holeList').classList.toggle('many', CUP.n > 3); $('#holeList').innerHTML = cupHoles().map(h => { const y = Math.round(toYd(Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]))), nm = esc(titleCase(h.name)); return CUP.n > 3 ? `<li><span>${h.n} · ${nm}</span><span class="muted">Par ${h.par} · ${y}</span></li>` : `<li><span>Hole ${h.n} · ${nm} · Par ${h.par} · ${y} yd</span><span class="tag ok">READY</span></li>`; }).join('');
 }
-let picks = [], slotIdx = 0, focusName = null;
+let picks = [], slotIdx = 0, focusName = null; // picks: one golfer per slot. Once every slot is filled you are looking over the group: slotIdx is the golfer being changed, or -1
+const pickFull = () => { const n = slots().length; for (let i = 0; i < n; i++) if (!picks[i]) return false; return true; }, pickNext = () => slots().findIndex((_, i) => !picks[i]);
 function slots() { const a = []; for (let i = 0; i < setupH; i++) a.push({ human: true, num: i + 1 }); for (let i = 0; i < setupC; i++) a.push({ human: false, num: i + 1 }); return a; }
 function openSelect() { picks = []; slotIdx = 0; focusName = null; show('select'); renderSelect(); }
 function renderSelect() {
-  const sl = slots(), s = sl[slotIdx], taken = new Set(picks.map(p => p.name));
+  const sl = slots(), full = pickFull(), s = sl[slotIdx] || sl[0], act = slotIdx >= 0 && full, taken = new Set(picks.filter(Boolean).map(p => p.name));
+  if (full) focusName = (picks[slotIdx] || picks[0]).name; else
   if (!focusName || taken.has(focusName)) focusName = ROSTER.find(r => !taken.has(r.name)).name;
-  $('#selHead').textContent = s.human ? `Player ${s.num} · pick your golfer` : `CPU ${s.num} · pick or randomize`;
-  $('#selTag').className = 'tag ' + (s.human ? 'hum' : 'cpu'); $('#selTag').textContent = s.human ? 'HUMAN P' + s.num : 'CPU ' + s.num;
-  $('#lineup').innerHTML = sl.map((q, i) => `<span>${q.human ? 'P' + q.num : 'CPU' + q.num}: ${picks[i] ? esc(picks[i].name) : i === slotIdx ? '…' : '—'}</span>`).join('');
-  $('#cards').innerHTML = ROSTER.map(r => { const t = taken.has(r.name), sp = SPR[r.name], owner = picks.find(p => p.name === r.name);
-    return `<button class="card${r.name === focusName ? ' sel' : ''}${t ? ' taken' : ''}" role="option" aria-selected="${r.name === focusName}" data-n="${esc(r.name)}" ${t ? 'aria-disabled="true"' : ''}>${owner ? `<span class="tag ${owner.human ? 'hum' : 'cpu'} who">${owner.human ? 'P' + owner.num : 'CPU'}</span>` : ''}<span class="sp"><img src="${sp.src}" alt="" width="64" height="96"></span><span class="nm">${esc(r.name)}</span><span class="spn" style="color:${SPECIAL[r.special.id].col}">★ ${esc(r.special.name)}</span></button>`; }).join('');
+  $('#selHead').textContent = act ? `Swap ${picks[slotIdx].name} for…` : full ? 'Tap a golfer to change them' : s.human ? `Player ${s.num} · pick your golfer` : `CPU ${s.num} · pick or randomize`;
+  $('#selTag').style.visibility = full && !act ? 'hidden' : ''; $('#selTag').className = 'tag ' + (s.human ? 'hum' : 'cpu'); $('#selTag').textContent = s.human ? 'HUMAN P' + s.num : 'CPU ' + s.num;
+  $('#lineup').innerHTML = sl.map((q, i) => { const p = picks[i], n = q.human ? 'P' + q.num : 'CPU' + q.num; return p ? `<button data-slot="${i}" aria-pressed="${i === slotIdx}" aria-label="Change ${n}, ${esc(p.name)}">${n}: ${esc(p.name)}</button>` : `<span>${n}: ${i === slotIdx ? '…' : '—'}</span>`; }).join('');
+  $('#cards').innerHTML = ROSTER.map(r => { const t = taken.has(r.name), sp = SPR[r.name], owner = picks.find(p => p && p.name === r.name), hot = full ? act && picks[slotIdx].name === r.name : r.name === focusName;
+    return `<button class="card${hot ? ' sel' : ''}${t ? full ? ' in' : ' taken' : ''}" role="option" aria-selected="${hot}" data-n="${esc(r.name)}" ${t && !full ? 'aria-disabled="true"' : ''}>${owner ? `<span class="tag ${owner.human ? 'hum' : 'cpu'} who">${owner.human ? 'P' + owner.num : 'CPU'}</span>` : ''}<span class="sp"><img src="${sp.src}" alt="" width="64" height="96"></span><span class="nm">${esc(r.name)}</span><span class="spn" style="color:${SPECIAL[r.special.id].col}">★ ${esc(r.special.name)}</span></button>`; }).join('');
   const g = ROSTER.find(r => r.name === focusName), sp = SPR[g.name];
   $('#detail').innerHTML = `<div class="big"><canvas id="selAnim" width="150" height="200" role="img" aria-label="${esc(g.name)}"></canvas></div><div><h3>${esc(g.name)}</h3>${STATS.map(k => `<div class="stat"><span>${esc(k.label)}</span><span class="bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < g[k.key] ? 'f' + (g[k.key] >= 9 ? ' hi' : '') : ''}"></i>`).join('')}</span><span>${g[k.key]}</span></div>`).join('')}</div><div class="spc" style="--spc:${SPECIAL[g.special.id].col}"><b>★ SPECIAL · ${esc(g.special.name)}</b><span>${esc(g.special.desc)}</span><small>One charge per round</small></div><div class="style">${esc(g.style)}</div>`;
   { const D = typeof dashSelect !== 'undefined' && dashSelect, Pr = typeof pracSelect !== 'undefined' && pracSelect, h4 = HOLES[typeof dashSelect !== 'undefined' && dashSelect ? dashCourseList('quick')[0] : pracHole == null ? CUP.base : pracHole], cup = cupHoles();
     const info = D ? `<b>CART DASH · ${esc(h4.name)}</b><br>Par ${h4.par} · ${Math.round(toYd(Math.hypot(h4.pin[0] - h4.tee[0], h4.pin[1] - h4.tee[1])))} yd<br>${esc(courseNow().name)}. Watch the water and grab the item boxes.` : Pr ? `<b>PRACTICE · ${esc(h4.name)}</b><br>Hole ${h4.n}, par ${h4.par}. Unlimited swings.` : `<b>${esc(CUP.title.toUpperCase())}</b><br>${cup.length > 3 ? `${cup.length} holes · par ${cup.reduce((a, h) => a + h.par, 0)} · ${Math.round(toYd(cup.reduce((a, h) => a + Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]), 0)))} yd<br>${esc(CUP.about)}` : cup.map(h => `H${h.n} ${esc(titleCase(h.name))} · par ${h.par}`).join('<br>')}`;
     const d = $('#detail'); d.insertAdjacentHTML('beforeend', `<div class="course">${info}</div>`); }
   selAnimStart(g.name);
-  $('#selRandom').style.display = s.human ? 'none' : ''; $('#selLock').textContent = slotIdx === sl.length - 1 ? 'Lock in & tee off' : 'Lock in';
+  $('#selRandom').style.display = sl.length > 1 ? '' : 'none'; $('#selLock').textContent = full ? 'Tee off' : sl.filter((_, i) => !picks[i]).length === 1 ? 'Lock in & tee off' : 'Lock in';
 }
 const FS_IMG = {}; let selAnimName = null, selAnimT0 = 0, selAnimRaf = 0;
 function selAnimStart(name) { // idle front sprite, then the golfer's front swing every few seconds
@@ -2791,10 +2793,16 @@ function drawSelSprite(x) {
   else { const im2 = s.fullImg || (s.fullImg = Object.assign(new Image(), { src: s.src })); const k = .95; if (im2.complete) x.drawImage(im2, Math.round(75 - 64 * k), Math.round(feetY - 184 * k), Math.round(128 * k), Math.round(192 * k)); }
 }
 function lockPick(name) { // the card plays its win cycle, then the pick goes through
-  if (selWin) return; if (settings.reduce || G.debug.skipFly || G.debug.fastSel) return lockPickNow(name);
+  if (selWin) return; if (pickFull()) return lockPickNow(name); if (settings.reduce || G.debug.skipFly || G.debug.fastSel) return lockPickNow(name);
   selWin = { name, t0: performance.now() }; SELFX.won = false; Snd.play('hapWin'); setTimeout(() => { selWin = null; lockPickNow(name); }, 950); }
-function lockPickNow(name) { const sl = slots(); picks[slotIdx] = Object.assign({ name }, sl[slotIdx]); Snd.play('lock');
-  if (slotIdx < sl.length - 1) { slotIdx++; focusName = null; renderSelect(); window.scrollTo(0, 0); } else if (pracSelect) { pracSelect = false; setupC = 3; const pk = picks.slice(), keep = store.get(TKEY, null); G.debug.skipFly = true; startTournament(pk); G.debug.skipFly = false; if (pracHole != null) G.holeIdx = pracHole; startPractice(); G.practice.back = null; if (keep) store.set(TKEY, keep); else store.del(TKEY); } else if (typeof dashSelect !== 'undefined' && dashSelect) { dashSelect = false; setupC = 3; startDash(picks.slice(), DASH.pendingMode, DASH.pendingBL); } else startTournament(picks); }
+/* Random fills everybody who is left. Press it again and the CPU golfers are drawn over. */
+function pickRandom() { if (selWin) return; const sl = slots(), again = pickFull(); if (again) sl.forEach((q, i) => { if (!q.human) picks[i] = null; }); if (pickFull()) return;
+  sl.forEach((q, i) => { if (picks[i]) return; const used = new Set(picks.filter(Boolean).map(p => p.name)); picks[i] = Object.assign({ name: drawOne(ROSTER.filter(r => !used.has(r.name))).name }, q); }); slotIdx = -1; Snd.play('hapSel'); renderSelect(); }
+/* a tap on a golfer in the grid */
+function pickTap(name) { if (selWin) return; if (!pickFull()) { if (picks.some(p => p && p.name === name)) return; focusName = name; } else { const at = picks.findIndex(p => p.name === name); if (at >= 0 && slotIdx >= 0 && at !== slotIdx && picks.length >= ROSTER.length) { [picks[at].name, picks[slotIdx].name] = [picks[slotIdx].name, name]; Snd.play('lock'); slotIdx = -1; renderSelect(); return; } else if (at >= 0) slotIdx = at === slotIdx ? -1 : at; else if (slotIdx >= 0) { picks[slotIdx].name = name; Snd.play('lock'); slotIdx = -1; renderSelect(); return; } else { Snd.play('bad'); return; } } Snd.play('tick'); renderSelect(); }
+function pickSlot(i) { if (selWin || !picks[i]) return; if (pickFull()) slotIdx = i === slotIdx ? -1 : i; else { focusName = picks[i].name; picks[i] = null; slotIdx = i; } Snd.play('tick'); renderSelect(); }
+function lockPickNow(name) { const sl = slots(); if (!pickFull()) picks[slotIdx] = Object.assign({ name }, sl[slotIdx]); Snd.play('lock');
+  if (!pickFull()) { slotIdx = pickNext(); focusName = null; renderSelect(); window.scrollTo(0, 0); } else if (pracSelect) { pracSelect = false; setupC = 3; const pk = picks.slice(), keep = store.get(TKEY, null); G.debug.skipFly = true; startTournament(pk); G.debug.skipFly = false; if (pracHole != null) G.holeIdx = pracHole; startPractice(); G.practice.back = null; if (keep) store.set(TKEY, keep); else store.del(TKEY); } else if (typeof dashSelect !== 'undefined' && dashSelect) { dashSelect = false; setupC = 3; startDash(picks.slice(), DASH.pendingMode, DASH.pendingBL); } else startTournament(picks); }
 
 function layout() {
   const vw = document.documentElement.clientWidth || innerWidth, vh = document.documentElement.clientHeight || innerHeight, port = vh > vw * 1.05, st = $('#stage');
@@ -3040,11 +3048,11 @@ function bind() { bindOpts(); syncAura();
   $('#netBtn').hidden = !window.NET || !window.NET.on; $('#netBtn').onclick = () => { Snd.play('hapSel'); openOnline(); };
   $('#modesBack').onclick = () => { Snd.play('back'); show('title'); };
   $('#pracBtn').onclick = () => { Snd.play('hapSel'); modeMap('prac'); }; pracGo = () => { pracSelect = true; dashSelect = false; setupH = 1; setupC = 0; openSelect(); }; $('#setupGo').onclick = () => { Snd.play('ui'); openSelect(); };
-  $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || c.classList.contains('taken')) return; focusName = c.dataset.n; Snd.play('tick'); renderSelect(); document.querySelector(`.card[data-n="${CSS.escape(focusName)}"]`)?.focus(); });
-  $('#cards').addEventListener('dblclick', e => { const c = e.target.closest('.card'); if (c && !c.classList.contains('taken')) lockPick(c.dataset.n); });
+  $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const n = c.dataset.n; pickTap(n); document.querySelector(`.card[data-n="${CSS.escape(n)}"]`)?.focus(); });
+  $('#cards').addEventListener('dblclick', e => { const c = e.target.closest('.card'); if (c && !pickFull() && !c.classList.contains('taken')) lockPick(c.dataset.n); });
   $('#selLock').onclick = () => lockPick(focusName);
-  $('#selRandom').onclick = () => { const taken = new Set(picks.map(p => p.name)), free = ROSTER.filter(r => !taken.has(r.name)); lockPick(drawOne(free).name); };
-  $('#selBack').onclick = () => { Snd.play('ui'); if (slotIdx > 0) { slotIdx--; picks.length = slotIdx; focusName = null; renderSelect(); } else if (dashSelect || pracSelect) show('tour'); else openSetup(); };
+  $('#selRandom').onclick = pickRandom; $('#lineup').addEventListener('click', e => { const b = e.target.closest('[data-slot]'); if (b) pickSlot(+b.dataset.slot); });
+  $('#selBack').onclick = () => { Snd.play('ui'); if (selWin) return; if (pickFull() && slotIdx >= 0) { slotIdx = -1; renderSelect(); } else if (picks.some(Boolean)) { if (pickFull()) { picks = []; slotIdx = 0; } else { slotIdx = slotIdx > 0 && picks[slotIdx - 1] ? slotIdx - 1 : picks.findLastIndex(Boolean); picks[slotIdx] = null; } focusName = null; renderSelect(); } else if (dashSelect || pracSelect) show('tour'); else openSetup(); };
   bindHold('#bLeft', 'l'); bindHold('#bRight', 'r');
   $('#bClubUp').onclick = () => { if (G.phase === 'flight') applySpin(1); else setClub(curP().club - 1); }; $('#bClubDn').onclick = () => { if (G.phase === 'flight') applySpin(-1); else setClub(curP().club + 1); }; $('#bClub').onclick = () => { const p = curP(); let c = p.club; do { c = (c + 1) % 5; } while (!clubOK(p, c) && c !== p.club); if (p.bag && c < p.club) p.club = -1; setClub(c); }; $('#bLow').onclick = toggleLow;
   $('#swing').addEventListener('pointerdown', e => { e.preventDefault(); if (G.phase === 'flyover') return endFlyover(); const p = curP(); if (p && p.human && !paused) { press(); syncControls(); } });
@@ -3063,7 +3071,7 @@ function bind() { bindOpts(); syncAura();
     if (G.phase === 'power' || G.phase === 'return') { press(); syncControls(); return; }
     if (G.phase === 'aim') { const q = unproj(d.sx, d.sy, gz(p.x, p.y)); if (q && d.sy > 40) { G.aim = Math.atan2(q[0] - p.x, q[1] - p.y); G.tgt = clamp(Math.hypot(q[0] - p.x, q[1] - p.y), p.club === PT ? yd(.5) : yd(3), carryMax(p)); aimCamTarget(); Snd.play('tick'); } } });
   addEventListener('keydown', e => {
-    if ($('#select').classList.contains('on')) { const taken = new Set(picks.map(p => p.name)), free = ROSTER.filter(r => !taken.has(r.name)).map(r => r.name), i = free.indexOf(focusName);
+    if ($('#select').classList.contains('on')) { const taken = new Set(picks.filter(Boolean).map(p => p.name)), free = ROSTER.filter(r => !taken.has(r.name)).map(r => r.name), i = free.indexOf(focusName);
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { focusName = free[(i + 1) % free.length]; renderSelect(); e.preventDefault(); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { focusName = free[(i - 1 + free.length) % free.length]; renderSelect(); e.preventDefault(); }
       if (e.key === 'Enter' && !e.target.closest('button')) lockPick(focusName); return; }
