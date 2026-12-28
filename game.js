@@ -1001,7 +1001,8 @@ function drawWorld() {
   ctx.fillStyle = hole().golden ? 'rgba(60,15,45,.38)' : 'rgba(70,20,50,.32)';
   const vis = [];
   const add = (o, z = 0) => { const p = projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
-  for (const o of COURSE.objs) if (add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1);
+  const lit = liveLightsOn() > 0; // the light poles only stand there once it is dark enough to switch them on
+  for (const o of COURSE.objs) if ((lit || o.k !== 'tower') && add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1);
   if (COURSE.far.length) wholeVis(vis);
   if (G.ride && G.phase === 'flyover') { const q = rideAt(G.ride.t); if (add({ k: 'cart', x: q.x, y: q.y, v: 0, yaw: q.yaw })) drawShadow(q.x, q.y, CART.h, .62); }
   // crew waiting on the tee
