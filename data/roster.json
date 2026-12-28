@@ -162,6 +162,20 @@
         "name": "Clutch Mode",
         "desc": "Slows the putt meter and gives finer power control on one putt. You still have to read the break."
       }
+    },
+    {
+      "name": "Allen",
+      "power": 8,
+      "accuracy": 6,
+      "shortGame": 7,
+      "putting": 6,
+      "nerves": 8,
+      "style": "Quiet, steady and strong. Bad lies don’t bother him.",
+      "special": {
+        "id": "dig-it-out",
+        "name": "Dig It Out",
+        "desc": "Takes one full shot from the rough at full distance, with a wider contact window. Great when a drive leaks off the fairway."
+      }
     }
   ],
   "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."

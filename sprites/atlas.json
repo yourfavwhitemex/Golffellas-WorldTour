@@ -131,6 +131,19 @@
     59
    ],
    "notes": "Competitive golfer with a focused fist pump."
+  },
+  "Allen": {
+   "file": "allen.png",
+   "full": "front/allen.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "White cap, dark polo, grey pants."
   }
  }
 }

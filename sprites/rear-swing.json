@@ -607,6 +607,65 @@
     "x": 102.5,
     "y": 87.5
    }
+  },
+  {
+   "id": "allen",
+   "name": "Allen",
+   "sheet": "rear/allen-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 104.0,
+    "y": 91.2
+   }
   }
  ]
 }
