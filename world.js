@@ -157,5 +157,6 @@ window.WORLD = (() => {
     return { n, name: (h.name || nick).toUpperCase().slice(0, 22), par, blurb: made ? 'Our own routing inside the real course.' : 'Real layout from the map.', pin, bounds: [x0, y0, x1, y1], teeAim: aim, aims, hazard: { name: hn, x: hz[0], y: hz[1] }, green: { c: pin, r: gr, a: 0, z: gz, s: sl }, trees, shrubs: [], houses, hw, h: H.map(v => (v - base) * 10), raw: grid, world: true, env, bearing: Math.atan2(F[0], F[1]), len: Math.round(total), at: [t0[0], t0[1], base], line: l };
   }
   function holes(M, k = 0, force) { const E = envOf(M, force); let R = routes(M), made = false; if (!R.length) { R = invent(M); made = true; } if (!R.length) return { rounds: [], holes: [], made }; const pick = R[Math.min(k, R.length - 1)], vs = pick.h.slice(0, 18).map((h, i) => build(M, h, i + 1, made, E)); const all = window.WHOLE.fromMap(M, vs, E, ground(M), seedOf(M.id) % 99991 + 5); return { all, rounds: R.map((q, i) => ({ name: q.grp || (i ? 'Course ' + 'ABCD'[i] : ''), main: i === 0, n: Math.min(18, q.h.length) })), made, holes: vs, env: E }; }
-  return { search, near, resolve, load, fetchCourse, routes, holes };
+  const saved = async () => { await kept(() => 0); return list ? await list : []; };
+  return { saved, search, near, resolve, load, fetchCourse, routes, holes };
 })();
