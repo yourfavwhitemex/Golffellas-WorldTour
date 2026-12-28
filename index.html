@@ -710,6 +710,12 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 .gtop{display:block;width:100%;max-width:760px;margin:0 auto 12px;border-radius:26px}
 #rings.hub{background:#4f9a22}#rings.hub .wrap{max-width:none;padding:0}#rings.hub .mtop{display:block;width:100%;max-width:640px;margin:0 auto}#rings .mart{position:relative}#rings .mart em{position:absolute;right:5%;bottom:13%;font:normal 17px/1 var(--chunk);color:#5a2c00;background:linear-gradient(#ffe58a,#ffb52e);border:3px solid #17121f;border-radius:10px;padding:6px 10px}
 .champ>.hp,.champ>.mood{flex:none}.champ>div:last-child{min-width:0}@media(max-width:520px){.champ>.hp{width:124px!important;overflow:hidden}.champ>.hp .mood{margin:0 -20px}.champ{gap:12px}.seaCrew button{font-size:13px;letter-spacing:-.4px}}
+.ov{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}.ov .plate,#ovDash .plate,#ovDashSetup .plate{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#ovDashSetup .plate>#dsBack{position:sticky;bottom:0;z-index:3}
+.mtopbar{position:sticky;top:-18px;z-index:3;margin:-18px -18px 12px;padding:16px 18px 12px;background:linear-gradient(#1b52a2,#164a96);border-radius:14px 14px 0 0;border-bottom:3px solid #0a1a3a;box-shadow:inset 0 3px 0 #4fb0ff,inset 0 5px 0 #d8f1ff,inset 3px 0 0 #4fb0ff,inset -3px 0 0 #4fb0ff,inset 5px 0 0 #d8f1ff,inset -5px 0 0 #d8f1ff}.mtopbar h2{margin:0 0 10px}
+.mbtns{display:flex;gap:10px}.mbtns .btn{flex:1 1 0;min-width:0;padding:10px 8px;min-height:52px}.mbtns.two:not(:has(.btn:not([hidden]))){display:none}.menu .mbtns.two .btn{font-size:15px;min-height:46px}
+#ovMenu .menu{gap:10px}#ovMenu .toggle{min-height:44px;margin:0}
+.ov .plate>.foot,#ovDash .dBtns,#ovDash :has(>#dQuit),#ovDashSetup .plate>:has(>#dsBack){position:sticky;bottom:-18px;z-index:3;margin:12px -18px -18px;padding:12px 18px 18px;background:linear-gradient(rgba(11,38,82,0),#0b2652 14px);border-radius:0 0 14px 14px}
 .mcourse{font-family:var(--chunk);font-size:20px;color:#fff;text-shadow:0 2px 0 #17121f,1px 0 0 #17121f,-1px 0 0 #17121f,0 -1px 0 #17121f;margin-bottom:10px}
 @media (min-width:760px){#rings.hub .mtop{max-width:1180px;height:170px;object-fit:cover;object-position:50% 52%}#rings.hub .mfoot{max-width:1180px}}@media (max-height:480px) and (min-width:760px){#rings.hub .mtop{height:104px;object-position:50% 48%}}
 </style>
@@ -828,19 +834,16 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
   <p class="dsub">You + 3 CPU golfers from the crew. <span class="kbOnly">Drive: ▲▼ or W/S, steer ◀▶ or A/D, Shift turbo, Space drift, E exit, I item, R recover.</span><span class="tcOnly">Hold the course to drive and slide to steer, or use the GAS and arrow buttons.</span></p>
   <button class="btn alt" id="dsBack">Back</button></div></div>
 <div class="ov" id="ovDash"><div id="dashRes"></div></div>
-<div class="ov" id="ovMenu"><div class="plate"><h2 id="menuH">Paused</h2><div class="menu">
+<div class="ov" id="ovMenu"><div class="plate"><div class="mtopbar"><h2 id="menuH">Paused</h2><div class="mbtns"><button class="btn" id="mResume">Resume</button><button class="btn alt plainH" id="mQuit">Save &amp; quit</button></div></div><div class="menu">
+  <div class="mbtns two"><button class="btn alt" id="mPractice">Practice this hole</button><button class="btn alt" id="mExitPr" hidden>Exit practice</button><button class="btn alt" id="mFull" hidden>Full screen</button></div>
     <div class="toggle plainT">Sound effects <button class="ib" id="mSfx" aria-pressed="true">ON</button></div>
   <div class="toggle plainT">Music <button class="ib" id="mMus" aria-pressed="true">ON</button></div>
   <div class="toggle plainT">Mute everything <button class="ib" id="mMute" aria-pressed="false">OFF</button></div>
-  <div class="toggle plainT">Live sky: real time and weather <button class="ib" id="mLive" aria-pressed="true">ON</button></div><p class="muted" id="liveNote" style="margin:-6px 0 0;font-size:17px"></p><p class="muted" style="margin:0;font-size:15px">Rancho Vista map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Photos and elevation: USGS.</p><p class="muted" id="liveCredit" style="margin:-8px 0 0;font-size:15px">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Rain, wind and thunder: Weather Elements by <a href="https://heltonyan.itch.io/weatherelements" target="_blank" rel="noopener" style="color:inherit">heltonyan</a> (CC BY 4.0).</p>
-  <div class="toggle plainT">Rich lighting: reflections, sun shafts, soft shadows <button class="ib" id="mLight" aria-pressed="true">ON</button></div>
-  <div class="toggle plainT">Reduce motion (no ball tracking, no shake) <button class="ib" id="mReduce" aria-pressed="false">OFF</button></div>
-  <div class="legend" id="ctlLegend" aria-label="Controls"></div><p class="muted" id="ctlNote" style="margin:0;font-size:18px"></p>
-  <button class="btn" id="mResume">Resume</button>
-  <button class="btn alt" id="mFull" hidden>Full screen</button>
-  <button class="btn alt" id="mPractice">Practice this hole</button>
-  <button class="btn alt" id="mExitPr" hidden>Exit practice</button>
-  <button class="btn alt plainH" id="mQuit">Save &amp; quit to title</button></div></div></div>
+  <div class="toggle plainT">Live sky and weather <button class="ib" id="mLive" aria-pressed="true">ON</button></div><p class="muted" id="liveNote" style="margin:-6px 0 0;font-size:17px"></p>
+  <div class="toggle plainT">Rich lighting <button class="ib" id="mLight" aria-pressed="true">ON</button></div>
+  <div class="toggle plainT">Reduce motion <button class="ib" id="mReduce" aria-pressed="false">OFF</button></div>
+  <div class="legend" id="ctlLegend" aria-label="Controls"></div><p class="muted" id="ctlNote" style="margin:0;font-size:18px"></p><p class="muted" style="margin:0;font-size:15px">Rancho Vista map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Photos and elevation: USGS.</p><p class="muted" id="liveCredit" style="margin:0;font-size:15px">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Rain, wind and thunder: Weather Elements by <a href="https://heltonyan.itch.io/weatherelements" target="_blank" rel="noopener" style="color:inherit">heltonyan</a> (CC BY 4.0).</p>
+  </div></div></div>
 <div class="ov" id="ovHand"><div class="plate hand"><div class="hp"><img id="handImg" alt=""></div><div><h2 id="handH">Hand it to …</h2><p id="handTxt"></p><button class="btn big" id="handGo">I'm ready</button></div></div></div>
 <div class="ov" id="ovScore"><div class="plate"><h2 id="scTitle">Scorecard</h2><div id="scBody"></div><div class="foot"><button class="btn" id="scClose">Close</button></div></div></div>
 <div class="ov" id="ovWorld" role="dialog" aria-label="World Tour"><div class="plate"><h2>Find a course</h2><p class="muted" style="margin:0 0 10px">Type any golf course on Earth and we fly you there.</p>
