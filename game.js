@@ -1023,7 +1023,7 @@ function ppGrade() { if (!PPL.on) return; ctx.save(); ctx.setTransform(1, 0, 0, 
   ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,236,180,.12)'; ctx.fillRect(0, 0, W, H); // warm light over everything
   ctx.restore(); }
 /* ---------- lighting (light.js) ---------- */
-const LT_ = window.LIGHT, GB = LT_.buf(), lightLvl = () => settings.light === false ? 0 : Math.min(LT_.cap, G.mode === 'dash' ? 1 : 2);
+const LT_ = window.LIGHT, GB = LT_.buf(), lightLvl = () => settings.light === false ? 0 : Math.min(LT_.cap, G.mode === 'dash' ? LT_.capR : 2);
 const LX = { lvl: 0, sx: 0, sy: 0, on: 0, soft: 0, night: 0, gold: 0, cloud: 0, wet: 0, chop: .2, wa: 0, wt: 0, dirty: false };
 function lightFrame() { const h = hole(), live = liveOn(), V = live ? LIVE.V : null, f = sunFall(h.bearing); SUN[0] = f[0]; SUN[1] = f[1]; LX.lvl = lightLvl(); LX.night = V ? V.night : 0; LX.gold = V ? V.gold : h.golden ? .8 : 0; LX.cloud = V ? Math.max(V.cloud, V.rain, V.snow, V.fog) : .15; LX.wet = V ? V.rain : 0; if (!LX.lvl) return;
   const el = lerp(Math.atan(1 / (h.shadow || 1.8)), .2, LX.gold * .6), w = G.winds[G.holeIdx] || { mph: 5, dir: 0 }; LT_.sun(249 * DEG - (h.bearing || 0), Math.round(el * 25) / 25, Math.round(clamp(LX.cloud * .8 + LX.night * .8, 0, 1) * 5) / 5); LX.chop = clamp(w.mph / 22, .08, 1); LX.wa = w.dir;
@@ -1083,13 +1083,13 @@ function artOf(o) { // the sprite and size (metres) an object is drawn with, for
 const waterAt = i => { let a = 0, b = GB.n - 1; while (a <= b) { const m = (a + b) >> 1, v = GB.i[m]; if (v === i) return true; if (v < i) a = m + 1; else b = m - 1; } return false; };
 let lightT = 0;
 function lightAir() { // after the world and its weather, before the HUD
-  const now = performance.now(), dt = Math.min(.05, (now - lightT) / 1000), lv = LX.lvl; LT_.pace(now - lightT); lightT = now; if (!lv) return; const h = hole(), hz = LIVE.hz, PW = 2048, t = settings.reduce ? 0 : now / 1000, day = 1 - sstep(.25, .6, LX.night), clear = clamp(1.25 - LX.cloud * 1.2, 0, 1); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const now = performance.now(), dt = Math.min(.05, (now - lightT) / 1000), lv = LX.lvl; LT_.pace(now - lightT, G.mode === 'dash'); lightT = now; if (!lv) return; const h = hole(), hz = LIVE.hz, PW = 2048, t = settings.reduce ? 0 : now / 1000, day = 1 - sstep(.25, .6, LX.night), clear = clamp(1.25 - LX.cloud * 1.2, 0, 1); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (lv > 1) { let du = (249 * DEG - cam.yaw - (h.bearing || 0)) * PW / (2 * Math.PI); du = ((du + PW / 2) % PW + PW) % PW - PW / 2; const sx = W / 2 + du, g = sstep(.12, .7, LX.gold), sy = Math.round(hz) - 147 + lerp(26, 132, g), seen = clamp(1.35 - Math.abs(du) / W, 0, 1) * day * clear; LX.sx = sx; LX.sy = sy;
     if (hz > -20) LT_.haze(ctx, W, hz, t, (.05 + g * .22 + (hole().env && /subtrop|tropical|links/.test(h.env.id) ? .1 : 0)) * (1 - LX.night * .5), LX.night > .5 ? '120,130,190' : g > .4 ? '255,206,160' : '255,250,235');
     if (seen > .04 && hz > 8 && sy > -60) { LT_.shafts(ctx, cvs, W, H, sx, sy, seen * (.26 + g * .3), g > .4); LT_.bloom(ctx, sx, sy, 58 + g * 26, seen * .62); }
     LT_.glints(ctx, GB, W, { a: day * clear * (.35 + seen * .6), sx, t });
     if (!settings.reduce && !paused) LT_.dust(ctx, W, H, dt, { sx, sy, a: day * (.18 + clear * .3), wind: clamp((G.winds[G.holeIdx] || { mph: 0 }).mph / 20, 0, 1) * Math.sin((G.winds[G.holeIdx] || { dir: 0 }).dir - cam.yaw), col: h.env && h.env.id === 'desert' ? '255,214,150' : '255,246,200' });
-    if (!settings.reduce) LT_.blur(ctx, cvs, W, H, cam, G.phase === 'aim' || G.phase === 'power'); }
+    if (!settings.reduce) { const me = G.mode === 'dash' && DASH.on ? DASH.racers[DASH.spect != null ? DASH.spect : G.cur] : null, sp = me && me.st === 'drive' ? clamp((me.cart.v - 4) / 9, 0, 1) + (me.cart.turbo > 0 ? .5 : me.cart.boosting ? .3 : 0) : 0; LT_.blur(ctx, cvs, W, H, cam, G.phase === 'aim' || G.phase === 'power', sp, W / 2, hz); } }
   LT_.grade(ctx, W, H, h.env ? h.env.id : 'desert', LX.night); ctx.restore(); }
 function drawWorld() {
   lightFrame(); const hz = renderGround(); LIVE.hz = hz; drawSky(hz); if (liveOn()) window.LIFE.sky(ctx, { W, hz, t: performance.now() / 1000, night: LIVE.V.night, cloud: Math.max(LIVE.V.cloud, LIVE.V.rain, LIVE.V.snow), lat: CUP.loc && CUP.loc.lat, yaw: cam.yaw });
@@ -2955,12 +2955,16 @@ function dashCarts(dt) {
     const moved = Math.hypot(nx - c.x, ny - c.y); c.x = nx; c.y = ny;
     if ((ctl.gas || ctl.brake) && moved < .15 * dt) c.stuck += dt; else c.stuck = Math.max(0, c.stuck - dt * 2);
     if (c.stuck > 2.6) dashRecover(r);
-    if (typeAt(c.x, c.y) === T.WATER) { try { landFx('splash', { x: c.x, y: c.y }); } catch (e) { } Snd.play('splash'); if (r.human) banner('SPLASH!', 'CART PATH ONLY', 1.2, '#7fd0e8'); const q = reliefSpot(C, c.x, c.y); c.x = q[0]; c.y = q[1]; c.v = 0; c.bump = 1; } else if (Math.abs(c.v) > 1) c.last = [c.x, c.y]; }
+    if (typeAt(c.x, c.y) === T.WATER) { try { landFx('splash', { x: c.x, y: c.y }); } catch (e) { } Snd.play('splash'); if (r.human) banner('SPLASH!', 'CART PATH ONLY', 1.2, '#7fd0e8'); const q = reliefSpot(C, c.x, c.y); c.x = q[0]; c.y = q[1]; c.v = 0; c.bump = 1; } else if (Math.abs(c.v) > 1) c.last = [c.x, c.y];
+    if (c.v > 2.5 && !settings.reduce && Math.random() < dt * c.v * (ctl.hb || t === T.SAND ? 6 : 3)) dashKick(c, F, typeAt(c.x, c.y)); }
   // cart bumps: both slow briefly; balls and committed swings are untouched
   for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i].cart, b = rs[j].cart, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
     if (d < 2.3 && d > 1e-4) { const push = (2.3 - d) / 2; a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push;
       if (Math.abs(a.v) + Math.abs(b.v) > 2.5) { a.v *= .45; b.v *= .45; a.bump = b.bump = .7; if (rs[i].human || rs[j].human) { shake(2); Snd.play('bump'); try { const S = SK(), q = skAt((a.x + b.x) / 2, (a.y + b.y) / 2, gz(a.x, a.y) + 1); if (S && q) skWord(S, 'BONK!', q.x, q.y - 30, { size: 40, rot: -.1, life: .6, hollow: true }); } catch (e) { } } } } }
 }
+function dashKick(c, F, t) { // what the back wheels throw up: sand, clippings, dust or path grit
+  const sd = Math.random() < .5 ? -.45 : .45, x = c.x - F[0] * .9 + F[1] * sd, y = c.y - F[1] * .9 - F[0] * sd, z = gz(x, y) + .06, q = Math.random(), grass = t === T.ROUGH || t === T.FAIR || t === T.FRINGE || t === T.TEE, col = t === T.SAND ? (q < .5 ? '#f4e2b0' : '#dcc284') : grass ? (q < .4 ? '#8fd040' : q < .75 ? '#4f8f2c' : '#cbe87a') : t === T.PATH || t === T.LOT ? (q < .5 ? '#d8d2c8' : '#a8a09a') : q < .5 ? '#d8c8a8' : '#b89a6a', up = .8 + c.v * .12;
+  emit(x, y, z, -F[0] * c.v * .28 + (Math.random() - .5) * 1.2, -F[1] * c.v * .28 + (Math.random() - .5) * 1.2, up * (.5 + Math.random()), .35 + Math.random() * .35, t === T.SAND ? .13 : grass ? .07 : .12, col, grass || t === T.SAND ? 6 : 1.2); }
 let DOBS = null, DOBS_C = null;
 function dashObstacles() { if (DOBS_C === COURSE) return DOBS; DOBS_C = COURSE; DOBS = COURSE.objs.filter(o => ['cactus', 'tree', 'mesa', 'truck', 'ledge', 'rock', 'culvert'].includes(o.k)).map(o => ({ x: o.x, y: o.y, r: o.k === 'cactus' ? .45 : o.k === 'tree' ? (o.r || 2) * .8 : o.k === 'mesa' ? o.w * .55 : o.k === 'truck' ? 2.3 : o.k === 'ledge' ? o.w * .45 : o.k === 'rock' ? o.h * .55 : 1.5 })); return DOBS; }
 function dashRecover(r) { const c = r.cart, P = dashPath(), q = nearestOnPath(P, c.x, c.y); c.x = q[0]; c.y = q[1]; c.v = 0; c.stuck = 0; const nxt = P[Math.min(P.length - 1, q[2] + 1)]; c.yaw = Math.atan2(nxt[0] - c.x, nxt[1] - c.y);
@@ -3109,10 +3113,10 @@ function dashExit() { DASH.on = false; G.mode = null; G.speed = 1; document.body
 function dashVis(add) {
   const cur = G.cur;
   for (const r of DASH.racers) { const c = r.cart, inCart = r.st === 'drive' || r.st === 'enter' && r.t > .3 || r.st === 'exit' && r.t < .2;
-    add({ k: 'dash', x: c.x, y: c.y, draw: p => dashDrawCart(r, p, inCart) });
+    add({ k: 'dash', x: c.x, y: c.y, draw: p => dashDrawCart(r, p, inCart) }) && drawShadow(c.x, c.y, CART.h, .7, 'cart');
     const shotMe = r.i === cur && r.human && ['aim', 'power', 'return', 'swing', 'flight', 'result'].includes(G.phase);
     if (!inCart && !shotMe && r.finish == null) { const at = r.st === 'walk' || r.st === 'exit' || r.st === 'enter' ? r.pos : r.st === 'tee' || r.st === 'aim' || r.st === 'swing' || r.st === 'flight' ? { x: r.p.x - Math.sin(r.face || 0) * .55 + Math.cos(r.face || 0) * .5, y: r.p.y - Math.cos(r.face || 0) * .55 - Math.sin(r.face || 0) * .5 } : r.pos;
-      add({ k: 'dash', x: at.x, y: at.y, draw: p => dashDrawGolfer(r, p) }); }
+      add({ k: 'dash', x: at.x, y: at.y, draw: p => dashDrawGolfer(r, p) }) && drawShadow(at.x, at.y, (SPR[r.p.name] || {}).Hm || ADULT_M, .22, 'crew'); }
     // balls: each golfer's own colour; the player's ball in flight is drawn by the normal pipeline
     if (r.finish == null) { if (r.human && r.i === cur && (G.phase === 'flight' || G.phase === 'result')) continue;
       const b = r.st === 'flight' ? r.ball : { x: r.p.x, y: r.p.y, z: null }; add({ k: 'dash', x: b.x, y: b.y, draw: p => dashDrawBall(r, b, p) }); } }
