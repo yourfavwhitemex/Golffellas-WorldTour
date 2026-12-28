@@ -10,11 +10,18 @@ window.WORLD = (() => {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
     try { const r = await fetch(url, Object.assign({ signal: ac.signal }, opt)); const x = await r.text(); if (!r.ok) throw new Error('HTTP ' + r.status); return JSON.parse(x); } finally { clearTimeout(t); }
   }
-  async function overpass(q, note) { // busy servers answer with an error page, so take turns and wait between rounds
-    let err; for (let k = 0; k < 6; k++) { if (k) { note && note('Map server is busy. Trying again (' + k + ' of 5)…'); await wait(k % 2 ? 1500 : 9000); }
-      try { const j = await getJSON(OVERPASS[k % OVERPASS.length], 45000, { method: 'POST', body: new URLSearchParams({ data: q }) }); if (j.remark && /error|timed out/i.test(j.remark) && !(j.elements || []).length) throw new Error(j.remark); return j.elements || []; } catch (e) { err = e; } }
-    throw err || new Error('no answer');
-  }
+  /* The map servers are free and shared, and their rules matter: one request at a time, a pause between requests, long waits after a busy answer,
+     and no contact at all with a server that says we are over its limit. Limits are remembered on the device. */
+  const LIMIT = 'gwt:mapLimit', limits = () => { try { return JSON.parse(localStorage.getItem(LIMIT)) || {}; } catch (e) { return {}; } }, hold = (host, ms) => { const L = limits(); L[host] = Date.now() + ms; try { localStorage.setItem(LIMIT, JSON.stringify(L)); } catch (e) { } mem[host] = L[host]; }, mem = {}, free = host => Math.max(limits()[host] || 0, mem[host] || 0) < Date.now();
+  let line = Promise.resolve(), last = 0; const overpass = (q, note) => { const r = line.then(() => ask(q, note)); line = r.catch(() => 0); return r; };
+  async function ask(q, note) { let err = null; const waits = [0, 12000, 40000];
+    for (let k = 0; k < waits.length; k++) { let busy = false; if (k) { note && note('Map server is busy. Trying again in ' + waits[k] / 1000 + ' seconds…'); await wait(waits[k]); }
+      for (const url of OVERPASS) { const host = new URL(url).host; if (!free(host)) { err = new Error('limited'); continue; } await wait(Math.max(0, last + 1500 - Date.now()));
+        try { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45000); let r, x; try { r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ac.signal }); x = await r.text(); } finally { clearTimeout(t); last = Date.now(); }
+          const b = /blocked for ([\d.]+) hour/i.exec(x); if (b || /fair use/i.test(x)) { hold(host, (b ? +b[1] : 3) * 36e5 + 6e5); err = new Error('limited'); continue; } if (r.status === 429) { hold(host, Math.max(60, +r.headers.get('retry-after') || 0) * 1000); err = new Error('limited'); continue; }
+          if (!r.ok) { busy = true; err = new Error('HTTP ' + r.status); continue; } const o = JSON.parse(x); if (o.remark && /error|timed out/i.test(o.remark) && !(o.elements || []).length) { busy = true; err = new Error(o.remark); continue; } return o.elements || []; } catch (e) { if (e instanceof SyntaxError) busy = true; if (!err || err.message !== 'limited') err = e; } }
+      if (!busy) break; }
+    throw err || new Error('no answer'); }
   /* ---------- finding a course ---------- */
   const place = p => [p.city || p.town || p.village || p.county, p.state, p.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(', ');
   const uniq = L => { const s = new Set(); return L.filter(c => !s.has(c.t + c.id) && s.add(c.t + c.id)); };
@@ -40,7 +47,10 @@ window.WORLD = (() => {
     while (parts.length) { let r = parts.pop(), go = true; while (go && !same(r[0], r[r.length - 1])) { go = false; for (let i = 0; i < parts.length; i++) { const p = parts[i], e1 = r[r.length - 1]; if (same(p[0], e1)) r = r.concat(p.slice(1)); else if (same(p[p.length - 1], e1)) r = r.concat(p.slice().reverse().slice(1)); else continue; parts.splice(i, 1); go = true; break; } } if (r.length > 2) out.push(r); }
     return out;
   }
-  async function load(c, note) {
+  const SHELF = 'gwt-courses-2', shelfKey = c => 'https://course.local/' + c.t + c.id, shelf = async () => { try { return window.caches ? await caches.open(SHELF) : null; } catch (e) { return null; } };
+  async function load(c, note) { const S = await shelf(); if (S) try { const h = await S.match(shelfKey(c)); if (h) { const M = await h.json(); if (M.v === 2 && Date.now() - (M.at || 0) < 90 * 864e5) return M; } } catch (e) { }
+    const M = await fetchCourse(c, note); if (S && (M.holes.length || M.outline)) try { M.at = Date.now(); await S.put(shelfKey(c), new Response(JSON.stringify(M))); } catch (e) { } return M; }
+  async function fetchCourse(c, note) {
     const T_ = { N: 'node', W: 'way', R: 'rel' }[c.t], cos = Math.cos(c.lat * Math.PI / 180); note && note('Finding the course on the map…');
     let s, w, n, e, outline = null; if (T_ !== 'node') { const o = (await overpass(`[out:json][timeout:30];${T_}(${c.id});out tags geom;`, note))[0]; outline = o && rings(o); if (outline && !outline.length) outline = null; }
     if (outline) { const p = outline.flat(); s = Math.min(...p.map(q => q[0])); n = Math.max(...p.map(q => q[0])); w = Math.min(...p.map(q => q[1])); e = Math.max(...p.map(q => q[1])); if ((n - s) * 111 > 9 || (e - w) * 111 * cos > 9) throw new Error('too big'); }
