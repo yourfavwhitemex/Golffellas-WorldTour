@@ -1,11 +1,11 @@
 {
   "name": "GOLFFELLAS: World Tour",
   "short_name": "World Tour",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "fullscreen",
-  "orientation": "portrait",
-  "background_color": "#2a1d36",
-  "theme_color": "#2a1d36",
+  "orientation": "any",
+  "background_color": "#123c86",
+  "theme_color": "#123c86",
   "icons": [
     {
       "src": "ui/icon-192.png",
@@ -18,10 +18,21 @@
       "type": "image/png"
     },
     {
-      "src": "ui/icon-512.png",
+      "src": "ui/icon-mask-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "/",
+  "scope": "./",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "description": "Play any golf course on Earth with the crew.",
+  "categories": [
+    "games",
+    "sports"
   ]
 }

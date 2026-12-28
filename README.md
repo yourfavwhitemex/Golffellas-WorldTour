@@ -26,6 +26,7 @@ Plain HTML, CSS and JavaScript. No build step.
 
 - `adventure.js` holds the rules for the Golf Adventure side games: Bingo Bango Bongo, Wolf, Three-Club Challenge, Worst Ball and Tee-Box Croquet.
 - `tools/make_adventure_banners.py` draws the Golf Adventure banners and menu scenery from the Mode Select art and the crew sprites.
+- `app.js` and `sw.js` make it installable: the Add to Home Screen button, and a copy kept on the phone for playing with no signal.
 - `light.js` is the lighting engine: procedural noise, normal, roughness and occlusion maps per surface, a high-range sky that lights the water, planar reflections, soft shadows, light through leaves, relit golfers (`tools/add_golfer.py` adds a new one from an art pack), sun shafts, motion blur, motes and a colour grade per kind of course. The pause menu has a Rich lighting switch, and it steps down by itself if a device runs slow.
 - Walls, fences and hedges come from OpenStreetMap too. `whole.js` cuts them into panels with openings at paths and lines of play; the ball bounces off them and carts stop at them.
 - `life.js` draws birds, petals, leaves, fireflies, northern lights, the Cart Dash countdown and the win fireworks, with art packed from pixelfx by `tools/make_pixelfx.py`.
