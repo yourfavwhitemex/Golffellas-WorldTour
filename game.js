@@ -223,10 +223,10 @@ function norm(x, y) { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; }
 function segDist(px, py, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t); }
 const ell = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
 const HOLES_YD = [];
-/* ---------- JOSHUA VISTA: nine holes laid out from a real high-desert course ----------
+/* ---------- RANCHO VISTA: nine holes laid out from a real high-desert course ----------
    data/vista.js holds one terrain grid, height grid, trees and houses per hole (built by tools/import_vista.py). */
 const VISTA_AT = { lat: 34.62, lon: -118.2 };
-/* Joshua Vista's skyline, by compass direction every 15 degrees from north: open Mojave to the north and east, the San Gabriels to the south. */
+/* Rancho Vista's skyline, by compass direction every 15 degrees from north: open Mojave to the north and east, the San Gabriels to the south. */
 const VENV = window.ENV && window.ENV.pick({ key: 'vista', lat: VISTA_AT.lat, lon: VISTA_AT.lon, force: 'desert', skyline: { near: [0, 0, 0, 0, 0, 0, .1, .5, 1.2, 1.9, 2.4, 2.7, 2.8, 2.6, 2.5, 2.2, 1.8, 1.4, .9, .5, .3, .1, 0, 0], far: [.2, .1, .1, .2, .2, .4, 1, 2.2, 3.4, 4.2, 4.3, 4, 3.7, 3.2, 2.8, 2.4, 2, 1.6, 1.5, 1.6, 1.7, 1.4, .8, .4], sea: Array(24).fill(0) } });
 function vistaHole(v) { const env = v.env || VENV, SH = window.ENV.SHAPE, plants = env.plants || (env.id === 'desert' ? [] : null);
   const [x0, y0, x1, y1] = v.bounds, tw = (x1 - x0) * RES, th = (y1 - y0) * RES, bin = v.raw ? '' : atob(v.grid), grid = v.raw || new Uint8Array(tw * th), g = v.green, ca = Math.cos(g.a), sa = Math.sin(g.a), rm = Math.min(g.r[0], g.r[1]);
@@ -259,12 +259,12 @@ function vistaHole(v) { const env = v.env || VENV, SH = window.ENV.SHAPE, plants
 const VISTA0 = HOLES_YD.length; if (window.VISTA && window.VISTA_ALL) window.WHOLE.fromVista(window.VISTA_ALL, window.VISTA); (window.VISTA || []).forEach(v => HOLES_YD.push(vistaHole(v)));
 /* Tournaments are played on a run of holes: base is the first hole's index, n how many. */
 const CUPS = {
-  nine: { id: 'nine', base: VISTA0, n: 9, tab: 'Joshua Vista', len: '9 holes', title: 'Joshua Vista · Front Nine', win: 'the Front Nine', club: 'Joshua Vista Golf Club', loc: VISTA_AT, wx: 'PALMDALE, CA', where: 'Joshua Vista Golf Club · laid out from a real high-desert course', about: 'A real high-desert nine: real hole shapes, real ponds, real hills.' },
-  pond: { id: 'pond', base: VISTA0 + 6, n: 3, tab: 'Vista Finish', len: '3 holes', title: 'Joshua Vista · The Finish', win: 'The Finish', club: 'Joshua Vista Golf Club', loc: VISTA_AT, wx: 'PALMDALE, CA', where: 'Joshua Vista Golf Club · holes 7, 8 and 9', about: 'Joshua Vista quick round: two holes on the pond, then home.' }
+  nine: { id: 'nine', base: VISTA0, n: 9, tab: 'Rancho Vista', len: '9 holes', title: 'Rancho Vista · Front Nine', win: 'the Front Nine', club: 'Rancho Vista Golf Club', loc: VISTA_AT, wx: 'PALMDALE, CA', where: 'Rancho Vista Golf Club · laid out from a real high-desert course', about: 'A real high-desert nine: real hole shapes, real ponds, real hills.' },
+  pond: { id: 'pond', base: VISTA0 + 6, n: 3, tab: 'Rancho Vista Finish', len: '3 holes', title: 'Rancho Vista · The Finish', win: 'The Finish', club: 'Rancho Vista Golf Club', loc: VISTA_AT, wx: 'PALMDALE, CA', where: 'Rancho Vista Golf Club · holes 7, 8 and 9', about: 'Rancho Vista quick round: two holes on the pond, then home.' }
 };
 const WORLD0 = HOLES_YD.length, WKEY = 'gwt:world', WREC = 'gwt:worldRecent', WENV = 'gwt:worldEnv'; let CUP = CUPS.nine;
 const cupHoles = () => HOLES.slice(CUP.base, CUP.base + CUP.n), cupK = () => G.holeIdx - CUP.base, cupLast = () => CUP.base + CUP.n - 1, titleCase = s => s.toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase());
-function courseNow() { const w = CUP.id === 'world' && WM; return w ? { id: WM.M.id + (WM.k ? '/' + WM.k : ''), name: CUP.title, club: WM.M.name, where: WM.M.where, lat: WM.M.lat, lon: WM.M.lon, env: WM.env.id, made: WM.made, holes: [...Array(WM.count).keys()].map(i => WORLD0 + i) } : { id: 'home', name: 'Joshua Vista', club: 'Joshua Vista', where: 'Home course · high desert', lat: VISTA_AT.lat, lon: VISTA_AT.lon, env: 'desert', holes: [...Array(9).keys()].map(i => VISTA0 + i) }; }
+function courseNow() { const w = CUP.id === 'world' && WM; return w ? { id: WM.M.id + (WM.k ? '/' + WM.k : ''), name: CUP.title, club: WM.M.name, where: WM.M.where, lat: WM.M.lat, lon: WM.M.lon, env: WM.env.id, made: WM.made, holes: [...Array(WM.count).keys()].map(i => WORLD0 + i) } : { id: 'home', name: 'Rancho Vista Golf Club', club: 'Rancho Vista Golf Club', where: 'Home course · high desert', lat: VISTA_AT.lat, lon: VISTA_AT.lon, env: 'desert', holes: [...Array(9).keys()].map(i => VISTA0 + i) }; }
 function setCup(id) { if (id === 'world' && !CUPS.world) worldRestore(); CUP = CUPS[id] && HOLES[CUPS[id].base] ? CUPS[id] : CUPS.nine; try { liveSwap(); } catch (e) { } }
 /* World Tour: holes built by world.js from map data sit after the built-in ones and are replaced with each new course. */
 let WM = null; // { M: trimmed map data, k: which round, span, rounds, made }
@@ -277,8 +277,8 @@ function worldSpan(id) { const S = worldSpans(WM.count), q = S.find(a => a[0] ==
   CUPS.world = { id: 'world', base: WORLD0 + q[2], n: q[3], tab: 'World Tour', len: M.name, title: M.name + (rd && rd.name ? ' · ' + rd.name : ''), win: 'the round', club: M.name, loc: { lat: M.lat, lon: M.lon }, env: WM.env, where: M.where || 'World Tour', about: WM.made ? 'The map only has this course\'s outline and water, so the holes inside it are our own.' : 'Real holes from the map. ' + WM.count + ' mapped here.' }; CUPS.world.about += ' Scenery: ' + WM.env.label + (WM.env.season ? ', ' + WM.env.season : '') + '.';
   store.set(WKEY, { M, k: WM.k, span: WM.span }); }
 function worldRestore() { try { const s = store.get(WKEY, null); return !!(s && s.M && s.M.v === 2 && window.WORLD && worldSet(s.M, s.k, s.span)); } catch (e) { return false; } }
-const TOUR = window.TOUR; let tourLoad = null; // { pin, ready, fail }: a course loading while the plane is on its way
-const tourPinOf = (id, S) => id === 'home' ? { home: true, name: 'Joshua Vista', where: 'Home course', lat: VISTA_AT.lat, lon: VISTA_AT.lon } : { name: S.name, where: S.where, lat: S.lat, lon: S.lon, ref: { t: id[0], id: +id.slice(1), name: S.name, where: S.where, lat: S.lat, lon: S.lon } };
+const TOUR = window.TOUR; { const B = store.get(TOUR.KEY, {}); if (B.home && /Joshua/.test(B.home.name || '')) { B.home.name = 'Rancho Vista Golf Club'; store.set(TOUR.KEY, B); } } let tourLoad = null; // { pin, ready, fail }: a course loading while the plane is on its way
+const tourPinOf = (id, S) => id === 'home' ? { home: true, name: 'Rancho Vista Golf Club', where: 'Home course', lat: VISTA_AT.lat, lon: VISTA_AT.lon } : { name: S.name, where: S.where, lat: S.lat, lon: S.lon, ref: { t: id[0], id: +id.slice(1), name: S.name, where: S.where, lat: S.lat, lon: S.lon } };
 function tourPins() { const B = store.get(TOUR.KEY, {}), out = [tourPinOf('home')]; out[0].done = !!B.home; for (const id in B) if (id !== 'home') out.push(Object.assign(tourPinOf(id, B[id]), { done: true })); const far = p => out.every(q => Math.hypot(q.lat - p.lat, q.lon - p.lon) > .06); for (const r of store.get(WREC, [])) { const p = { name: r.name, where: r.where, lat: r.lat, lon: r.lon, ref: r }; if (far(p)) out.push(p); } for (const p of TOUR.STOPS) if (far(p)) out.push(Object.assign({}, p)); return out; }
 function tourAim(pin) { const M = TOUR.M; let i = M.pins.findIndex(p => p.home && pin.home || Math.hypot(p.lat - pin.lat, p.lon - pin.lon) < .06); if (i < 0) { M.pins.push(pin); i = M.pins.length - 1; } else if (pin.ref) Object.assign(M.pins[i], { ref: pin.ref, name: pin.name, where: pin.where || M.pins[i].where }); M.tgt = i; tourPanel(); }
 function tourPanel() { const M = TOUR.M, p = M.pins[M.tgt]; if (!p) return; const here = M.near === M.tgt, d = TOUR.miles(p), L = tourLoad && tourLoad.pin === p ? tourLoad : null; $('#tName').textContent = p.name; $('#tWhere').textContent = (p.where || '') + (here ? '' : (p.where ? ' · ' : '') + Math.round(d).toLocaleString('en-US') + ' mi'); $('#tGo').textContent = L && !L.ready && !L.fail ? (M.auto ? 'Flying…' : 'Loading…') : M.auto ? 'Flying…' : here ? 'Tee off' : 'Fly there'; $('#tGo').disabled = M.auto || !!(L && !L.ready && !L.fail); $('#tDone').hidden = !p.done; const n = Object.keys(store.get(TOUR.KEY, {})).length; $('#tPass').textContent = 'Passport' + (n ? ' ' + n : ''); }
@@ -379,7 +379,7 @@ function buildCourse(hi) {
         c = shade(k > .004 ? PAL.rockL : k < -.004 ? PAL.rockD : PAL.rock, (Math.floor(y * 2) % 3 === 0 ? .88 : 1) * (.95 + hh * .08)); break; }
       case T.LOT: { const stripe = h.lotStripe ? h.lotStripe(x, y) : (Math.abs(((y - 283) % 6) - 3) < .25 && x < -121) ? 1 : 0, crack = Math.abs(vnoise(x * .8, y * .8) - .5) < .02;
         c = stripe ? shade(hex('#e8d890'), .9) : crack ? shade(hex('#2e2a30'), 1) : shade(hex('#55505a'), .92 + hh * .1 + vnoise(x / 4, y / 4) * .1); break; }
-      default: c = h.env ? envColor(h.env, x, y) : desertColor(x, y);
+      default: { const yk = Q && t === T.DESERT ? wholeCell(Q, x * U, y * U) : -1; c = yk >= 0 && Q.W.yard[yk] ? yardColor(x, y) : h.env ? envColor(h.env, x, y) : desertColor(x, y); }
     }
     const grass = t === T.FAIR || t === T.ROUGH || t === T.FRINGE || t === T.TEE || t === T.GREEN, c0 = c;
     if (grass) { const n = [at(i - 1, j), at(i + 1, j), at(i, j - 1), at(i, j + 1)];
@@ -423,7 +423,7 @@ function buildCourse(hi) {
     objs.forEach(o => { if (o.k === 'cactus') o.h = 2.4 + hash2(Math.floor(o.x * 7), Math.floor(o.y * 7)) ** 1.7 * 8.6; // 2.4 m youngsters to 11 m old-timers
       else if (o.k === 'truck') { o.h = 1.9; o.w = 5.6; } else if (o.k === 'cart') { o.h = CART.h; o.w = CART.len; } else if (o.k === 'stake') o.h = 1; }); }
   try { C.lights = holeLights(HOLES[hi], C); for (const L of C.lights) objs.push({ k: 'tower', x: L.x, y: L.y, h: 20, w: 3.1 }); } catch (e) { C.lights = []; }
-  objs.forEach(o => o.gz = gzC(C, o.x, o.y)); C.objs = objs; C.far = Q ? wholeFar(C, h) : []; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa');
+  objs.forEach(o => o.gz = o.k === 'house' ? footZ(C, o) : gzC(C, o.x, o.y)); C.objs = objs; C.far = Q ? wholeFar(C, h) : []; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa');
   // minimap
   const pad = Q ? 40 : 0, mx0 = bx0 - pad, my0 = by0 - pad, mW = bx1 - bx0 + 2 * pad, mH = by1 - by0 + 2 * pad; C.mb = { x0: mx0 * U, y0: my0 * U, w: mW * U };
   const mkMap = (mxW, mxH) => { const sc = Math.min(mxW / mW, mxH / mH), mw = Math.round(mW * sc), mh = Math.round(mH * sc), [mm, mc] = cv(mw, mh), md = mc.createImageData(mw, mh), m32 = new Uint32Array(md.data.buffer);
@@ -444,12 +444,16 @@ function gradC(C, x, y) { const e = .55; return [(gzC(C, x + e, y) - gzC(C, x - 
 function typeAtC(C, x, y) { const i = Math.floor((x - C.x0) * TPM), j = Math.floor((y - C.y0) * TPM); if (i < 0 || j < 0 || i >= C.tw || j >= C.th) { if (!C.W) return T.OB; const t = wholeType(C.W, x, y); return t === T.GREEN ? T.FAIR : t; } return C.grid[j * C.tw + i]; }
 /* ---------- the whole course around the hole being played (whole.js) ----------
    Q holds the shared ground plus this hole's place on it: cell = c0 + c1*x + c2*y, d0 + d1*x + d2*y for hole metres x, y. */
-function wholePaint(W, PL, E) { if (W.col) return; const n = W.w * W.h, col = W.col = new Uint32Array(n), t = W.type; W.tex = new Uint32Array(n); W.env = E;
+function wholeYards(W) { // a watered yard round every house and the clubhouse
+  const m = W.yard = new Uint8Array(W.w * W.h), g = W.res, spot = (x, y, r) => { const ci = (x - W.x0) * g, cj = (y - W.y0) * g, R = r * g; for (let j = Math.max(0, Math.floor(cj - R)); j <= Math.min(W.h - 1, cj + R); j++) for (let i = Math.max(0, Math.floor(ci - R)); i <= Math.min(W.w - 1, ci + R); i++) { const d = Math.hypot(i - ci, j - cj) / R + (vnoise(i / 4, j / 4) - .5) * .5; if (d < 1) m[j * W.w + i] = 1; } };
+  W.houses.forEach(p => spot(p[0], p[1], 13)); if (!W.decor) W.decor = sceneFor(W); if (W.lodge) spot(W.lodge[0], W.lodge[1], 15); }
+const yardColor = (x, y) => shade(vnoise(x / 5, y / 5) > .6 ? [122, 148, 62] : [98, 132, 52], .88 + vnoise(x / 2, y / 2) * .2);
+function wholePaint(W, PL, E) { if (W.col) return; wholeYards(W); const n = W.w * W.h, col = W.col = new Uint32Array(n), t = W.type; W.tex = new Uint32Array(n); W.env = E;
   for (let j = 0; j < W.h; j++) for (let i = 0; i < W.w; i++) { const k = j * W.w + i, q = t[k], hh = hash2(i, j), x = i / W.res, y = j / W.res; let c;
     if (q === T.FAIR || q === T.TEE) c = shade(PL.fair, (Math.floor((x + y) / 8) % 2 ? 1.06 : .95) * (.97 + hh * .05)); else if (q === T.GREEN) c = shade(PL.green, .98 + hh * .05); else if (q === T.FRINGE) c = shade(PL.fringe, .94 + hh * .07); else if (q === T.ROUGH) c = shade(PL.rough, .85 + vnoise(x / 2, y / 2) * .22 + hh * .06);
     else if (q === T.SAND) c = shade(PL.sand, .95 + hh * .05); else if (q === T.PATH) c = shade(PAL.path, .92 + hh * .08); else if (q === T.WASH) c = shade(PAL.wash, .92 + vnoise(x / 3, y) * .1 + hh * .05);
     else if (q === T.WATER) { const edge = i && j && i < W.w - 1 && j < W.h - 1 && (t[k - 1] !== q || t[k + 1] !== q || t[k - W.w] !== q || t[k + W.w] !== q), w = vnoise(x / 5, y / 2.2); c = shade(edge ? hex('#a9d6dc') : Math.abs(w - .5) < .04 ? hex('#7fd0e8') : w > .6 ? hex('#2f86b8') : hex('#256f9f'), .95 + hh * .08); }
-    else c = envColor(E, x, y); col[k] = c; } }
+    else c = W.yard[k] ? yardColor(x, y) : envColor(E, x, y); col[k] = c; } }
 function wholeLink(h, PL) { const W = h.W, f = window.WHOLE.frame({ bearing: h.bearing, at: h.at }), r = W.res, o = f.o; wholePaint(W, PL, h.env);
   const Q = { W, w: W.w, h: W.h, type: W.type, z: W.z, base: h.at[2], f, c: [(o[0] - W.x0) * r, f.R[0] * r / U, f.F[0] * r / U], d: [(o[1] - W.y0) * r, f.R[1] * r / U, f.F[1] * r / U] };
   Object.defineProperty(Q, 'tex', { get() { if (W.sunFor !== h.bearing) wholeSun(W, h.bearing, f); return W.tex; } }); return Q; }
@@ -458,15 +462,16 @@ function wholeSun(W, id, f) { W.sunFor = id; const sx = f.R[0] * .93 + f.F[0] * 
 function wholeCell(Q, x, y) { const a = Math.floor(Q.c[0] + Q.c[1] * x + Q.c[2] * y), b = Math.floor(Q.d[0] + Q.d[1] * x + Q.d[2] * y); return a < 0 || b < 0 || a >= Q.w || b >= Q.h ? -2 : b * Q.w + a; }
 function wholeType(Q, x, y) { const k = wholeCell(Q, x, y); return k < 0 ? T.OB : Q.type[k]; }
 function wholeZ(Q, x, y) { const p = Q.f.out(x / U, y / U); return (window.WHOLE.zAt(Q.W, p[0], p[1]) - Q.base) * U; }
+const footZ = (C, o) => { let z = gzC(C, o.x, o.y); for (let a = 0; a < 8; a++) z = Math.min(z, gzC(C, o.x + Math.cos(a * .785) * o.w * .5, o.y + Math.sin(a * .785) * o.w * .5)); return z - .15; };
 function wholeFar(C, h) { if (!h.W.decor) h.W.decor = sceneFor(h.W); // everything standing outside this hole's grid: trees, houses, the other flags and tees
-  const Q = C.W, W = Q.W, E = h.env, SH = window.ENV.SHAPE, b = h.bounds, out = [], put = (p, m, o) => { const q = Q.f.in(p[0], p[1]); if (q[0] > b[0] + m && q[0] < b[2] - m && q[1] > b[1] + m && q[1] < b[3] - m) return; o.x = q[0] * U; o.y = q[1] * U; o.gz = gzC(C, o.x, o.y); out.push(o); };
+  const Q = C.W, W = Q.W, E = h.env, SH = window.ENV.SHAPE, b = h.bounds, out = [], put = (p, m, o) => { const q = Q.f.in(p[0], p[1]); if (q[0] > b[0] + m && q[0] < b[2] - m && q[1] > b[1] + m && q[1] < b[3] - m) return; o.x = q[0] * U; o.y = q[1] * U; o.gz = o.k === 'house' ? footZ(C, o) : gzC(C, o.x, o.y); out.push(o); };
   W.trees.forEach((t, i) => { const tk = t[3] || E.trees[i % E.trees.length], sh = SH[tk], top = (3.4 + t[2] * 1.25) * sh[0] * U; if (W.lodge && Math.hypot(t[0] - W.lodge[0], t[1] - W.lodge[1]) < 15) return; put(t, 2, { k: tk === 'gorse' ? 'bush' : 'tree', tk, r: t[2] * Math.min(1, sh[1] / 2.3) * U, w: t[2] * sh[1] * U, top, h: top, max: 560 }); });
   W.houses.forEach((p, i) => put(p, 1, { k: 'house', h: (7.6 + hash2(i, 3) * 1.6) * U, w: 15.5 * U, v: Math.floor(hash2(i, 9) * 4), max: 620 })); W.shrubs.forEach((p, i) => put(p, 2, { k: 'shrub', h: 1.2, v: i % 3, max: 170 }));
   const plants = E.plants || (E.id === 'desert' ? [] : null); if (plants) { const n = Math.min(900, W.w * W.h / W.res / W.res / 900); for (let k = 0; k < n; k++) { const x = W.x0 + hash2(k, 21) * W.w / W.res, y = W.y0 + hash2(k, 22) * W.h / W.res; if (window.WHOLE.at(W, x, y) !== T.DESERT) continue; const big = plants.length && k % 4 === 0; put([x, y], 0, big ? plants[0] === 'sag' ? { k: 'cactus', h: 3 + hash2(k, 5) * 5, v: k % 3, max: 380 } : { k: 'joshua', h: 3.6 + hash2(k, 5) * 3, v: k % 3, max: 340 } : { k: 'shrub', h: .9 + hash2(k, 6) * 1.1, v: k % 3, max: 150 }); } }
   W.holes.forEach((q, i) => { if (i === h.wi) return; const F = norm(q.pin[0] - q.tee[0], q.pin[1] - q.tee[1]), R = [F[1], -F[0]], near = (o, r, f) => [o[0] + R[0] * r + F[0] * f, o[1] + R[1] * r + F[1] * f]; const add = (p, o) => { put(p, -1e6, o); }; void add;
     const all = (p, o) => { const e = Q.f.in(p[0], p[1]); o.x = e[0] * U; o.y = e[1] * U; o.gz = gzC(C, o.x, o.y); out.push(o); }; all(q.pin, { k: 'oflag', n: q.n, max: 900 }); all(near(q.tee, -3, 0), { k: 'marker', h: .3, w: .36, max: 90 }); all(near(q.tee, 3, 0), { k: 'marker', h: .3, w: .36, max: 90 });
     if (i % 2 === 0) all(near(q.tee, -11, 9), { k: 'cart', h: CART.h, w: CART.len, v: 0, yaw: Math.atan2(F[0], F[1]) - h.bearing + .5, max: 330 }); else all(near(q.pin, 23, -20), { k: 'cart', h: CART.h, w: CART.len, v: 0, yaw: Math.atan2(F[0], F[1]) - h.bearing - .7, max: 330 }); });
-  if (!W.decor) W.decor = sceneFor(W); W.decor.forEach(d => { const e = Q.f.in(d.p[0], d.p[1]), o = Object.assign({ k: 'scene', x: e[0] * U, y: e[1] * U }, d); o.gz = gzC(C, o.x, o.y); out.push(o); });
+  if (!W.decor) W.decor = sceneFor(W); W.decor.forEach(d => { const e = Q.f.in(d.p[0], d.p[1]), o = Object.assign({ k: 'scene', x: e[0] * U, y: e[1] * U }, d); o.gz = d.lodge ? footZ(C, o) : gzC(C, o.x, o.y); out.push(o); });
   W.flags.forEach(p => { const e = Q.f.in(p[0], p[1]); out.push({ k: 'oflag', x: e[0] * U, y: e[1] * U, gz: gzC(C, e[0] * U, e[1] * U), max: 900 }); }); return out; }
 function sceneFor(W) { // boulders along the water, flower beds by tees and greens, and the clubhouse by the last green
   const out = [], at = (x, y) => window.WHOLE.at(W, x, y), g = W.res, step = Math.max(5, Math.round(7 * g)), okD = t => t === T.DESERT || t === T.ROUGH, taken = []; const far = (x, y, d) => taken.every(q => Math.hypot(q[0] - x, q[1] - y) > d), put = (n2, x, y, h, w, max, d = 6) => { if (!far(x, y, d)) return false; taken.push([x, y]); out.push({ n2, p: [x, y], h, w, max }); return true; };
@@ -997,8 +1002,16 @@ function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-po
     }
     if (PPL.on) ppGround(row, py);
   }
+  if (Q && start > 1) hillsAbove(C, Q, start);
   gctx.putImageData(gimg, 0, 0); return horizon;
 }
+/* Ground higher than the lens sits above the flat horizon line. Walk out along every screen column and stack those slopes up against the sky, near to far. */
+function hillsAbove(C, Q, start) { const { d, r, u } = B, hd = Math.hypot(d[0], d[1]) || 1, F = [d[0] / hd, d[1] / hd], tex = Q.tex; let topRow = start;
+  for (let px = 0; px < W; px++) { const s = (px + .5 - W / 2) / cam.f, dx = F[0] + r[0] * s, dy = F[1] + r[1] * s; let ym = start;
+    for (let t = 14; t < 900; t *= 1.035) { const x = cam.x + dx * t, y = cam.y + dy * t; let z, c, i = Math.floor((x - C.x0) * TPM), j = Math.floor((y - C.y0) * TPM); if (i >= 0 && j >= 0 && i < C.tw && j < C.th) { z = C.hgt[j * C.tw + i]; if (z <= cam.z - t * .03) continue; c = C.tex[j * C.tw + i]; } else { const a = Math.floor(Q.c[0] + Q.c[1] * x + Q.c[2] * y), b = Math.floor(Q.d[0] + Q.d[1] * x + Q.d[2] * y); if (a < 0 || b < 0 || a >= Q.w || b >= Q.h) break; const k = b * Q.w + a; z = (Q.z[k] - Q.base) * U; if (z <= cam.z - t * .03) continue; c = tex[k]; }
+      const X = x - cam.x, Y = y - cam.y, Z = z - cam.z, zc = X * d[0] + Y * d[1] + Z * d[2]; if (zc < 1) continue; const sy = Math.max(0, Math.round(HC - cam.f * (X * u[0] + Y * u[1] + Z * u[2]) / zc)); if (sy >= ym) continue; c = rgb((c & 255) * .56 + 98, (c >> 8 & 255) * .56 + 94, (c >> 16 & 255) * .56 + 86); for (let v = sy; v < ym; v++) g32[v * W + px] = c; ym = sy; }
+    if (ym < topRow) topRow = ym; }
+  if (PPL.on) for (let v = topRow; v < start; v++) ppGround(v * W, v); }
 const SUN = [.93, .36];
 function drawShadow(x, y, h, hw) {
   const L = h * hole().shadow, px = -SUN[1], py = SUN[0];
@@ -1013,7 +1026,7 @@ function drawWorld() {
   if (hz > -40) { const g = ctx.createLinearGradient(0, Math.max(hz, 0), 0, hz + 50); const lv = liveOn(), hzc = lv && LIVE.V.night > .5 ? '70,66,130' : lv && LIVE.V.gold < .35 ? '214,226,232' : hole().golden || lv ? '255,170,110' : '255,190,140'; g.addColorStop(0, `rgba(${hzc},.55)`); g.addColorStop(1, `rgba(${hzc},0)`); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, hz), W, 52); }
   ctx.fillStyle = hole().golden ? 'rgba(60,15,45,.38)' : 'rgba(70,20,50,.32)';
   const vis = [];
-  const add = (o, z = 0) => { const p = projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
+  const add = (o, z = 0) => { const p = o.k === 'house' ? proj(o.x, o.y, o.gz) : projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
   const lit = liveLightsOn() > 0; // the light poles only stand there once it is dark enough to switch them on
   for (const o of COURSE.objs) if ((lit || o.k !== 'tower') && add(o)) drawShadow(o.x, o.y, o.k === 'tree' ? o.top * .9 : o.h, o.k === 'cactus' ? o.h * .07 : o.k === 'tree' ? o.r * .8 : o.k === 'house' ? o.w * .42 : o.k === 'joshua' ? o.h * .12 : o.k === 'mesa' ? o.w * .45 : o.k === 'rock' ? o.h * .8 : o.k === 'cart' ? .62 : o.k === 'truck' ? 1.3 : o.k === 'fence' ? .05 : o.k === 'ledge' ? o.w * .4 : o.k === 'shrub' ? o.h * .6 : o.k === 'culvert' ? 2.3 : o.k === 'marker' ? .18 : .1);
   if (COURSE.far.length) wholeVis(vis);
@@ -1969,11 +1982,12 @@ function makeJoshua(v) { // Joshua tree: shaggy trunk forking into spiky pom-pom
   return c; }
 const HSPR = {}; function envHouse(v) { const E = hole().env, st = E && E.house; if (!st || st === 'stucco') return ART.house[v]; return HSPR[st + v] || (HSPR[st + v] = makeHouse(v, window.ENV.HOUSE[st])); }
 function makeHouse(v, H) { // back of a tract home over a block wall: stucco, tile roof, slider and windows
-  const [c, x] = cv(78, 42), wall = (H ? H[0] : ['#e0c8a4', '#d8b48c', '#e8dcc8', '#cfb8a0'])[v], wallD = (H ? H[1] : ['#c0a480', '#b89068', '#c8b8a0', '#a89078'])[v], roof = (H ? H[2] : ['#b8583a', '#8a6a5e', '#c06a40', '#7a6470'])[v], roofL = (H ? H[3] : ['#d87a50', '#a88878', '#dc8a58', '#988490'])[v], roofD = (H ? H[4] : ['#8a3c28', '#64483e', '#90482a', '#54424e'])[v], R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
+  const [c, x] = cv(78, 46), wall = (H ? H[0] : ['#e0c8a4', '#d8b48c', '#e8dcc8', '#cfb8a0'])[v], wallD = (H ? H[1] : ['#c0a480', '#b89068', '#c8b8a0', '#a89078'])[v], roof = (H ? H[2] : ['#b8583a', '#8a6a5e', '#c06a40', '#7a6470'])[v], roofL = (H ? H[3] : ['#d87a50', '#a88878', '#dc8a58', '#988490'])[v], roofD = (H ? H[4] : ['#8a3c28', '#64483e', '#90482a', '#54424e'])[v], R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
   const two = v % 2 === 0; if (two) { R(16, 9, 44, 14, wall); R(16, 9, 2, 14, wallD); for (let i = 0; i < 8; i++) { R(20 - i, 1 + i, 36 + i * 2, 1, i % 3 === 2 ? roofD : roof); R(20 - i, 1 + i, 3, 1, roofL); } R(13, 9, 50, 1, roofD); [[22, 13], [46, 13]].forEach(([a, b]) => { R(a - 1, b - 1, 11, 8, '#f4ecdc'); R(a, b, 9, 6, '#4a6a86'); R(a, b, 9, 2, '#8ab4cc'); R(a + 4, b, 1, 6, '#f4ecdc'); }); }
   R(6, 26, 66, 16, wall); R(6, 26, 2, 16, wallD); for (let i = 0; i < 7; i++) { const y = 19 + i; R(9 - i, y, 60 + i * 2, 1, i % 3 === 2 ? roofD : roof); for (let k = 9 - i + (i % 2) * 2; k < 68 + i; k += 4) R(k, y, 1, 1, roofL); } R(2, 26, 74, 1, roofD); if (two) R(16, 19, 44, 1, wallD);
   R(12, 29, 11, 6, '#f4ecdc'); R(13, 30, 9, 4, '#4a6a86'); R(13, 30, 9, 1, '#8ab4cc'); R(34, 28, 14, 9, '#f4ecdc'); R(35, 29, 12, 8, '#3a5670'); R(35, 29, 12, 2, '#7aa6c0'); R(41, 29, 1, 8, '#f4ecdc'); R(56, 29, 10, 6, '#f4ecdc'); R(57, 30, 8, 4, '#4a6a86');
-  R(0, 35, 78, 7, (H ? H[5] : '#b8a48c')); R(0, 35, 78, 1, (H ? H[6] : '#dccab0')); for (let k = 0; k < 78; k += 6) { R(k, 36, 1, 3, (H ? H[7] : '#96826c')); R(k + 3, 39, 1, 3, (H ? H[7] : '#96826c')); } R(0, 38, 78, 1, (H ? H[7] : '#a08c74')); return c; }
+  R(0, 35, 78, 7, (H ? H[5] : '#b8a48c')); R(0, 35, 78, 1, (H ? H[6] : '#dccab0')); for (let k = 0; k < 78; k += 6) { R(k, 36, 1, 3, (H ? H[7] : '#96826c')); R(k + 3, 39, 1, 3, (H ? H[7] : '#96826c')); } R(0, 38, 78, 1, (H ? H[7] : '#a08c74')); // planted front: a dark footing with a hedge growing over the wall
+  R(0, 41, 78, 5, '#33401f'); for (let k = 0; k < 78; k += 5) { const h = 4 + Math.floor(hash2(k, v + 3) * 5), y = 45 - h; R(k, y, 6, h, '#3f6a2a'); R(k, y, 5, Math.max(1, h - 3), '#5f9238'); R(k + 1, y, 2, 1, '#8fc04a'); } R(0, 45, 78, 1, '#24301a'); return c; }
 function makeOcotillo() { const [c, x] = cv(16, 30); [[8, 0], [4, 3], [12, 2], [2, 8], [14, 7]].forEach(([tx, ty], i) => { for (let y = ty; y < 29; y++) { const px = Math.round(lerp(tx, 8, (y - ty) / (29 - ty))); x.fillStyle = y % 3 ? '#5a6a2a' : '#7a8a3a'; x.fillRect(px, y, 1, 1); }
   x.fillStyle = '#ff3a1a'; x.fillRect(tx - 1, ty, 2, 3); x.fillStyle = '#ff8a3a'; x.fillRect(tx, ty, 1, 1); }); return c; }
 function makeCulvert() { const [c, x] = cv(52, 20); x.fillStyle = '#9a8a74'; x.fillRect(0, 4, 52, 16); for (let r = 0; r < 4; r++) for (let b = 0; b < 7; b++) { x.fillStyle = (r + b) % 2 ? '#b8a68a' : '#a8967a'; x.fillRect(b * 8 - (r % 2) * 4, 5 + r * 4, 7, 3); }

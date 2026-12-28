@@ -12,14 +12,14 @@ Plain HTML, CSS and JavaScript. No build step.
 - **Golf Adventure:** ring shots on every hole.
 - **Practice:** any hole.
 - **Passport:** finish a round to stamp it. Best scores are kept on the device.
-- **Home course:** Joshua Vista, nine holes built in, no connection needed.
+- **Home course:** Rancho Vista, nine holes built in, no connection needed.
 
 ## Where the courses come from
 
 - `world.js` finds courses with Photon and Nominatim, then builds holes from OpenStreetMap data served by public Overpass servers. Courses with only an outline mapped get nine made-up holes inside it, and the game says so. These are free community servers with fair-use limits, so a busy launch would need its own server.
 - `env.js` picks turf, trees, houses and season from two years of climate data, and draws the skyline from real elevation.
 - Weather, time and wind are live for each course, from Open-Meteo.
-- `data/vista.js` (Joshua Vista) is built by `tools/import_vista.py`.
+- `data/vista.js` (Rancho Vista) is built by `tools/import_vista.py`.
 - `tour.js` holds the map, the famous stops and the passport.
 
 Keep the OpenStreetMap credit in the search box, round setup and pause menu.
