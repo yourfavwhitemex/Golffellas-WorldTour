@@ -783,9 +783,23 @@ function solveFrame(D, kind, x = 0, y = 0, yaw = 0) {
 }
 function frameFor(p) { const k = shotKind(p); frame = solveFrame(k === 'putt' ? clamp(G.tgt, 1.5, 40) : clamp(Math.max(G.tgt, 20), 20, 260), k, p.x, p.y, G.aim); }
 function aimCamTarget(snap) {
-  const p = curP(); if (!p) return; const F = [Math.sin(G.aim), Math.cos(G.aim)];
+  const p = curP(); if (!p) return; const F = [Math.sin(G.aim), Math.cos(G.aim)]; if (overOn(p)) { overCam(p, F); if (snap) Object.assign(cam, camT); return; }
   Object.assign(camT, { x: p.x - F[0] * frame.back, y: p.y - F[1] * frame.back, z: frame.hc + gz(p.x, p.y), yaw: G.aim, pitch: frame.pitch, f: frame.f }); if (snap) Object.assign(cam, camT);
 }
+/* Overhead aiming: while a player lines up a full shot or a chip the camera looks down the aim line from above, with the ball low on the screen
+   and the landing spot high on it, however far the shot goes. Pressing SWING drops it back behind the golfer. VIEW (or V) switches it off and on. */
+const OV = { on: false, t: 9, pitch: 64 * DEG, f: 430 };
+const overCan = p => !!(p && p.human && !G.auto && shotKind(p) !== 'putt' && !G.ring && !G.calib && !advIs('kill'));
+const overOn = p => settings.overAim !== false && G.phase === 'aim' && overCan(p);
+function overCam(p, F) {
+  const port = isPort(), yb = H * (port ? .69 : .84), yt = H * (port ? .38 : .33), a = OV.pitch + Math.atan((yb - HC) / OV.f), b = OV.pitch + Math.atan((yt - HC) / OV.f), ca = 1 / Math.tan(a), cb = 1 / Math.tan(b), e = estimate();
+  const D = Math.max(G.tgt, (e.carry + e.roll) * .88 || 0, yd(18)), g = gz(p.x, p.y), dz = clamp(gz(p.x + F[0] * D, p.y + F[1] * D) - g, -D * .3, D * .3), h = Math.max((D + dz * cb) / (cb - ca), 6);
+  Object.assign(camT, { x: p.x - F[0] * h * ca, y: p.y - F[1] * h * ca, z: g + h, yaw: G.aim, pitch: OV.pitch, f: OV.f });
+}
+function overSync(dt) { const p = curP(), on = overOn(p); OV.t += dt; if (on === OV.on) return; OV.on = on; OV.t = 0; if (p && ['aim', 'power', 'return'].includes(G.phase)) aimCamTarget(); }
+function overToggle() { const p = curP(); if (G.phase !== 'aim' || !overCan(p)) return; settings.overAim = settings.overAim === false; saveSettings(); Snd.play('ui'); syncControls(); }
+function overFeet(p) { const c = { ...cam }; Object.assign(cam, camT); basis(); const f = solveFeet(p); Object.assign(cam, c); basis(); return f; } // stand him where the shot camera will want him, while the lens is still on its way down
+function drawOverBall(p) { const q = projG(p.x, p.y); if (!q) return; const x = Math.round(q.x), y = Math.round(q.y), r = 6 + (settings.reduce ? 0 : Math.sin(performance.now() / 260)); ctx.strokeStyle = '#17121f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y, r, r * .9, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#17121f'; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.fillStyle = '#fff'; ctx.fillRect(x - 2, y - 2, 4, 4); }
 function basis() { const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch); B = { d: [sy * cp, cy * cp, -sp], r: [cy, -sy, 0], u: [sy * sp, cy * sp, cp] }; }
 function proj(x, y, z) { const rx = x - cam.x, ry = y - cam.y, rz = z - cam.z, zc = rx * B.d[0] + ry * B.d[1] + rz * B.d[2]; if (zc < .3) return null;
   const xc = rx * B.r[0] + ry * B.r[1], yc = rx * B.u[0] + ry * B.u[1] + rz * B.u[2]; return { x: W / 2 + cam.f * xc / zc, y: HC - cam.f * yc / zc, s: cam.f / zc, z: zc }; }
@@ -1303,11 +1317,12 @@ function solveFeet(p) { // where his feet go so the sheet's contact pixel sits o
 }
 function golferPlacement(p) { // live during aim; frozen in the world once the swing starts, so nothing slides
   const R = golferSheet(p); if (!R) return null;
-  if (G.phase === 'aim' || G.phase === 'handoff' || !p.feet) { const f = solveFeet(p); if (f) p.feet = f; }
+  if (G.phase === 'aim' && !OV.on || G.phase === 'handoff' || !p.feet) { const f = OV.t < 1.5 ? overFeet(p) : solveFeet(p); if (f) p.feet = f; }
   if (!p.feet) return null; const q = projG(p.feet.x, p.feet.y); if (!q) return null;
   let k = q.s * MPR * (p.feet.adj || 1); if (Math.abs(k - 1) < .004) k = 1; return { R, q, k, ox: Math.round(q.x - R.pivot.x * k), oy: Math.round(q.y - R.pivot.y * k), bp: projG(p.x, p.y) };
 }
 function drawGolfer(lit) { // lit: a second pass at night, no shadow
+  if (OV.on) { const p = curP(), R = golferSheet(p); if (!lit) drawOverBall(p); if (R && LX.lvl && !lit && LT_.FL.left > 0) { const n = R.frames[(drawGolfer.n = ((drawGolfer.n || 0) + 1) % R.frames.length)]; LT_.figure(R.img, n.x * 2, n.y * 2, n.width * 2, n.height * 2); } return; }
   const p = curP(), pl = golferPlacement(p); if (!pl || pl.q.y > H + 120 || pl.q.y < -40) return;
   const { R, q, k, ox, oy } = pl, pw = R.pow, f = R.frames[pw === 'caddie' ? Math.max(0, powAt(POW_MS.caddie, performance.now() - DASH.racers[G.cur].powT)) : rearFrame(p)], S_ = R.sh || R, sf = pw === 'caddie' ? S_.frames[0] : S_.frames[rearFrame(p)], L = hole().shadow || 1.8, Hpx = (SPR[p.name].Hm || ADULT_M) / MPR;
   // shadow: the same silhouette laid on the turf toward the sun's shadow direction, projected through the camera
@@ -1351,13 +1366,13 @@ function drawAimGuide(p) {
     return;
   }
   const e = estimate();
-  ctx.fillStyle = '#fff'; for (let i = 0; i < e.trail.length; i += 8) { const t = e.trail[i]; const q = proj(t[0], t[1], t[2]); if (q) ctx.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+  ctx.fillStyle = '#fff'; for (let i = 0, st = OV.on ? Math.max(8, Math.ceil(e.trail.length / 24)) : 8; i < e.trail.length; i += st) { const t = e.trail[i]; const q = proj(t[0], t[1], t[2]); if (q) ctx.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
   const L = projG(e.land[0], e.land[1]);
   if (L) { // landing area + target marker
     const perp = [F[1], -F[0]], a1 = projG(e.land[0] + perp[0] * e.spread, e.land[1] + perp[1] * e.spread), a2 = projG(e.land[0] - perp[0] * e.spread, e.land[1] - perp[1] * e.spread), d1 = projG(e.land[0] + F[0] * e.spread * .6, e.land[1] + F[1] * e.spread * .6);
-    if (a1 && a2 && d1) { const rx = Math.max(4, Math.hypot(a1.x - a2.x, a1.y - a2.y) / 2), ry = Math.max(2, Math.abs(d1.y - L.y)); ctx.fillStyle = 'rgba(255,140,60,.22)'; ctx.strokeStyle = 'rgba(255,200,120,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(L.x, L.y, rx, ry, Math.atan2(a1.y - a2.y, a1.x - a2.x), 0, 7); ctx.fill(); ctx.stroke(); }
+    if (a1 && a2 && d1) { const rx = Math.max(4, Math.hypot(a1.x - a2.x, a1.y - a2.y) / 2), ry = Math.max(2, Math.abs(d1.y - L.y)); ctx.fillStyle = OV.on ? 'rgba(255,120,30,.38)' : 'rgba(255,140,60,.22)'; ctx.strokeStyle = OV.on ? '#ffe9b0' : 'rgba(255,200,120,.7)'; ctx.lineWidth = OV.on ? 1.5 : 1; ctx.beginPath(); ctx.ellipse(L.x, L.y, OV.on ? Math.max(rx, 10) : rx, OV.on ? Math.max(ry, 7) : ry, Math.atan2(a1.y - a2.y, a1.x - a2.x), 0, 7); ctx.fill(); ctx.stroke(); }
     if (p.focus > 0 && itemsOn() && kind === 'full') { const r2 = clamp(L.s * 1.2, 3, 6), pz = 1 + .25 * Math.sin(performance.now() / 120); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L.x - 10 * pz, L.y); ctx.lineTo(L.x - 4, L.y); ctx.moveTo(L.x + 4, L.y); ctx.lineTo(L.x + 10 * pz, L.y); ctx.moveTo(L.x, L.y - 6 * pz); ctx.lineTo(L.x, L.y - 3); ctx.moveTo(L.x, L.y + 3); ctx.lineTo(L.x, L.y + 6 * pz); ctx.stroke(); ctx.strokeStyle = '#7ae8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(L.x, L.y, r2 * 1.6, r2 * .9, 0, 0, 7); ctx.stroke(); }
-    ctx.strokeStyle = '#ff6a1a'; ctx.lineWidth = 2; const r = clamp(L.s * 1.8, 4, 9); ctx.beginPath(); ctx.ellipse(L.x, L.y, r, r * .55, 0, 0, 7); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(L.x) - 1, Math.round(L.y) - 1, 3, 3);
+    ctx.strokeStyle = '#ff6a1a'; ctx.lineWidth = 2; const r = OV.on ? 4 : clamp(L.s * 1.8, 4, 9); ctx.beginPath(); ctx.ellipse(L.x, L.y, r, r * (OV.on ? .9 : .55), 0, 0, 7); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(L.x) - 1, Math.round(L.y) - 1, 3, 3);
   }
   // roll line to the estimated stop (Dialed In: the real bounce-and-roll path, with the first bounce marked)
   if (e.dialed) { ctx.strokeStyle = SPECIAL['dialed-in'].col; ctx.lineWidth = 2; ctx.beginPath(); [e.land].concat(e.track).concat([e.rest]).forEach((pt, i) => { const q = projG(pt[0], pt[1]); if (!q) return; i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke();
@@ -1365,7 +1380,9 @@ function drawAimGuide(p) {
   const steps = Math.max(2, Math.ceil(e.roll / .8)); ctx.fillStyle = 'rgba(255,240,150,.9)';
   for (let i = 1; i <= (e.dialed ? 0 : steps); i++) { const q = projG(lerp(e.land[0], e.rest[0], i / steps), lerp(e.land[1], e.rest[1], i / steps)); if (q) ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); }
   const R = projG(e.rest[0], e.rest[1]); if (R) { ctx.strokeStyle = PENALTY(e.restType) || e.restType === T.OB ? '#ff3a3a' : '#ffe680'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(R.x - 3, R.y - 2); ctx.lineTo(R.x + 3, R.y + 2); ctx.moveTo(R.x + 3, R.y - 2); ctx.lineTo(R.x - 3, R.y + 2); ctx.stroke(); }
+  if (OV.on && L) overLabel(e, L, R);
 }
+function overLabel(e, L, R) { const bad = PENALTY(e.restType) || e.restType === T.OB, a = Math.round(toYd(e.carry)) + ' YD', b = lieName(e.restType).toUpperCase(); let x = Math.round(L.x + 16), y = Math.round(L.y - 10); ctx.font = '15px "Lilita One", sans-serif'; const w = Math.max(ctx.measureText(a).width, (ctx.font = '11px "Lilita One", sans-serif', ctx.measureText(b).width)) + 12; if (x + w > W - 4) x = Math.round(L.x - 16 - w); plate(x, y, w, 32); chunk(a, x + 6, y + 3, 15, '#ffffff', 'left'); chunk(b, x + 6, y + 18, 11, bad ? '#ff7a6a' : '#ffd23f', 'left'); }
 
 /* ---------- HUD ---------- */
 function chunk(s, x, y, size, col, al = 'center') { ctx.font = size + 'px "Lilita One", sans-serif'; ctx.textAlign = al; ctx.textBaseline = 'top'; ctx.fillStyle = '#1d2029'; ctx.fillText(s, x, y + 2); ctx.fillStyle = col; ctx.fillText(s, x, y); }
@@ -1383,7 +1400,7 @@ function wrapW(s, max) { const out = ['']; for (const w of String(s).split(' '))
 function drawHUD() {
   const h = hole(), p = curP(), w = wind(), port = isPort();
   // hole, distance/wind and golfer plates are live page elements (#hud); the canvas keeps the minimap and meter
-  const far = p && G.phase === 'aim' && shotKind(p) !== 'putt' && !G.calib && pinFar();
+  const far = p && G.phase === 'aim' && shotKind(p) !== 'putt' && !G.calib && !OV.on && pinFar();
   if (p && G.phase !== 'flyover' && port) { if (far && G.mode !== 'dash' && !advIs('kill')) drawMinimap(p, false); if (['aim', 'power', 'return', 'swing'].includes(G.phase)) drawMeter(p); }
   else if (p && G.phase !== 'flyover') {
     if (!G.calib && G.mode !== 'dash' && !advIs('kill')) drawMinimap(p, far);
@@ -2636,7 +2653,7 @@ function update(dt) {
   if (G.react) { G.react.t += sdt; if (G.react.t > G.react.life) G.react = null; } G.shake = Math.max(0, (G.shake || 0) - dt * 8);
   G.flash = Math.max(0, (G.flash || 0) - dt * 2.5); if (G.callout) { G.callout.t += dt; if (G.callout.t > G.callout.life) G.callout = null; } if (G.spPlate) { G.spPlate.t += dt; if (G.spPlate.t > G.spPlate.life) G.spPlate = null; } updateFx(dt);
   if (G.freeze > 0) { G.freeze -= dt; return; }
-  if (G.mode === 'dash' && typeof dashUpdate === 'function' && dashUpdate(dt)) return;
+  overSync(dt); if (G.mode === 'dash' && typeof dashUpdate === 'function' && dashUpdate(dt)) return;
   if (G.phase === 'flyover') { updateFlyover(dt); return; }
   if (p && p.human && !G.auto && G.phase === 'aim') {
     const putt = p.club === PT, rate = (putt ? .22 : .5) * dt; let moved = false;
@@ -2658,7 +2675,7 @@ function update(dt) {
     if (G.follow && G.flightT > .35) { const F = norm(Math.sin(G.shotYaw), Math.cos(G.shotYaw)); const gb = gz(ball.x, ball.y); if (!G.landed && G.flightT > .8 && ball.z - gb < .25) G.landed = true; const bk = G.landed ? 12 : 22; Object.assign(camT, { x: ball.x - F[0] * bk, y: ball.y - F[1] * bk, z: gb + (G.landed ? 4.9 : 7.3) + Math.max(0, ball.z - gb) * .55, yaw: G.shotYaw, pitch: (G.landed ? 19 : 16) * DEG, f: FOCAL }); }
     if ((ball.mode === 'rest' || ball.mode === 'cup') && !(advIs('kill') && killMoving() && ball.t < 40) && !(G.net && netHold())) { settleT += sdt; if (settleT > .45) { settleT = 0; G.phase = 'result'; G.resT = 0; settle(); lookAtResult(); } }
   } else if (G.phase === 'result') { G.resT += sdt; const need = Math.max(G.banner ? Math.min(G.banner.life - G.banner.t, 2.2) + .3 : .6, G.react ? G.react.life - G.react.t : 0); if (G.resT > need) { G.banner = null; G.phase = 'pre'; nextTurn(); } }
-  const k = 1 - Math.exp(-dt * fast * (G.phase === 'aim' ? 14 : G.phase === 'flight' ? 3 : 4));
+  const k = 1 - Math.exp(-dt * fast * (G.phase === 'aim' ? OV.t < .9 ? 5 : 14 : G.phase === 'flight' ? 3 : OV.t < 1.2 ? 7 : 4));
   cam.x = lerp(cam.x, camT.x, k); cam.y = lerp(cam.y, camT.y, k); cam.z = lerp(cam.z, camT.z, k); cam.pitch = lerp(cam.pitch, camT.pitch, k); cam.f = lerp(cam.f || FOCAL, camT.f || FOCAL, k); cam.yaw += angDiff(camT.yaw - cam.yaw) * k;
 }
 function lookAtResult() { // show where it ended (or the relief marker)
@@ -2672,12 +2689,12 @@ function draw() {
     if (['flight', 'result', 'swing'].includes(G.phase) && ball.trail && ball.trail.length) drawTrail(ball.trail);
     if (p.human || G.phase !== 'aim' || true) drawAimGuide(p);
     if (['aim', 'power', 'return', 'swing', 'flight', 'handoff'].includes(G.phase)) drawGolfer(); else if (G.phase === 'result') drawMood(p);
-    if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p);
+    if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result' && !OV.on) drawBall(p);
   }
   drawRings(); if (G.calib) drawCalibration(); drawFx(); if (G.flash > 0) { ctx.fillStyle = `rgba(255,250,230,${G.flash})`; ctx.fillRect(0, 0, W, H); }
   if (G.range && p && p.name === 'Pablo' && G.phase === 'aim') drawRangefinder(p);
   try { drawItemFx(); } catch (e) { }
-  try { liveGrade(); lifeAir(); liveGolfer(p); if (liveOn() && LIVE.V.night > .35 && p && G.phase !== 'flyover' && G.phase !== 'pre') { if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p); } } catch (e) { console.warn(e); }
+  try { liveGrade(); lifeAir(); liveGolfer(p); if (liveOn() && LIVE.V.night > .35 && p && G.phase !== 'flyover' && G.phase !== 'pre') { if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result' && !OV.on) drawBall(p); } } catch (e) { console.warn(e); }
   try { lightAir(); } catch (e) { console.warn(e); }
   ppGrade(); if (G.tagAt) pinTag(G.tagAt[0], G.tagAt[1]);
   ctx.setTransform(1, 0, 0, 1, 0, OY); drawHUD(); drawReact(); drawSpecialPlate(); drawCallout(); drawSpinPrompt(); updateHud();
@@ -2825,6 +2842,7 @@ function syncControls() {
   ['#bLeft', '#bRight', '#bClubDn', '#bClubUp', '#bClub', '#bLow'].forEach(s => $(s).disabled = !aimOn);
   const spinOn = !!(p && p.human && !G.auto && G.phase === 'flight' && ball.mode === 'air' && !ball.spin && !ball.putt); $('#bClubUp').textContent = spinOn ? 'TOP' : '▲'; $('#bClubDn').textContent = spinOn ? 'BACK' : '▼'; if (spinOn) { $('#bClubUp').disabled = false; $('#bClubDn').disabled = false; } $('#swing').disabled = !on && G.phase !== 'flyover';
   $('#bRange').hidden = !(p && p.name === 'Pablo' && p.human && !G.auto); $('#bRange').disabled = !aimOn || (p && p.club === PT); $('#bRange').setAttribute('aria-pressed', !!G.range); if (G.phase !== 'aim') G.range = false;
+  { const b = $('#bView'), can = overCan(p); b.hidden = !(p && p.human && !G.auto) || !!G.ring || advIs('kill'); b.disabled = !aimOn || !can; b.setAttribute('aria-pressed', settings.overAim !== false); $('#viewLbl').textContent = settings.overAim !== false ? 'TOP' : 'BACK'; }
   if (p) { $('#clubLbl').textContent = CLUBS[p.club === PT && p.bag && bladed(p) ? p.bag.filter(c => c).pop() : p.club].id; $('#lowLbl').textContent = p.low ? 'LOW' : 'HIGH'; $('#bLow').setAttribute('aria-pressed', p.low); $('#bLow').disabled = !aimOn || p.club === PT; }
   if (advIs('kill')) { ['#bClubDn', '#bClubUp', '#bClub'].forEach(q => $(q).disabled = true); $('#clubLbl').textContent = CLUBS[G.adv.h.club].id; }
   document.body.classList.toggle('reduce', !!settings.reduce); $('#bSkip').hidden = G.phase !== 'flyover' || isPort(); // on a phone the big SWING button already says SKIP
@@ -3060,7 +3078,7 @@ function bind() { bindOpts(); syncAura();
   $('#selRandom').onclick = pickRandom; $('#lineup').addEventListener('click', e => { const b = e.target.closest('[data-slot]'); if (b) pickSlot(+b.dataset.slot); });
   $('#selBack').onclick = () => { Snd.play('ui'); if (selWin) return; if (pickFull() && slotIdx >= 0) { slotIdx = -1; renderSelect(); } else if (picks.some(Boolean)) { if (pickFull()) { picks = []; slotIdx = 0; } else { slotIdx = slotIdx > 0 && picks[slotIdx - 1] ? slotIdx - 1 : picks.findLastIndex(Boolean); picks[slotIdx] = null; } focusName = null; renderSelect(); } else if (dashSelect || pracSelect) show('tour'); else openSetup(); };
   bindHold('#bLeft', 'l'); bindHold('#bRight', 'r');
-  $('#bClubUp').onclick = () => { if (G.phase === 'flight') applySpin(1); else setClub(curP().club - 1); }; $('#bClubDn').onclick = () => { if (G.phase === 'flight') applySpin(-1); else setClub(curP().club + 1); }; $('#bClub').onclick = () => { const p = curP(); let c = p.club; do { c = (c + 1) % 5; } while (!clubOK(p, c) && c !== p.club); if (p.bag && c < p.club) p.club = -1; setClub(c); }; $('#bLow').onclick = toggleLow;
+  $('#bClubUp').onclick = () => { if (G.phase === 'flight') applySpin(1); else setClub(curP().club - 1); }; $('#bClubDn').onclick = () => { if (G.phase === 'flight') applySpin(-1); else setClub(curP().club + 1); }; $('#bClub').onclick = () => { const p = curP(); let c = p.club; do { c = (c + 1) % 5; } while (!clubOK(p, c) && c !== p.club); if (p.bag && c < p.club) p.club = -1; setClub(c); }; $('#bLow').onclick = toggleLow; $('#bView').onclick = overToggle;
   $('#swing').addEventListener('pointerdown', e => { e.preventDefault(); if (G.phase === 'flyover') return endFlyover(); const p = curP(); if (p && p.human && !paused) { press(); syncControls(); } });
   $('#bSkip').onclick = endFlyover; $('#handGo').onclick = handReady;
   $('#bMenu').onclick = openMenu; $('#bScore').onclick = openScore; $('#scClose').onclick = closeOv; $('#mResume').onclick = closeOv;
@@ -3095,6 +3113,7 @@ function bind() { bindOpts(); syncAura();
     if (e.key === 'f' || e.key === 'F') { $('#bFF').click(); return; }
     const p = curP();
     if (p && p.human && (e.key === 'r' || e.key === 'R') && p.name === 'Pablo' && G.phase === 'aim') { G.range = !G.range; syncControls(); }
+    if (e.key === 'v' || e.key === 'V') { overToggle(); return; }
     if (p && p.human && (e.key === 'e' || e.key === 'E')) { toggleSpecial(); return; }
     if (p && p.human && (e.key === 'i' || e.key === 'I')) { if (G.mode === 'dash' && DASH.on) dashUseItem(DASH.racers[G.cur]); else activateItem(p); return; }
     if (p && p.human && G.phase === 'flight' && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) { e.preventDefault(); applySpin(1); return; }

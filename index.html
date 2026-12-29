@@ -768,6 +768,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 #rings .pick{display:grid!important;grid-template-columns:repeat(7,1fr);gap:4px}#rings .pick button{width:auto!important;min-width:0;height:auto!important;padding:3px 0!important}#rings .pick img{height:44px!important;width:auto!important}.rhs:has(.rh:nth-child(10)){grid-template-columns:repeat(6,1fr);gap:5px}.rhs:has(.rh:nth-child(10)) .rh::before{content:attr(data-n)}.rhs:has(.rh:nth-child(10)) .rh::after{font-size:12px}
 }
 @media (max-width:600px) and (orientation:portrait) and (max-height:620px){#final .moods,#mMap2,#ovDashSetup .dsbl+.dsub,#hole .moods{display:none!important}#final .champ{margin-bottom:0}#seasonBody .seaTwo table.sc td{padding:0 5px;font-size:15px}#seasonBody .seaTwo table.sc img.pt{height:19px}#seasonBody .box .muted{font-size:15px!important}.seaCrew b{font-size:10px}}
+body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])){gap:5px;flex-wrap:nowrap}body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])) .cb{min-width:0;padding:0 7px;flex:0 1 auto}body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])) #bClubDn,body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])) #bClubUp{width:42px}
 </style>
 </head>
 <body data-input="kb">
@@ -866,7 +867,7 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
   <div id="phud" aria-live="polite"></div>
   <div id="controls">
     <div class="grp"><button class="cb" id="bLeft" aria-label="Aim left">◀</button><button class="cb" id="bRight" aria-label="Aim right">▶</button></div>
-    <div class="grp"><button class="cb" id="bClubDn" aria-label="Previous club">▼</button><button class="cb club" id="bClub">CLUB<b id="clubLbl">7I</b></button><button class="cb" id="bClubUp" aria-label="Next club">▲</button><button class="cb club" id="bLow" aria-pressed="false">SHOT<b id="lowLbl">HIGH</b></button><button class="cb club" id="bRange" hidden aria-pressed="false">PABLO<b>RANGE</b></button></div>
+    <div class="grp"><button class="cb" id="bClubDn" aria-label="Previous club">▼</button><button class="cb club" id="bClub">CLUB<b id="clubLbl">7I</b></button><button class="cb" id="bClubUp" aria-label="Next club">▲</button><button class="cb club" id="bLow" aria-pressed="false">SHOT<b id="lowLbl">HIGH</b></button><button class="cb club" id="bView" aria-pressed="true" title="Aim from overhead or from behind the golfer (V)">VIEW<b id="viewLbl">TOP</b></button><button class="cb club" id="bRange" hidden aria-pressed="false">PABLO<b>RANGE</b></button></div>
     <div class="grp"><button id="bItem" hidden title="Item"><img src="sprites/items/joint.png" alt=""><b>ITEM</b></button><button id="bSpecial" hidden aria-pressed="false" data-state="ready"><i aria-hidden="true">★</i><b id="spLbl">SPECIAL</b></button><button id="swing"><span id="swingLbl">SWING</span></button></div>
   </div>
   <div id="dashCtl" hidden><div class="dgrp l"><button class="dk" id="dLeft" aria-label="Steer left">◀</button><button class="dk" id="dRight" aria-label="Steer right">▶</button></div>
