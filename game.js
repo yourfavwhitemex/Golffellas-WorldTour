@@ -774,10 +774,11 @@ const RIG = { full: { f: 880, yb: 225, yt: 66 }, chip: { f: 520, yb: 225, yt: 70
 function rigDist(f, yb) { return f * MPR / Math.cos(Math.atan((yb - HC0) / f)); } // camera-to-ball distance that gives sheet scale 1
 function solveFrame(D, kind, x = 0, y = 0, yaw = 0) {
   const R = RIG[kind] || RIG.full, f = R.f, Dist = rigDist(f, R.yb), off = Math.atan((R.yb - HC0) / f), F = [Math.sin(yaw), Math.cos(yaw)];
+  const lift = isPort() && kind === 'full' ? OY * .42 : 0, yt = R.yt - lift;
   const g0 = COURSE ? gz(x, y) : 0, dz = COURSE ? gz(x + F[0] * D, y + F[1] * D) - g0 : 0; let best = null;
   for (let e = 5 * DEG; e <= 58 * DEG; e += .25 * DEG) { const hc = Dist * Math.sin(e), Bk = Dist * Math.cos(e);
     if (COURSE && gz(x - F[0] * Bk, y - F[1] * Bk) + 1.4 > g0 + hc) continue; // keep the lens above the ground behind the ball
-    const pitch = e - off, yT = HC0 + f * Math.tan(Math.atan2(hc - dz, Bk + D) - pitch), err = Math.abs(yT - R.yt) + (yT < 26 ? 400 : 0);
+    const pitch = e - off, yT = HC0 + f * Math.tan(Math.atan2(hc - dz, Bk + D) - pitch), err = Math.abs(yT - yt) + (yT < 26 - lift ? 400 : 0);
     if (!best || err < best.err) best = { e, err, f, yb: R.yb, Dist, hc, back: Bk, pitch }; }
   return best || { e: 20 * DEG, f, yb: R.yb, Dist, hc: Dist * Math.sin(20 * DEG), back: Dist * Math.cos(20 * DEG), pitch: 20 * DEG - off };
 }
@@ -1159,10 +1160,34 @@ function lightAir() { // after the world and its weather, before the HUD
     if (!settings.reduce && !paused) LT_.dust(ctx, W, H, dt, { sx, sy, a: day * (.18 + clear * .3), wind: clamp((G.winds[G.holeIdx] || { mph: 0 }).mph / 20, 0, 1) * Math.sin((G.winds[G.holeIdx] || { dir: 0 }).dir - cam.yaw), col: h.env && h.env.id === 'desert' ? '255,214,150' : '255,246,200' });
     if (!settings.reduce) { const me = G.mode === 'dash' && DASH.on ? DASH.racers[DASH.spect != null ? DASH.spect : G.cur] : null, sp = me && me.st === 'drive' ? clamp((me.cart.v - 4) / 9, 0, 1) + (me.cart.turbo > 0 ? .5 : me.cart.boosting ? .3 : 0) : 0; LT_.blur(ctx, cvs, W, H, cam, G.phase === 'aim' || G.phase === 'power', sp, W / 2, hz); } }
   LT_.grade(ctx, W, H, h.env ? h.env.id : 'desert', LX.night); ctx.restore(); }
+/* Depth on full shots: a lane laid on the real ground from the ball down the aim line, narrowing into the distance, with a line and a number every
+   50 yards (25 on short ones). It is painted before the trees and flags, so they stand in front of it, and it stays put while the ball flies over it. */
+const YL = { o: null };
+function yardLane() {
+  const p = curP(); if (!p || !p.human || G.auto || advIs('kill') || G.calib) { YL.o = null; return null; }
+  if (['aim', 'power', 'return', 'swing'].includes(G.phase) && !(G.phase === 'swing' && YL.o && M.launched)) { if (shotKind(p) !== 'full') { YL.o = null; return null; } const e = estimate(); YL.o = { x: p.x, y: p.y, yaw: G.aim, max: e.carry + e.roll, land: e.land, spread: e.spread }; }
+  return ['aim', 'power', 'return', 'swing', 'flight'].includes(G.phase) && !OV.on ? YL.o : null;
+}
+function drawYards() {
+  const o = yardLane(); if (!o) return; const F = [Math.sin(o.yaw), Math.cos(o.yaw)], Rv = [F[1], -F[0]], st = yd(o.max < yd(110) ? 25 : 50), hw = yd(7), end = Math.min(o.max + st, yd(330)), at = (d, l) => { const x = o.x + F[0] * d, y = o.y + F[1] * d; return proj(x + Rv[0] * l, y + Rv[1] * l, gz(x, y)); }; // each line is level, at the height of the ground on the aim line
+  ctx.lineCap = 'butt'; let top = 1e9; const seen = []; // the ground's skyline on the way out: what sits behind a rise is not drawn
+  for (let d = yd(8), n = 0; d <= end; d += Math.max(yd(4), d * .07), n++) { const a = at(d, -hw), b = at(d, hw), c = at(d, 0); if (!a || !b || !c) continue; const vis = c.y < top + 1; top = Math.min(top, c.y); if (!vis || n % 2) continue;
+    const d2 = Math.min(end, d + Math.max(yd(4), d * .07)), k = clamp(1 - d / (end * 1.25), .25, 1); for (const s of [-1, 1]) { const u = s < 0 ? a : b, v = at(d2, s * hw); if (!v || v.y > u.y) continue; ctx.strokeStyle = `rgba(255,255,255,${(.5 * k).toFixed(2)})`; ctx.lineWidth = clamp(u.s * .16, 1, 3); ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke(); } }
+  top = 1e9; let ly = 1e9; for (let d = st; d <= end; d += yd(5)) { const c = at(d, 0); if (!c) continue; const vis = c.y < top + 1; top = Math.min(top, c.y); const m = Math.round(toYd(d)); if (m % Math.round(toYd(st)) || !vis) continue;
+    const a = at(d, -hw), b = at(d, hw); if (!a || !b) continue; const w = clamp(c.s * .14, 1, 2); ctx.fillStyle = 'rgba(15,40,20,.35)'; ctx.beginPath(); ctx.moveTo(a.x, a.y + 1); ctx.lineTo(c.x, c.y + 1); ctx.lineTo(b.x, b.y + 1); ctx.lineTo(b.x, b.y + 1 + w); ctx.lineTo(c.x, c.y + 1 + w); ctx.lineTo(a.x, a.y + 1 + w); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    if (ly - c.y > 14) { ly = c.y; const z = Math.round(clamp(8 + c.s * 1.6, 11, 15)); chunk(String(m), Math.round(Math.min(b.x + 5, W - 32)), Math.round(b.y - z * .7), z, '#ffffff', 'left'); } }
+}
+function drawFlightDepth() { // in the air: a line straight down from the ball to its shadow, and the ring you aimed at
+  const o = YL.o; if (!o || G.phase !== 'flight' || ball.putt) return; const L = projG(o.land[0], o.land[1]); if (L) { const rx = clamp(o.spread * L.s, 9, 70), a = clamp(Math.sin(cam.pitch) * 1.1, .22, .8), pu = settings.reduce ? 0 : Math.sin(performance.now() / 180) * .06; ctx.fillStyle = 'rgba(255,120,30,.3)'; ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(L.x, L.y, rx * (1 + pu), rx * a * (1 + pu), 0, 0, 7); ctx.fill(); ctx.stroke(); }
+  const g = gz(ball.x, ball.y), h = ball.z - g; if (h < .5) return; const s = projG(ball.x, ball.y), b = proj(ball.x, ball.y, ball.z); if (!s || !b) return; const x = Math.round(s.x), y0 = Math.round(b.y) + 3, y1 = Math.round(s.y), r = clamp(4 + h * .22, 4, 12);
+  ctx.fillStyle = 'rgba(20,10,30,.4)'; ctx.beginPath(); ctx.ellipse(s.x, s.y, r, r * .4, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let y = y0; y < y1; y += 6) ctx.fillRect(x, y, 1, Math.min(3, y1 - y));
+}
 function drawWorld() {
   lightFrame(); const hz = renderGround(); LIVE.hz = hz; drawSky(hz); if (liveOn()) window.LIFE.sky(ctx, { W, hz, t: performance.now() / 1000, night: LIVE.V.night, cloud: Math.max(LIVE.V.cloud, LIVE.V.rain, LIVE.V.snow), lat: CUP.loc && CUP.loc.lat, yaw: cam.yaw });
   ctx.drawImage(gcan, 0, 0);
-  if (hz > -40) { const g = ctx.createLinearGradient(0, Math.max(hz, 0), 0, hz + 50); const lv = liveOn(), hzc = lv && LIVE.V.night > .5 ? '70,66,130' : lv && LIVE.V.gold < .35 ? '214,226,232' : hole().golden || lv ? '255,170,110' : '255,190,140'; g.addColorStop(0, `rgba(${hzc},.55)`); g.addColorStop(1, `rgba(${hzc},0)`); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, hz), W, 52); }
+  if (hz > -40) { const hd = isPort() ? 78 : 50, g = ctx.createLinearGradient(0, Math.max(hz, 0), 0, hz + hd); const lv = liveOn(), hzc = lv && LIVE.V.night > .5 ? '70,66,130' : lv && LIVE.V.gold < .35 ? '214,226,232' : hole().golden || lv ? '255,170,110' : '255,190,140'; g.addColorStop(0, `rgba(${hzc},.55)`); g.addColorStop(1, `rgba(${hzc},0)`); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, hz), W, hd + 2); }
+  try { drawYards(); } catch (e) { console.warn(e); }
   ctx.fillStyle = hole().golden ? 'rgba(60,15,45,.38)' : 'rgba(70,20,50,.32)';
   const vis = [];
   const add = (o, z = 0) => { const p = o.k === 'house' ? proj(o.x, o.y, o.gz) : projG(o.x, o.y, z); if (!p || p.z < 2 || p.x < -90 || p.x > W + 90 || p.y < -10) return null; vis.push([o, p]); return p; };
@@ -2686,7 +2711,7 @@ function draw() {
   if (G.phase === 'flyover' && G.dioT >= 0) { try { drawDioIntro(); return; } catch (e) { console.warn(e); G.dioT = -1; } }
   basis(); const sk = !settings.reduce && G.shake > 0 ? G.shake : 0; ctx.setTransform(1, 0, 0, 1, Math.round((Math.random() - .5) * sk * 2), Math.round((Math.random() - .5) * sk * 2)); G.tagAt = null; drawWorld(); const p = curP();
   if (p && G.phase !== 'flyover' && G.phase !== 'pre') {
-    if (['flight', 'result', 'swing'].includes(G.phase) && ball.trail && ball.trail.length) drawTrail(ball.trail);
+    if (['flight', 'result', 'swing'].includes(G.phase) && ball.trail && ball.trail.length) drawTrail(ball.trail); drawFlightDepth();
     if (p.human || G.phase !== 'aim' || true) drawAimGuide(p);
     if (['aim', 'power', 'return', 'swing', 'flight', 'handoff'].includes(G.phase)) drawGolfer(); else if (G.phase === 'result') drawMood(p);
     if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result' && !OV.on) drawBall(p);
