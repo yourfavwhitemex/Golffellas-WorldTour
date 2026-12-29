@@ -11,7 +11,7 @@ async function fresh(q, page) { if (page) oldAt = 0; const key = page ? './' : q
   const slow = new Promise(r => setTimeout(async () => { const o = await old; if (o) r(o); }, 5000)).then(o => { slowed = 1; return o; }); let slowed = 0; // a weak signal shouldn't hold the game up
   try { const r = await Promise.race([net, slow]); if (slowed) oldAt = Date.now(); if (r.ok || r.status < 500) return r; oldAt = Date.now(); return (await old) || r; } catch (e) { const o = await old; if (o) { oldAt = Date.now(); return o; } throw e; } }
 async function quick(e) { const o = await had(e.request), net = fetch(e.request).then(r => keep(e.request, r)); if (!o) return net; e.waitUntil(net.catch(() => { })); return o; }
-self.addEventListener('fetch', e => { const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || q.headers.has('range')) return; const mine = u.origin === location.origin; if (mine && u.pathname.endsWith('/version.json')) return; // always straight from the site
+self.addEventListener('fetch', e => { const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || q.headers.has('range')) return; const mine = u.origin === location.origin; if (mine && (u.pathname.endsWith('/version.json') || u.pathname.includes('/press/'))) return; // always straight from the site
   if (!mine && !FONT.test(q.url)) return; if (q.mode === 'navigate') { if (mine && /\/(index\.html)?$/.test(u.pathname)) e.respondWith(fresh(q, true).then(live)); return; }
   if (mine && CODE.test(u.pathname) && !u.pathname.includes('/data/courses/')) e.respondWith(fresh(q).then(live)); else if (!/\/music\//.test(u.pathname)) e.respondWith(quick(e)); });
 /* the page tells us what it loaded before we were running, so the very next open already works offline */
