@@ -1,5 +1,8 @@
+---
+layout: null
+---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="{{ site.github.build_revision | default: 'dev' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -769,11 +772,13 @@ table.sc tr{border-color:#1f56a0}.muted{color:#bcd2f0}
 }
 @media (max-width:600px) and (orientation:portrait) and (max-height:620px){#final .moods,#mMap2,#ovDashSetup .dsbl+.dsub,#hole .moods{display:none!important}#final .champ{margin-bottom:0}#seasonBody .seaTwo table.sc td{padding:0 5px;font-size:15px}#seasonBody .seaTwo table.sc img.pt{height:19px}#seasonBody .box .muted{font-size:15px!important}.seaCrew b{font-size:10px}}
 body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])){gap:5px;flex-wrap:nowrap}body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])) .cb{min-width:0;padding:0 7px;flex:0 1 auto}body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])) #bClubDn,body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])) #bClubUp{width:42px}
+.updFloat{display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 52px);margin:0;z-index:60;white-space:nowrap}body:has(#tour.on,#setup.on,#select.on,#passport.on,#season.on,#final.on) .updFloat:not([hidden]){display:block}
 </style>
 </head>
 <body data-input="kb">
 <div id="loading"><div class="lmap"></div><img class="llogo" src="ui/load-logo.webp" width="720" height="360" alt="GOLFFELLAS World Tour"><div class="lsky" aria-hidden="true"><i class="ljet sh"></i><i class="ljet"></i></div><div class="lcard"><b>Loading the world</b><div id="loadBar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-track"><i class="lb-fill"></i></i><i class="lb-cart"></i><svg class="lb-flag" viewBox="0 0 16 30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d0e20" d="M1 0h4v2h5v1h6v9h-5v-1H5v19H1z"/><path fill="#fbf6ea" d="M2 3h1v26H2z"/><path fill="#c2b9a4" d="M3 3h1v26H3z"/><path fill="#ffce3a" d="M2 1h2v2H2z"/><path fill="#e0262f" d="M4 3h5v1h6v7h-4v-1H4z"/><path fill="#a81a28" d="M9 4h2v7H9z"/><path fill="#fff6ec" d="M6 5h2v1h1v1H8v1H6V7H5V6h1z"/></svg></div><small id="loadPct">0%</small></div></div>
 
+<button class="btn updB updFloat" hidden>New update! Tap to get it</button>
 <section id="title" class="screen" aria-label="Title">
   <picture><source media="(orientation:landscape)" srcset="ui/poster-wide.webp"><source media="(min-aspect-ratio:1/2)" srcset="ui/poster-mid.webp"><img id="poster" src="ui/poster.webp" alt="World Tour poster: the crew on a golf course with the Eiffel Tower, Big Ben, the Taj Mahal and other landmarks behind them." decoding="async"></picture>
   <div id="logoFx" role="img" aria-label="GOLFFELLAS World Tour"><img class="lf-globe" src="ui/logo/globe.webp" alt=""><img class="lf-laurel-left" src="ui/logo/laurel-left.webp" alt=""><img class="lf-laurel-right" src="ui/logo/laurel-right.webp" alt=""><img class="lf-gold-trim" src="ui/logo/gold-trim.webp" alt=""><img class="lf-golffellas" src="ui/logo/golffellas.webp" alt=""><img class="lf-world-tour" src="ui/logo/world-tour.webp" alt=""><img class="lf-golf-ball" src="ui/logo/golf-ball.webp" alt=""></div>
@@ -913,20 +918,20 @@ body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])){gap:5px;flex-wr
 <div class="ov" id="ovHoles"><div class="plate"><h2>Practice which hole?</h2><div id="hpList"></div><div class="foot"><button class="btn alt" id="hpBack">Back</button></div></div></div>
 <div class="ov" id="ovResume"><div class="plate"><h2>Round in progress</h2><p id="resumeTxt"></p><div class="foot"><button class="btn alt plainH" id="rNew">New round</button><button class="btn" id="rGo">Resume</button></div></div></div>
 
-<script src="vendor/sakuga-vfx/core.js"></script>
-<script src="env.js"></script>
-<script src="data/vista.js"></script>
-<script src="data/vista-walls.js"></script>
-<script src="whole.js"></script>
-<script src="world.js"></script>
-<script src="tour.js"></script>
-<script src="light.js"></script>
-<script src="season.js"></script>
-<script src="adventure.js"></script>
-<script src="life.js"></script>
-<script src="net-config.js"></script>
-<script src="net.js"></script>
-<script src="game.js"></script>
-<script src="app.js"></script>
+<script src="vendor/sakuga-vfx/core.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="env.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="data/vista.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="data/vista-walls.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="whole.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="world.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="tour.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="light.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="season.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="adventure.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="life.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="net-config.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="net.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="game.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
+<script src="app.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
 </body>
 </html>
