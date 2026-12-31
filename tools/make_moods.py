@@ -1,7 +1,7 @@
 """ChatGPT sheets on magenta -> game sheets: cut out, drop the drawn ball (the game has its own), half-size copies for the course."""
 from PIL import Image; import numpy as np, json
 from scipy import ndimage; import sys; SRC, OUT = sys.argv[1:3]
-N={'big-jesse':'Big Jesse','brandon':'Brandon','eric':'Eric','jerald':'Jerald','lil-jesse':'Lil Jesse','load':'Load','matt':'Matt','max':'Max','pablo':'Pablo','weezy':'Weezy'}; meta={}
+N={'chop':'Chop','brandon':'Brandon','eric':'Eric','jerald':'Jerald','lil-jesse':'Lil Jesse','load':'Load','matt':'Matt','max':'Max','pablo':'Pablo','weezy':'Weezy'}; meta={}
 def cut(f):
     a=np.array(Image.open(f).convert('RGB')).astype(int); r,g,b=a[...,0],a[...,1],a[...,2]; bg=(r-g>110)&(b-g>110)&(abs(r-b)<70)&(r>150)
     return np.dstack([a,np.where(bg,0,255)]).astype(np.uint8)

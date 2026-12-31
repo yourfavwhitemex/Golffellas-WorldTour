@@ -24,11 +24,11 @@ for a, b in (('caddie-chip', 'caddie'), ('steady-grip', 'steady'), ('soft-landin
 for a, b in (('turbo-battery', 'turbo'), ('sand-tires', 'sand')): save(load(f'power-ups/sheets/{STRIP}-{a}-cart-right.png', False), f'pow/{ID}-{b}-cart.png')
 def head(img):  # right end of the club at impact
     a = img[:, 3 * C:4 * C, 3] > 0; ys, xs = np.nonzero(a); x = xs.max(); return x, float(ys[xs > x - 5].mean())
-ref = np.array(Image.open(f'{S}/hd/big-jesse-swing.png').convert('RGBA')); rj = J('rear-swing.json'); bj = next(g for g in rj['golfers'] if g['id'] == 'big-jesse'); (ax, ay), (bx, by) = head(hd), head(ref)
+ref = np.array(Image.open(f'{S}/hd/chop-swing.png').convert('RGBA')); rj = J('rear-swing.json'); bj = next(g for g in rj['golfers'] if g['id'] == 'chop'); (ax, ay), (bx, by) = head(hd), head(ref)
 print('club head', (ax, ay), 'crew reference', (bx, by), bj['ballContactPx']); ball = {'x': bj['ballContactPx']['x'] + (ax - bx) / 2, 'y': round(bj['ballContactPx']['y'] + (ay - by) / 2, 1)}
 g = json.loads(json.dumps(bj)); g.update(id=ID, name=NAME, sheet=f'rear/{ID}-swing.png', ballContactPx=ball); rj['golfers'] = [q for q in rj['golfers'] if q['id'] != ID] + [g]; keep('rear-swing.json', rj, 1)
-fj = J('front-swing.json'); g = json.loads(json.dumps(next(q for q in fj['golfers'] if q['id'] == 'big-jesse'))); g.update(id=ID, name=NAME, sheet=f'frontswing/{ID}-swing.png'); fj['golfers'] = [q for q in fj['golfers'] if q['id'] != ID] + [g]; keep('front-swing.json', fj, 1)
+fj = J('front-swing.json'); g = json.loads(json.dumps(next(q for q in fj['golfers'] if q['id'] == 'chop'))); g.update(id=ID, name=NAME, sheet=f'frontswing/{ID}-swing.png'); fj['golfers'] = [q for q in fj['golfers'] if q['id'] != ID] + [g]; keep('front-swing.json', fj, 1)
 j = J('atlas.json'); j['sprites'][NAME] = dict(file=f'{ID}.png', full=f'front/{ID}.png', w=70, h=106, anchorX=35, anchorY=101, grip=[35, 59], notes=NOTE); keep('atlas.json', j, 1)
 b = json.load(open(f'{P}/Golffellas-{NO}.json'))['putting']['ballCenter']; j = J('moods.json'); j['golfers'][NAME] = dict(id=ID, contact=[b[0] / 2, b[1] / 2]); keep('moods.json', j, 1)
 j = J('seated/seated.json'); j['golfers'][NAME] = dict(file=f'seated/{ID}.png', cw=cw, ch=80); keep('seated/seated.json', j, 1)
-j = J('lot/lot.json'); w = json.loads(json.dumps(j['walk']['Big Jesse'])); w['file'] = f'walk/{ID}.png'; j['walk'][NAME] = w; keep('lot/lot.json', j)
+j = J('lot/lot.json'); w = json.loads(json.dumps(j['walk']['Chop'])); w['file'] = f'walk/{ID}.png'; j['walk'][NAME] = w; keep('lot/lot.json', j)

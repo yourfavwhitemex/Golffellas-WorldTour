@@ -19,9 +19,9 @@
  "source": "Cart_Path_Only_Arizona_Complete_Asset_Pack / 03_Rear_Swing_Animations",
  "golfers": [
   {
-   "id": "big-jesse",
-   "name": "Big Jesse",
-   "sheet": "rear/big-jesse-swing.png",
+   "id": "chop",
+   "name": "Chop",
+   "sheet": "rear/chop-swing.png",
    "frames": [
     {
      "pose": "address",

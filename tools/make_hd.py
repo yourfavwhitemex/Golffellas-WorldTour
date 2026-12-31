@@ -3,7 +3,7 @@ Back swings come from the Steady Grip and Soft Landing strips: both hold the sam
 import sys, os
 import numpy as np
 from PIL import Image
-P, PUTT, REACT, G = sys.argv[1:5]; O = G + '/sprites/hd'; os.makedirs(O, exist_ok=True); IDS = 'big-jesse brandon eric jerald lil-jesse load matt max pablo weezy'.split()
+P, PUTT, REACT, G = sys.argv[1:5]; O = G + '/sprites/hd'; os.makedirs(O, exist_ok=True); IDS = 'chop brandon eric jerald lil-jesse load matt max pablo weezy'.split()
 def key(f, balls=False):
     a = np.array(Image.open(f).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; bg = (r - g > 110) & (b - g > 110) & (abs(r - b) < 70) & (r > 150); p = np.dstack([a, np.where(bg, 0, 255)]).astype(np.uint8)
     if balls:

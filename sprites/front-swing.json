@@ -13,9 +13,9 @@
  "durationMs": 1000,
  "golfers": [
   {
-   "id": "big-jesse",
-   "name": "Big Jesse",
-   "sheet": "frontswing/big-jesse-swing.png",
+   "id": "chop",
+   "name": "Chop",
+   "sheet": "frontswing/chop-swing.png",
    "frames": [
     {
      "pose": "address",

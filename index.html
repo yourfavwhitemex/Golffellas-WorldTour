@@ -920,6 +920,8 @@ body.port #controls .grp:nth-child(2):has(#bRange:not([hidden])){gap:5px;flex-wr
 <div class="ov" id="ovHoles"><div class="plate"><h2>Practice which hole?</h2><div id="hpList"></div><div class="foot"><button class="btn alt" id="hpBack">Back</button></div></div></div>
 <div class="ov" id="ovResume"><div class="plate"><h2>Round in progress</h2><p id="resumeTxt"></p><div class="foot"><button class="btn alt plainH" id="rNew">New round</button><button class="btn" id="rGo">Resume</button></div></div></div>
 
+<script>/* Big Jesse goes by Chop now: carry his saved seasons, medals and lineups over */
+try { for (const k of Object.keys(localStorage)) if (k.startsWith('gwt:')) { const v = localStorage.getItem(k); if (v.includes('Big Jesse')) localStorage.setItem(k, v.split('Big Jesse').join('Chop')); } } catch (e) { }</script>
 <script src="vendor/sakuga-vfx/core.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
 <script src="env.js?v={{ site.github.build_revision | default: 'dev' }}"></script>
 <script src="data/vista.js?v={{ site.github.build_revision | default: 'dev' }}"></script>

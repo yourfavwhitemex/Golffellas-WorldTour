@@ -2,9 +2,9 @@
  "source": "Cart_Path_Only_Arizona_Complete_Asset_Pack / 01_Golfer_Sprites (front idle)",
  "gameScale": 0.55,
  "sprites": {
-  "Big Jesse": {
-   "file": "big-jesse.png",
-   "full": "front/big-jesse.png",
+  "Chop": {
+   "file": "chop.png",
+   "full": "front/chop.png",
    "w": 70,
    "h": 106,
    "anchorX": 35,

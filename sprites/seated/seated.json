@@ -7,8 +7,8 @@
  ],
  "heightM": 1.35,
  "golfers": {
-  "Big Jesse": {
-   "file": "seated/big-jesse.png",
+  "Chop": {
+   "file": "seated/chop.png",
    "cw": 42,
    "ch": 80
   },

@@ -333,7 +333,7 @@ function openSeason() { const S = seasonGet(); show('season'); $('#season').scro
   if ($('#sSwap')) $('#sSwap').onclick = async () => { Snd.play('hapSel'); const L = (await seasonStops()).filter(p => !S.ev.some(v => v.name === p.name)), p = L[Math.floor(Math.random() * L.length)]; if (!p) return; Object.assign(S.ev[S.k], { name: p.name, where: p.where, lat: p.lat, lon: p.lon }); store.set(SN.KEY, S); openSeason(); };
   $('#sNew').onclick = e => { const b = e.currentTarget; if (!done && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to end it'; return; } Snd.play('ui'); if (seasonSave(S)) store.del(TKEY); store.del(SN.KEY); seasonNew = null; openSeason(); };
   if (done) { Snd.play('winner'); window.LIFE.party($('#seasonBody .champ').parentNode, true); } }
-function seasonSetup() { const N = seasonNew || (seasonNew = { humans: ['Big Jesse'], len: 6, holes: 3 }), H = store.get(SN.HALL, []), opt = (k, v, a, b) => `<button class="opt cupb" data-k="${k}" data-v="${v}" aria-pressed="${N[k] === v}"><b>${a}</b><small>${b}</small></button>`;
+function seasonSetup() { const N = seasonNew || (seasonNew = { humans: ['Chop'], len: 6, holes: 3 }), H = store.get(SN.HALL, []), opt = (k, v, a, b) => `<button class="opt cupb" data-k="${k}" data-v="${v}" aria-pressed="${N[k] === v}"><b>${a}</b><small>${b}</small></button>`;
   $('#seasonBody').innerHTML = `<div class="head"><h2>New season</h2><button class="btn alt" id="sBack">${backTxt()}</button></div>
     <div class="plate box"><button class="btn alt infoB" id="sInfo">How it works</button><p class="deskOnly" style="margin:0 0 12px">Tour the world chasing points against the whole crew. You play each stop in a small group while the rest of the field posts scores. Majors pay double and the final pays triple.</p>
     <h3>Who is playing? <span class="muted">Up to 4, passing the device</span></h3><div class="seaCrew">${crew().map(n => `<button data-n="${esc(n)}" aria-pressed="${N.humans.includes(n)}"><img src="${SPR[n].src}" alt=""><b>${esc(n)}</b></button>`).join('')}</div>
@@ -2196,7 +2196,7 @@ function exitPractice() { const b = G.practice && G.practice.back; G.practice = 
 
 /* ---------- crew voices + reactions (fictional lines, played sparingly) ---------- */
 const VOICE = {
-  'Big Jesse': { on: 'bigDrive', pose: 'grin', lines: ["That'll play.", 'Somebody go find that.', 'Grip it and grin.'] },
+  'Chop': { on: 'bigDrive', pose: 'grin', lines: ["That'll play.", 'Somebody go find that.', 'Grip it and grin.'] },
   'Brandon': { on: 'fairway', pose: 'calm', lines: ['Right where I wanted it.', 'Threaded it.', 'Fairway. Boring. Perfect.'] },
   'Load': { on: 'pure', pose: 'huge', lines: ['You see where that landed?', 'CAUGHT IT CLEAN!', 'Load it up!'] },
   'Eric': { on: 'good', pose: 'calm', lines: ['Had to make it look easy.', 'Smooth.', 'Like I drew it up.'] },

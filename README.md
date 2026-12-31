@@ -1,6 +1,6 @@
 # GOLFFELLAS World Tour
 
-A MexGaming game. Fly the tour jet over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald, Allen, Christian, Joel, Zach and Curtis.
+A MexGaming game. Fly the tour jet over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Chop, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald, Allen, Christian, Joel, Zach and Curtis.
 
 Plain HTML, CSS and JavaScript. No build step.
 
