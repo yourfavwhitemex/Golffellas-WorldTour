@@ -1,0 +1,5264 @@
+[
+ {
+  "type": "node",
+  "id": 8385322483,
+  "lat": 33.3629543,
+  "lon": -111.4627287,
+  "tags": {
+   "addr:city": "Gold Canyon",
+   "addr:housenumber": "5783",
+   "addr:postcode": "85118",
+   "addr:state": "AZ",
+   "addr:street": "S Mountainbrook Dr",
+   "description": "Elite Golf Schools of Arizona is a Gold Canyon golf academy designed to help both adult and junior golfers improve their game.",
+   "email": "info@elitegolfofaz.com",
+   "leisure": "golf_course",
+   "name": "Elite Golf Schools of Arizona",
+   "opening_hours": "Mo-Su 06:00-20:00",
+   "operator": "Riley Andrews",
+   "phone": "+1-480-712-9367",
+   "website": "https://elitegolfofaz.com/gold-canyon-golf-school/"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9168504600,
+  "lat": 33.1584557,
+  "lon": -111.5676216,
+  "tags": {
+   "addr:city": "San Tan Valley",
+   "addr:housenumber": "30761",
+   "addr:postcode": "85143",
+   "addr:state": "AZ",
+   "addr:street": "North Golf Club Drive",
+   "leisure": "golf_course",
+   "name": "The Golf Club at Johnson Ranch",
+   "source": "esri/USA_NAD_Addresses"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9583952422,
+  "lat": 33.366995,
+  "lon": -111.9716773,
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:housenumber": "4852",
+   "addr:postcode": "85044",
+   "addr:state": "AZ",
+   "addr:street": "East Euclid Avenue",
+   "leisure": "golf_course",
+   "name": "Arizona Grand Golf Course",
+   "opening_hours": "Mo-Fr 07:00-17:00",
+   "operator": "Arizona Grand Resort & Spa",
+   "phone": "+1-602-431-6480",
+   "start_date": "2022-02-20"
+  }
+ },
+ {
+  "type": "node",
+  "id": 10823572142,
+  "lat": 33.6423067,
+  "lon": -112.3668594,
+  "tags": {
+   "access": "yes",
+   "addr:city": "Surprise",
+   "addr:housenumber": "17300",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "North Sun Village Parkway",
+   "leisure": "golf_course",
+   "name": "Sun Village Golf Course",
+   "operator": "Sun Village",
+   "website": "https://sunvillage.org/"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11887726454,
+  "lat": 33.3948824,
+  "lon": -111.9384551,
+  "tags": {
+   "addr:city": "Tempe",
+   "addr:housenumber": "3125",
+   "addr:postcode": "85282",
+   "addr:state": "AZ",
+   "addr:street": "South Mill Avenue",
+   "leisure": "golf_course",
+   "name": "Back Nine Golf",
+   "source": "esri/USA_NAD_Addresses"
+  }
+ },
+ {
+  "type": "node",
+  "id": 12189370034,
+  "lat": 33.419412,
+  "lon": -111.976766,
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Par Lab Golf"
+  }
+ },
+ {
+  "type": "node",
+  "id": 12639186191,
+  "lat": 33.5097078,
+  "lon": -112.0757524,
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:full": "24 W Camelback Rd Suite C, Phoenix, AZ 85013",
+   "addr:housenumber": "24",
+   "addr:postcode": "85013",
+   "addr:state": "AZ",
+   "addr:street": "West Camelback Road",
+   "addr:unit": "Suite C",
+   "air_conditioning": "yes",
+   "contact:facebook": "https://www.facebook.com/bladesgolflounge",
+   "contact:instagram": "https://www.instagram.com/bladesgolflounge/",
+   "contact:linkedin": "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://www.linkedin.com/company/blades-golf-lounge",
+   "description": "Blades Golf Lounge is an indoor golf facility located at in Uptown Phoenix, in the Camel Central Plaza. It offers access to golf simulators using Foresight Falcon technology. Memberships and hourly rates are available.",
+   "email": "hello@bladesgolflounge.com",
+   "image": "https://flic.kr/p/2qQhzAr",
+   "leisure": "golf_course",
+   "name": "Blades Golf Lounge",
+   "outdoor_seating": "no",
+   "payment:credit_cards": "yes",
+   "payment:debit_cards": "yes",
+   "payment:mastercard": "yes",
+   "payment:visa": "yes",
+   "payment:visa_debit": "yes",
+   "phone": "+1-602-456-0252",
+   "smoking": "no",
+   "sport": "golf",
+   "television": "yes",
+   "toilets": "yes",
+   "toilets:wheelchair": "yes",
+   "website": "https://www.bladesgolflounge.com",
+   "wheelchair": "yes"
+  }
+ },
+ {
+  "type": "node",
+  "id": 12791694781,
+  "lat": 33.0764465,
+  "lon": -112.0262816,
+  "tags": {
+   "check_date": "2025-04-26",
+   "leisure": "golf_course",
+   "name": "The Duke at Rancho El Dorado",
+   "source": "survey"
+  }
+ },
+ {
+  "type": "node",
+  "id": 12869395091,
+  "lat": 33.4141669,
+  "lon": -111.899268,
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Dryvebox"
+  }
+ },
+ {
+  "type": "node",
+  "id": 13676733193,
+  "lat": 33.6370342,
+  "lon": -112.370747,
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:housenumber": "14420",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "West Elm Street",
+   "addr:unit": "105",
+   "leisure": "golf_course",
+   "name": "The Bach Nine Golf",
+   "website": "https://thebackninegolf.com/surpriseaz/"
+  }
+ },
+ {
+  "type": "node",
+  "id": 14244846405,
+  "lat": 33.5280515,
+  "lon": -112.0906926,
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Palo Verde Golf Course (Phoenix)"
+  }
+ },
+ {
+  "type": "way",
+  "id": 29098714,
+  "bounds": {
+   "minlat": 33.3493235,
+   "minlon": -111.9430993,
+   "maxlat": 33.3635913,
+   "maxlon": -111.9286757
+  },
+  "tags": {
+   "addr:city": "Tempe",
+   "addr:country": "US",
+   "addr:housenumber": "800",
+   "addr:postcode": "85283",
+   "addr:state": "AZ",
+   "addr:street": "East Divot Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Ken McDonald Golf Course",
+   "phone": "+1-480-350-5250",
+   "website": "http://www.golftempeaz.com/ken-mcdonald/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 33011519,
+  "bounds": {
+   "minlat": 33.4816507,
+   "minlon": -112.063396,
+   "maxlat": 33.4873474,
+   "maxlon": -112.0563692
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "2901",
+   "addr:postcode": "85014",
+   "addr:state": "AZ",
+   "addr:street": "North 7th Street",
+   "description": "18 hole Par 71",
+   "email": "PCC@phoenixcc.org",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Phoenix Country Club",
+   "phone": "+1-602-263-5208",
+   "website": "http://www.phoenixcc.org/",
+   "wikidata": "Q15690523"
+  }
+ },
+ {
+  "type": "way",
+  "id": 34214033,
+  "bounds": {
+   "minlat": 33.4367683,
+   "minlon": -111.8501492,
+   "maxlat": 33.4440553,
+   "maxlon": -111.8400127
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Mesa",
+   "addr:housenumber": "660",
+   "addr:postcode": "85201",
+   "addr:state": "AZ",
+   "addr:street": "West Fairway Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Mesa Country Club Golf Course",
+   "phone": "+1-480-964-1797",
+   "source": "esri_USDOT_Arizona",
+   "website": "https://www.mesacountryclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 34388139,
+  "bounds": {
+   "minlat": 33.3865791,
+   "minlon": -111.8532866,
+   "maxlat": 33.389202,
+   "maxlon": -111.8486911
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "415",
+   "addr:postcode": "85210",
+   "addr:state": "AZ",
+   "addr:street": "South Westwood",
+   "description": "9 hole Par 29",
+   "golf:course": "9_hole",
+   "golf:par": "29",
+   "leisure": "golf_course",
+   "name": "Freedom Golf Course",
+   "old_name": "Fiesta Lakes Golf Club",
+   "phone": "+1-480-969-0377",
+   "website": "https://www.freedomgolfcourse.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 43248054,
+  "bounds": {
+   "minlat": 33.4179377,
+   "minlon": -111.7549379,
+   "maxlat": 33.4197428,
+   "maxlon": -111.7538247
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "120",
+   "addr:postcode": "85213",
+   "addr:state": "AZ",
+   "addr:street": "North Val Vista Drive",
+   "description": "9 hole Pitch & Putt",
+   "ele": "392",
+   "gnis:feature_id": "15171",
+   "golf:course": "pitch_and_putt",
+   "golf:par": "27",
+   "leisure": "golf_course",
+   "name": "The Highlands at Brentwood Pitch & Putt",
+   "phone": "+1 480-832-6260",
+   "website": "https://www.facebook.com/pages/The-Highlands-At-Brentwood/111507808889123"
+  }
+ },
+ {
+  "type": "way",
+  "id": 51990955,
+  "bounds": {
+   "minlat": 33.451842,
+   "minlon": -111.965078,
+   "maxlat": 33.4638085,
+   "maxlon": -111.9554545
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "5595",
+   "addr:postcode": "85008",
+   "addr:state": "AZ",
+   "addr:street": "East Karsten Way",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Papago Golf Club",
+   "phone": "+1-602-275-8428",
+   "website": "https://www.papagogolfclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 61414903,
+  "bounds": {
+   "minlat": 33.5240031,
+   "minlon": -111.916209,
+   "maxlat": 33.537685,
+   "maxlon": -111.8916766
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7605",
+   "addr:postcode": "85250",
+   "addr:state": "AZ",
+   "addr:street": "East Indian Bend Road",
+   "description": "18 hole Par 70",
+   "golf:course": "18_hole",
+   "golf:par": "70",
+   "leisure": "golf_course",
+   "name": "Silverado Golf Club",
+   "phone": "+1-480-778-0100",
+   "website": "https://www.scottsdalesilveradogolfclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 61417793,
+  "bounds": {
+   "minlat": 33.5386097,
+   "minlon": -111.8699394,
+   "maxlat": 33.5533802,
+   "maxlon": -111.8587998
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "9998",
+   "addr:postcode": "85256",
+   "addr:state": "AZ",
+   "addr:street": "East Talking Stick Way",
+   "description": "18 hole Par 70 North Course & 18 hole Par 71 South Course",
+   "golf:course": "36_hole",
+   "golf:par": "70 + 71",
+   "leisure": "golf_course",
+   "name": "Talking Stick Golf Club",
+   "phone": "+1-480-860-2221",
+   "website": "https://www.talkingstickgolfclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 61418760,
+  "bounds": {
+   "minlat": 33.4801602,
+   "minlon": -111.9602361,
+   "maxlat": 33.4899658,
+   "maxlon": -111.9527223
+  },
+  "tags": {
+   "access": "private",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "75",
+   "leisure": "golf_course",
+   "name": "Arizona Country Club",
+   "phone": "+1-480-947-7666",
+   "website": "https://www.azcountryclub.com/",
+   "wikidata": "Q15690589"
+  }
+ },
+ {
+  "type": "way",
+  "id": 61421733,
+  "bounds": {
+   "minlat": 33.4804973,
+   "minlon": -111.9131779,
+   "maxlat": 33.4947865,
+   "maxlon": -111.9090238
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7920",
+   "addr:postcode": "85251",
+   "addr:state": "AZ",
+   "addr:street": "East Osborn Road",
+   "description": "18 hole Par 60",
+   "golf:course": "18_hole",
+   "golf:par": "60",
+   "leisure": "golf_course",
+   "name": "Continental Golf Club (Scottsdale)",
+   "phone": "+1-480-941-1585",
+   "website": "https://www.continentalgc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 61428068,
+  "bounds": {
+   "minlat": 33.5275528,
+   "minlon": -112.0911152,
+   "maxlat": 33.5311954,
+   "maxlon": -112.0867838
+  },
+  "tags": {
+   "description": "9 hole Par 30",
+   "golf:course": "9_hole",
+   "golf:par": "30",
+   "leisure": "golf_course",
+   "name": "Palo Verde Golf Course (Phoenix)",
+   "phone": "+1-602-249-9930"
+  }
+ },
+ {
+  "type": "way",
+  "id": 61499695,
+  "bounds": {
+   "minlat": 33.5529553,
+   "minlon": -111.9668857,
+   "maxlat": 33.579089,
+   "maxlon": -111.9262521
+  },
+  "tags": {
+   "addr:city": "Paradise Valley",
+   "addr:country": "US",
+   "addr:housenumber": "7847",
+   "addr:postcode": "85253",
+   "addr:state": "AZ",
+   "addr:street": "North Mockingbird Lane",
+   "description": "18 hole Par 72 Padre Course & 18 hole Par 71 Ambiente Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 71",
+   "leisure": "golf_course",
+   "name": "Camelback Golf Club",
+   "phone": "+1-480-596-7050",
+   "website": "https://camelbackgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 77711517,
+  "bounds": {
+   "minlat": 33.7552124,
+   "minlon": -111.9902373,
+   "maxlat": 33.7652827,
+   "maxlon": -111.9731985
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Cave Creek",
+   "addr:country": "US",
+   "addr:housenumber": "2988",
+   "addr:postcode": "85331",
+   "addr:state": "AZ",
+   "addr:street": "North Tatum Ranch Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Tatum Ranch Golf Club",
+   "phone": "+1-480-585-2399",
+   "website": "https://www.tatumranchgc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 78388948,
+  "bounds": {
+   "minlat": 33.6358956,
+   "minlon": -111.9240061,
+   "maxlat": 33.6443963,
+   "maxlon": -111.9077734
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7020",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "North Hayden Road",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "TPC Scottsdale Stadium Course",
+   "phone": "+1-888-400-4001; +1-480-585-4334",
+   "website": "https://tpc.com/scottsdale-the-stadium-course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 78388952,
+  "bounds": {
+   "minlat": 33.6329001,
+   "minlon": -111.9063575,
+   "maxlat": 33.6390934,
+   "maxlon": -111.8913219
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7020",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "North Hayden Road",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "TPC Scottsdale Champions Course",
+   "phone": "+1-888-400-4001; +1-480-585-4334",
+   "website": "https://tpc.com/scottsdale-the-champions-course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 79848269,
+  "bounds": {
+   "minlat": 33.6251099,
+   "minlon": -111.9406445,
+   "maxlat": 33.6325822,
+   "maxlon": -111.9280381
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Ironwood & Acacia Courses"
+  }
+ },
+ {
+  "type": "way",
+  "id": 82162105,
+  "bounds": {
+   "minlat": 33.6478962,
+   "minlon": -112.0088621,
+   "maxlat": 33.6550824,
+   "maxlon": -112.0011443
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "3505",
+   "addr:postcode": "85050",
+   "addr:state": "AZ",
+   "addr:street": "East Union Hills Drive",
+   "description": "18 hole Par 61",
+   "golf:course": "18_hole",
+   "golf:par": "61",
+   "leisure": "golf_course",
+   "name": "Paradise Valley Park Golf Course (Phoenix)",
+   "phone": "+1-602-992-7190",
+   "website": "https://www.paradisevalleygc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 84679163,
+  "bounds": {
+   "minlat": 33.5634439,
+   "minlon": -111.9249435,
+   "maxlat": 33.5783582,
+   "maxlon": -111.9087369
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7600",
+   "addr:postcode": "85258",
+   "addr:state": "AZ",
+   "addr:street": "Gainey Club Drive",
+   "description": "9 hole Par 36 Lakes Course & 9 hole Par 36 Dunes Course & 9 hole Par 36 Arroyo Course",
+   "golf:course": "27_hole",
+   "golf:par": "36 + 36 + 36",
+   "leisure": "golf_course",
+   "name": "Gainey Ranch Golf Club",
+   "phone": "+1-480-951-0022",
+   "website": "https://www.gaineyranchcc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 119067740,
+  "bounds": {
+   "minlat": 33.6108756,
+   "minlon": -112.2711049,
+   "maxlat": 33.6325323,
+   "maxlon": -112.2576465
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "9350",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "West Greenway Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Palmbrook Country Club",
+   "phone": "+1-623-977-8333",
+   "source": "esri_USDOT_Arizona",
+   "website": "https://www.palmbrookgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 119112753,
+  "bounds": {
+   "minlat": 33.6396734,
+   "minlon": -112.2774466,
+   "maxlat": 33.6642242,
+   "maxlon": -112.2603652
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "9860",
+   "addr:postcode": "85373",
+   "addr:state": "AZ",
+   "addr:street": "Lindgren Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Union Hills Country Club",
+   "phone": "+1-623-977-4281",
+   "website": "https://www.unionhillscc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 121016115,
+  "bounds": {
+   "minlat": 33.6409449,
+   "minlon": -112.3120955,
+   "maxlat": 33.6677158,
+   "maxlon": -112.3078161
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "18800",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "North Coyote Lakes Parkwway",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Coyote Lakes Golf Club",
+   "phone": "+1-623-566-2323",
+   "website": "https://www.coyotelakesgolfclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 121870722,
+  "bounds": {
+   "minlat": 33.6110602,
+   "minlon": -112.1100446,
+   "maxlat": 33.6254756,
+   "maxlon": -112.0997821
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "15202",
+   "addr:postcode": "85023",
+   "addr:state": "AZ",
+   "addr:street": "North 19th Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Cave Creek Municipal Golf Course",
+   "phone": "+1-602-866-8076",
+   "website": "https://phoenix.gov/recreation/rec/facilities/golf/golfcourses/cavecreek/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 136669299,
+  "bounds": {
+   "minlat": 33.3212612,
+   "minlon": -111.7643024,
+   "maxlat": 33.3352119,
+   "maxlon": -111.7558076
+  },
+  "tags": {
+   "addr:city": "Gilbert",
+   "addr:country": "US",
+   "addr:housenumber": "1245",
+   "addr:postcode": "85296",
+   "addr:state": "AZ",
+   "addr:street": "East Warner Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Western Skies Golf Club",
+   "phone": "+1-480-545-8542",
+   "website": "https://www.westernskiesgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 136688460,
+  "bounds": {
+   "minlat": 33.4409509,
+   "minlon": -111.9501593,
+   "maxlat": 33.4474555,
+   "maxlon": -111.940818
+  },
+  "tags": {
+   "addr:city": "Tempe",
+   "addr:housenumber": "1415",
+   "addr:state": "AZ",
+   "addr:street": "North Mill Avenue",
+   "description": "18 hole Par 62",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Rolling Hills Golf Course (Tempe)",
+   "phone": "+1-480-350-5275",
+   "website": "http://www.golftempeaz.com/rolling-hills/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 152163707,
+  "bounds": {
+   "minlat": 33.3047101,
+   "minlon": -111.6865724,
+   "maxlat": 33.3061583,
+   "maxlon": -111.6824282
+  },
+  "tags": {
+   "golf": "driving_range",
+   "landuse": "grass",
+   "leisure": "golf_course",
+   "name": "ASU Driving Range",
+   "website": "https://tours.asu.edu/polytechnic/golf-driving-range-pro-shop"
+  }
+ },
+ {
+  "type": "way",
+  "id": 152930041,
+  "bounds": {
+   "minlat": 33.3631363,
+   "minlon": -112.1455094,
+   "maxlat": 33.3726139,
+   "maxlon": -112.1348981
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "8440",
+   "addr:postcode": "85339",
+   "addr:state": "AZ",
+   "addr:street": "South 35th Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Aguila Golf Course",
+   "phone": "+1-602-237-9601",
+   "website": "https://www.phoenix.gov/parks/golf/phoenix-golf-courses/aguila"
+  }
+ },
+ {
+  "type": "way",
+  "id": 156824815,
+  "bounds": {
+   "minlat": 33.5129629,
+   "minlon": -112.024506,
+   "maxlat": 33.5221234,
+   "maxlon": -112.0183155
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "2400",
+   "addr:postcode": "85016",
+   "addr:state": "AZ",
+   "addr:street": "East Missouri Avenue",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Arizona Biltmore Estates Course",
+   "phone": "+1-602-955-9655",
+   "website": "https://azbiltmoregc.com/phoenix-estates-golf-course/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 160226750,
+  "bounds": {
+   "minlat": 33.3789365,
+   "minlon": -111.563307,
+   "maxlat": 33.3860851,
+   "maxlon": -111.5547983
+  },
+  "tags": {
+   "addr:city": "Apache Junction",
+   "addr:housenumber": "3401",
+   "addr:postcode": "85120",
+   "addr:state": "AZ",
+   "addr:street": "South Ironwood Drive",
+   "description": "18 hole Par 71",
+   "email": "info@apachecreekgc.com",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Apache Creek Golf Club",
+   "phone": "+1 480 982 2677",
+   "website": "http://www.apachecreekgolfclub.com"
+  }
+ },
+ {
+  "type": "way",
+  "id": 170824673,
+  "bounds": {
+   "minlat": 33.6433045,
+   "minlon": -112.3412444,
+   "maxlat": 33.6641522,
+   "maxlon": -112.3264173
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "18836",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "North 128th Avenue",
+   "description": "18 hole Par 72",
+   "gnis:feature_id": "43315",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Pebblebrook Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6022",
+   "website": "http://suncitywestgolf.com/pb.html"
+  }
+ },
+ {
+  "type": "way",
+  "id": 170942746,
+  "bounds": {
+   "minlat": 33.6705585,
+   "minlon": -112.3991784,
+   "maxlat": 33.6809667,
+   "maxlon": -112.3617237
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "21021",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "North 151st Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Trail Ridge Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6022",
+   "website": "http://suncitywestgolf.com/tr.html"
+  }
+ },
+ {
+  "type": "way",
+  "id": 171105188,
+  "bounds": {
+   "minlat": 33.6389363,
+   "minlon": -112.4511399,
+   "maxlat": 33.6499223,
+   "maxlon": -112.4380465
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "17225",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "North Citrus Road",
+   "description": "18 hole Par 70",
+   "golf:course": "18_hole",
+   "golf:par": "70",
+   "leisure": "golf_course",
+   "name": "Arizona Traditions Golf Club",
+   "phone": "+1-623-584-4000",
+   "source": "esri_USDOT_Arizona",
+   "website": "https://www.aztraditions.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 182104348,
+  "bounds": {
+   "minlat": 33.5020261,
+   "minlon": -111.9589858,
+   "maxlat": 33.5113001,
+   "maxlon": -111.9434274
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "6000",
+   "addr:postcode": "85251",
+   "addr:state": "AZ",
+   "addr:street": "East Camelback Road",
+   "description": "9 hole Par 35 Oasis Course & 9 hole Par 35 Canyon Course & 9 hole Par 35 Desert Course",
+   "golf:course": "27_hole",
+   "golf:par": "35 + 35 +35",
+   "leisure": "golf_course",
+   "name": "The Phoenician Resort",
+   "phone": "+1-480-423-2449",
+   "source": "Bing",
+   "website": "https://golfthephoenician.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 198446503,
+  "bounds": {
+   "minlat": 33.3262836,
+   "minlon": -111.9960696,
+   "maxlat": 33.333301,
+   "maxlon": -111.980542
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:housenumber": "13431",
+   "addr:postcode": "85044",
+   "addr:state": "AZ",
+   "addr:street": "South 44th Street",
+   "disused:leisure": "golf_course",
+   "landuse": "golf_course",
+   "leisure": "golf_course",
+   "name": "Ahwatukee Lakes Golf Club",
+   "old_name": "Lakes At Ahwatukee",
+   "website": "https://www.ahwatukeelakesgc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 199692027,
+  "bounds": {
+   "minlat": 33.4745058,
+   "minlon": -111.9174833,
+   "maxlat": 33.4801077,
+   "maxlon": -111.9114306
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "2829",
+   "addr:postcode": "85257",
+   "addr:state": "AZ",
+   "addr:street": "North Miller Road",
+   "description": "9 hole Par 31",
+   "golf:course": "9_hole",
+   "golf:par": "31",
+   "leisure": "golf_course",
+   "name": "Coronado Golf Course",
+   "phone": "+1-480-947-8364",
+   "website": "https://www.coronadogolfscottsdale.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 243361313,
+  "bounds": {
+   "minlat": 33.2076292,
+   "minlon": -111.8919106,
+   "maxlat": 33.2158067,
+   "maxlon": -111.8768981
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Sun Lakes",
+   "addr:country": "US",
+   "addr:housenumber": "25425",
+   "addr:postcode": "85248",
+   "addr:state": "AZ",
+   "addr:street": "North Sun Lakes Boulevard",
+   "description": "18 hole Par 60",
+   "gnis:feature_id": "43329",
+   "golf:course": "18_hole",
+   "golf:par": "60",
+   "leisure": "golf_course",
+   "name": "Sun Lakes Golf Course",
+   "phone": "+1-480-895-9274",
+   "website": "https://www.sunlakesofarizona.com/cc_sunlakes.html"
+  }
+ },
+ {
+  "type": "way",
+  "id": 243361318,
+  "bounds": {
+   "minlat": 33.2049773,
+   "minlon": -111.850873,
+   "maxlat": 33.2179067,
+   "maxlon": -111.8441644
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Sun Lakes",
+   "addr:country": "US",
+   "addr:housenumber": "10801",
+   "addr:postcode": "85248-7905",
+   "addr:state": "AZ",
+   "addr:street": "East San Tan Boulevard",
+   "description": "18 hole Par 62",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Palo Verde Golf Course",
+   "phone": "+1-480-895-0300",
+   "website": "https://www.cottonwoodpaloverde.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 243361319,
+  "bounds": {
+   "minlat": 33.2188377,
+   "minlon": -111.8365433,
+   "maxlat": 33.2330565,
+   "maxlon": -111.828036
+  },
+  "tags": {
+   "access": "yes",
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "500",
+   "addr:postcode": "85249",
+   "addr:state": "AZ",
+   "addr:street": "East Riggs Road",
+   "description": "18 hole Par 71 Bear Course & 18 hole Par 59 Cub Course",
+   "golf:course": "36_hole",
+   "golf:par": "71 + 59",
+   "leisure": "golf_course",
+   "name": "Bear Creek Golf Complex",
+   "operator": "City of Chandler",
+   "phone": "+1-480-883-8200",
+   "website": "https://www.bearcreekaz.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 243364715,
+  "bounds": {
+   "minlat": 33.205981,
+   "minlon": -111.8237027,
+   "maxlat": 33.2186905,
+   "maxlon": -111.8162207
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housename": "Building #A",
+   "addr:housenumber": "1200",
+   "addr:postcode": "85249",
+   "addr:state": "AZ",
+   "addr:street": "East Saint Andrew's Boulevard",
+   "description": "18 hole Par 61",
+   "email": "Springfieldgolf@gmail.com",
+   "golf:course": "18_hole",
+   "golf:par": "61",
+   "leisure": "golf_course",
+   "name": "Springfield Golf Resort",
+   "phone": "+1-480-895-5759",
+   "website": "http://springfieldgolfchandler.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 243367882,
+  "bounds": {
+   "minlat": 33.2063149,
+   "minlon": -111.5620169,
+   "maxlat": 33.2197178,
+   "maxlon": -111.5475845
+  },
+  "tags": {
+   "addr:city": "San Tan Valley",
+   "addr:country": "US",
+   "addr:housenumber": "36460",
+   "addr:postcode": "85140",
+   "addr:state": "AZ",
+   "addr:street": "North Encanterra Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Encanterra Country Club",
+   "phone": "+1-480-677-8148",
+   "source": "esri_USDOT_Arizona",
+   "website": "http://www.encanterragolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 254655923,
+  "bounds": {
+   "minlat": 33.6229733,
+   "minlon": -111.9367787,
+   "maxlat": 33.6271396,
+   "maxlon": -111.9347766
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Mesquite Course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 254656063,
+  "bounds": {
+   "minlat": 33.6183182,
+   "minlon": -111.9405743,
+   "maxlat": 33.6242644,
+   "maxlon": -111.9326873
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Mesquite Course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 262074567,
+  "bounds": {
+   "minlat": 33.5942492,
+   "minlon": -111.9051968,
+   "maxlat": 33.5956097,
+   "maxlon": -111.9010242
+  },
+  "tags": {
+   "leisure": "golf_course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 262074568,
+  "bounds": {
+   "minlat": 33.5901603,
+   "minlon": -111.9050901,
+   "maxlat": 33.592914,
+   "maxlon": -111.9018084
+  },
+  "tags": {
+   "leisure": "golf_course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 262074571,
+  "bounds": {
+   "minlat": 33.5918125,
+   "minlon": -111.9067369,
+   "maxlat": 33.595798,
+   "maxlon": -111.9013269
+  },
+  "tags": {
+   "leisure": "golf_course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 262279510,
+  "bounds": {
+   "minlat": 33.4732805,
+   "minlon": -112.0998811,
+   "maxlat": 33.4771496,
+   "maxlon": -112.095649
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "2300",
+   "addr:postcode": "85007",
+   "addr:state": "AZ",
+   "addr:street": "North 17th Avenue",
+   "description": "9 hole Par 27",
+   "gnis:feature_id": "2669904",
+   "golf:course": "9_hole",
+   "golf:par": "27",
+   "leisure": "golf_course",
+   "name": "Encanto 9 Hole Executive Golf Course",
+   "operator": "City of Phoenix",
+   "phone": "+1-602-262-6870"
+  }
+ },
+ {
+  "type": "way",
+  "id": 262825784,
+  "bounds": {
+   "minlat": 33.5762015,
+   "minlon": -111.7033824,
+   "maxlat": 33.5997848,
+   "maxlon": -111.6834378
+  },
+  "tags": {
+   "addr:city": "Fort McDowell",
+   "addr:country": "US",
+   "addr:housenumber": "18200",
+   "addr:postcode": "85264",
+   "addr:state": "AZ",
+   "addr:street": "East WeKoPa Way",
+   "area": "yes",
+   "description": "18 hole Par 72 Cholla Course & 18 hole Par 71 Saguaro Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 71",
+   "leisure": "golf_course",
+   "name": "We-Ko-Pa Golf Club",
+   "phone": "+1-866-660-7700;+1-480-836-9000",
+   "website": "https://wekopa.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 263141596,
+  "bounds": {
+   "minlat": 33.3783966,
+   "minlon": -112.3922758,
+   "maxlat": 33.3878378,
+   "maxlon": -112.3846335
+  },
+  "tags": {
+   "addr:city": "Goodyear",
+   "addr:country": "US",
+   "addr:housenumber": "15205",
+   "addr:postcode": "85338",
+   "addr:state": "AZ",
+   "addr:street": "West Vineyard Avenue",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Tres Rios Golf Course",
+   "phone": "+1-623-932-3714",
+   "website": "https://www.tresriosgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 263142358,
+  "bounds": {
+   "minlat": 33.3243095,
+   "minlon": -112.4477626,
+   "maxlat": 33.3408085,
+   "maxlon": -112.4307087
+  },
+  "tags": {
+   "addr:city": "Goodyear",
+   "addr:country": "US",
+   "addr:housenumber": "11800",
+   "addr:postcode": "85338",
+   "addr:state": "AZ",
+   "addr:street": "South Golf Club Drive",
+   "contact:facebook": "https://www.facebook.com/estrellagolf/",
+   "description": "18 hole Par 72",
+   "gnis:feature_id": "43211",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Golf Club of Estrella",
+   "phone": "+1-623-386-2600",
+   "source": "esri_USDOT_Arizona",
+   "website": "https://www.estrellagolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 263731956,
+  "bounds": {
+   "minlat": 33.5517344,
+   "minlon": -112.3933121,
+   "maxlat": 33.5585773,
+   "maxlon": -112.3846836
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Luke AFB",
+   "addr:housenumber": "15100",
+   "addr:postcode": "85355",
+   "addr:state": "AZ",
+   "addr:street": "West Northern Avenue",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Falcon Dunes Golf Course (Luke Air Force Base)",
+   "phone": "+1-623-535-8355; +1-623-535-9334",
+   "website": "https://www.lukeservices.com/golf_course.html"
+  }
+ },
+ {
+  "type": "way",
+  "id": 263778118,
+  "bounds": {
+   "minlat": 32.8795801,
+   "minlon": -111.8563049,
+   "maxlat": 32.8903842,
+   "maxlon": -111.837954
+  },
+  "tags": {
+   "addr:city": "Casa Grande",
+   "addr:country": "US",
+   "addr:housenumber": "26000",
+   "addr:postcode": "85222",
+   "addr:state": "AZ",
+   "addr:street": "Gila Bend Highway",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Francisco Grande Hotel and Golf Resort",
+   "phone": "+1-800-237-4238",
+   "website": "https://www.franciscograndegolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 263798489,
+  "bounds": {
+   "minlat": 33.4665217,
+   "minlon": -111.7183883,
+   "maxlat": 33.4734788,
+   "maxlon": -111.7023758
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "5601",
+   "addr:postcode": "85215",
+   "addr:state": "AZ",
+   "addr:street": "East Longbow Parkway",
+   "description": "18 hole Par 71",
+   "email": "info@longbowgolf.com",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Longbow Golf Club",
+   "phone": "+1-480-807-5400",
+   "website": "https://www.longbowgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 263822481,
+  "bounds": {
+   "minlat": 33.6932441,
+   "minlon": -111.9994998,
+   "maxlat": 33.6985343,
+   "maxlon": -111.9975926
+  },
+  "tags": {
+   "access": "private",
+   "description": "9 hole Par 29",
+   "email": "info@theparadisepeakwest.com",
+   "golf:course": "9_hole",
+   "golf:par": "29",
+   "leisure": "golf_course",
+   "name": "Paradise Peak West Golf Course",
+   "phone": "+1-480-515-2043"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264089101,
+  "bounds": {
+   "minlat": 33.4809559,
+   "minlon": -111.701197,
+   "maxlat": 33.493619,
+   "maxlon": -111.6840842
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "6425",
+   "addr:postcode": "85215",
+   "addr:state": "AZ",
+   "addr:street": "East Teton Circle",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Red Mountain Ranch Country Club",
+   "phone": "+1-480-985-0285; +1-480-981-6501",
+   "website": "https://www.rmrcc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264155105,
+  "bounds": {
+   "minlat": 33.5022077,
+   "minlon": -111.9132265,
+   "maxlat": 33.5057873,
+   "maxlon": -111.9088406
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7800",
+   "addr:postcode": "85251",
+   "addr:state": "AZ",
+   "addr:street": "East Camelback Road",
+   "description": "9 hole Executive Course / Pitch & Putt (private)",
+   "golf:course": "pitch_and_putt",
+   "golf:par": "27",
+   "leisure": "golf_course",
+   "name": "Scottsdale Shadows Executive Golf Course",
+   "phone": "+1-480-994-0433",
+   "source": "esri_USDOT_Arizona",
+   "website": "http://www.scottsdaleshadowsarizona.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264216800,
+  "bounds": {
+   "minlat": 33.0771323,
+   "minlon": -112.0958798,
+   "maxlat": 33.0870817,
+   "maxlon": -112.0826928
+  },
+  "tags": {
+   "addr:city": "Maricopa",
+   "addr:country": "US",
+   "addr:housenumber": "48456",
+   "addr:postcode": "85139",
+   "addr:state": "AZ",
+   "addr:street": "West Highway 238",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Ak-Chin Southern Dunes Golf Club",
+   "phone": "+1-480-367-8949",
+   "website": "https://www.akchinsoutherndunes.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264218347,
+  "bounds": {
+   "minlat": 33.3785336,
+   "minlon": -112.1852616,
+   "maxlat": 33.3918092,
+   "maxlon": -112.1767297
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "5740",
+   "addr:postcode": "85339",
+   "addr:state": "AZ",
+   "addr:street": "West Baseline Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "The Score at Cottonfields Golf Course",
+   "old_name": "Bougainvillea Golf Club",
+   "old_name:en": "Bougainvillea Golf Club",
+   "phone": "+1-602-237-4567",
+   "website": "http://www.southernridgegc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264228004,
+  "bounds": {
+   "minlat": 33.3623473,
+   "minlon": -111.6002686,
+   "maxlat": 33.3787614,
+   "maxlon": -111.58465
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "11061",
+   "addr:postcode": "85212",
+   "addr:state": "AZ",
+   "addr:street": "East Medina Avenue",
+   "description": "9 hole Par 31 Four Peaks Course & 9 hole Par 33 San Tan Course & 9 hole Par 32 Superstition Course",
+   "golf:course": "27_hole",
+   "golf:par": "31 + 32 + 33",
+   "leisure": "golf_course",
+   "name": "Sunland Springs Golf",
+   "phone": "+1-480-984-4209",
+   "website": "http://www.ssvgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264288325,
+  "bounds": {
+   "minlat": 33.2581123,
+   "minlon": -111.9979986,
+   "maxlat": 33.2817222,
+   "maxlon": -111.978656
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "5692",
+   "addr:postcode": "85226",
+   "addr:state": "AZ",
+   "addr:street": "West North Loop Road",
+   "description": "18 hole Par 72 Cattail Course & 18 hole Par 72 Devils Claw Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 72",
+   "leisure": "golf_course",
+   "name": "Whirlwind Golf Course",
+   "phone": "+1-480-940-1500",
+   "website": "https://whirlwindgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264298470,
+  "bounds": {
+   "minlat": 33.7553221,
+   "minlon": -112.3378356,
+   "maxlat": 33.7674349,
+   "maxlon": -112.3132619
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Peoria",
+   "addr:country": "US",
+   "addr:housenumber": "12101",
+   "addr:postcode": "85383",
+   "addr:state": "AZ",
+   "addr:street": "West Blackstone Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Blackstone Country Club",
+   "phone": "+1-800-617-5301; +1-623-707-8710",
+   "website": "https://blackstonecountryclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264311324,
+  "bounds": {
+   "minlat": 32.9104662,
+   "minlon": -111.7826212,
+   "maxlat": 32.9217637,
+   "maxlon": -111.7619552
+  },
+  "tags": {
+   "addr:city": "Casa Grande",
+   "addr:country": "US",
+   "addr:housenumber": "2121",
+   "addr:postcode": "85122",
+   "addr:state": "AZ",
+   "addr:street": "North Thornton Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Dave White Municipal Golf Course",
+   "phone": "+1-520-836-9216",
+   "website": "https://www.casagrandeaz.gov/rec/golf-course/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264325170,
+  "bounds": {
+   "minlat": 33.3528859,
+   "minlon": -111.4737424,
+   "maxlat": 33.3673519,
+   "maxlon": -111.4547241
+  },
+  "tags": {
+   "addr:city": "Gold Canyon",
+   "addr:country": "US",
+   "addr:housenumber": "5783",
+   "addr:postcode": "85118",
+   "addr:state": "AZ",
+   "addr:street": "South MountainBrook Drive",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Mountain Brook Golf Club",
+   "phone": "+1-480-671-1000",
+   "website": "https://www.mountainbrookgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264357849,
+  "bounds": {
+   "minlat": 33.1415824,
+   "minlon": -111.5788167,
+   "maxlat": 33.1724454,
+   "maxlon": -111.5586688
+  },
+  "tags": {
+   "addr:city": "San Tan Valley",
+   "addr:country": "US",
+   "addr:housenumber": "30761",
+   "addr:postcode": "85143",
+   "addr:state": "AZ",
+   "addr:street": "Golf Club Drive",
+   "description": "18 hole Par 72",
+   "email": "info@johnsonranchgc.com",
+   "golf:course": "18_hole",
+   "golf:designer": "Kenny Watkins",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "The Golf Club at Johnson Ranch",
+   "phone": "+1-480-987-9800",
+   "website": "http://www.johnsonranchgc.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264385686,
+  "bounds": {
+   "minlat": 33.474969,
+   "minlon": -111.6795277,
+   "maxlat": 33.4893069,
+   "maxlon": -111.6618004
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "7555",
+   "addr:postcode": "85207",
+   "addr:state": "AZ",
+   "addr:street": "East Eagle Crest Drive",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Las Sendas Golf Club",
+   "phone": "+1-480-396-4000",
+   "website": "https://lassendas.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264429049,
+  "bounds": {
+   "minlat": 33.3940905,
+   "minlon": -111.7104465,
+   "maxlat": 33.4062573,
+   "maxlon": -111.6983972
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "548",
+   "addr:postcode": "85206",
+   "addr:state": "AZ",
+   "addr:street": "South Leisure World Boulevard",
+   "description": "18 hole Par 73",
+   "golf:course": "18_hole",
+   "golf:par": "73",
+   "leisure": "golf_course",
+   "name": "Leisure World - Coyote Run Golf Course",
+   "phone": "+1-480-634-4370",
+   "website": "http://www.leisureworldgolfarizona.com/course/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264441068,
+  "bounds": {
+   "minlat": 32.8819288,
+   "minlon": -111.7051714,
+   "maxlat": 32.8936663,
+   "maxlon": -111.699716
+  },
+  "tags": {
+   "addr:city": "Casa Grande",
+   "addr:country": "US",
+   "addr:housenumber": "1110",
+   "addr:postcode": "85122",
+   "addr:state": "AZ",
+   "addr:street": "North Henness Road",
+   "description": "18 hole Par 54",
+   "email": "info@palmcreekgolf.com",
+   "golf:course": "18_hole",
+   "golf:par": "54",
+   "leisure": "golf_course",
+   "name": "Palm Creek Resort & Residences",
+   "operator": "Sun Communities, Inc.",
+   "phone": "+1-800-421-7004; +1-888-310-2203",
+   "website": "http://www.palmcreekgolf.com/events/golf-club/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264466611,
+  "bounds": {
+   "minlat": 32.857738,
+   "minlon": -111.5823766,
+   "maxlat": 32.8649828,
+   "maxlon": -111.5728489
+  },
+  "tags": {
+   "addr:city": "Casa Grande",
+   "addr:country": "US",
+   "addr:housenumber": "813",
+   "addr:postcode": "85194",
+   "addr:state": "AZ",
+   "addr:street": "West Calle Rosa",
+   "description": "18 hole Par 67",
+   "golf:course": "18_hole",
+   "golf:par": "67",
+   "leisure": "golf_course",
+   "name": "Tierra Grande Golf Club",
+   "phone": "+1-520-723-9717",
+   "website": "http://www.tierragrandeaz.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264488512,
+  "bounds": {
+   "minlat": 33.4260949,
+   "minlon": -111.6543659,
+   "maxlat": 33.4366409,
+   "maxlon": -111.6493304
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Viewpoint Championship Course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264488513,
+  "bounds": {
+   "minlat": 33.4226698,
+   "minlon": -111.650049,
+   "maxlat": 33.4311234,
+   "maxlon": -111.6456686
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Viewpoint 9 Hole Executive Course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264510891,
+  "bounds": {
+   "minlat": 33.742784,
+   "minlon": -111.7074509,
+   "maxlat": 33.7552536,
+   "maxlon": -111.6838425
+  },
+  "tags": {
+   "addr:city": "Rio Verde",
+   "addr:country": "US",
+   "addr:postcode": "85263",
+   "addr:state": "AZ",
+   "addr:street": "North Verde River Way",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Verde River Golf and Social Club",
+   "operator": "Blue Star Resorts",
+   "phone": "+1-480-471-3232",
+   "website": "https://www.mytrilogylife.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 264568212,
+  "bounds": {
+   "minlat": 33.3796107,
+   "minlon": -111.4721171,
+   "maxlat": 33.3932734,
+   "maxlon": -111.4426053
+  },
+  "tags": {
+   "access": "private",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 72",
+   "leisure": "golf_course",
+   "name": "Superstition Mountain Golf",
+   "phone": "+1-480-983-3200",
+   "website": "https://superstitionmountain.com"
+  }
+ },
+ {
+  "type": "way",
+  "id": 320615158,
+  "bounds": {
+   "minlat": 33.6588842,
+   "minlon": -112.3538316,
+   "maxlat": 33.6695139,
+   "maxlon": -112.3427742
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "20002",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "North Star Ridge Drive",
+   "description": "18 hole Par 72",
+   "fixme": "I am not sure about the south boundary of the golf course. Does it include the buildings and parking?",
+   "gnis:feature_id": "43263",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Hillcrest Golf Club",
+   "phone": "+1-623-584-1500",
+   "website": "https://hillcrestgolfclub.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 394767623,
+  "bounds": {
+   "minlat": 33.3877234,
+   "minlon": -111.554666,
+   "maxlat": 33.3932601,
+   "maxlon": -111.5462554
+  },
+  "tags": {
+   "access": "private",
+   "description": "9 hole Par 29",
+   "dog": "no",
+   "fixme": "fixme add website, phone, etc..",
+   "leisure": "golf_course",
+   "name": "Snakehole Golf & Country Club",
+   "note": "http://www.phoenixnewtimes.com/bestof/2000/award/best-genuine-desert-golf-course-25278/",
+   "operator": "Countryside RV Resort",
+   "surface": "dirt"
+  }
+ },
+ {
+  "type": "way",
+  "id": 411884975,
+  "bounds": {
+   "minlat": 33.8186174,
+   "minlon": -111.9085042,
+   "maxlat": 33.8252474,
+   "maxlon": -111.892754
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Carefree",
+   "addr:housenumber": "37207",
+   "addr:postcode": "85377",
+   "addr:state": "AZ",
+   "addr:street": "North Mule Train Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Desert Forest Golf Club",
+   "phone": "+1 480 488 4589",
+   "website": "http://www.desertforestgolfclub.com/",
+   "wikidata": "Q5263923"
+  }
+ },
+ {
+  "type": "way",
+  "id": 412076955,
+  "bounds": {
+   "minlat": 33.8492224,
+   "minlon": -111.864706,
+   "maxlat": 33.8615307,
+   "maxlon": -111.8469422
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "10550",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "East Desert Hills Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Desert Mountain Cochise Golf Course",
+   "phone": "+1 888 883 1323;+1 480 595 4000",
+   "website": "https://desertmountain.com/nicklaus-golf/cochise/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 412080035,
+  "bounds": {
+   "minlat": 33.8477862,
+   "minlon": -111.8794209,
+   "maxlat": 33.8618799,
+   "maxlon": -111.8615001
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "10550",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "East Desert Hills Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Desert Mountain Geronimo Golf Course",
+   "phone": "+1 888 883 1323;+1 480 595 4000",
+   "website": "https://desertmountain.com/nicklaus-golf/geronimo/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 415450177,
+  "bounds": {
+   "minlat": 33.7727763,
+   "minlon": -111.9255574,
+   "maxlat": 33.7849205,
+   "maxlon": -111.8987057
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "32000",
+   "addr:postcode": "85266",
+   "addr:state": "AZ",
+   "addr:street": "North Old Bridge Road",
+   "description": "18 hole Par 72 Upper Course &18 hole Par 72 Lower Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 72",
+   "leisure": "golf_course",
+   "name": "Whisper Rock Golf Club",
+   "phone": "+1 480 575 8700",
+   "website": "https://whisperrockgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 415994478,
+  "bounds": {
+   "minlat": 33.5281419,
+   "minlon": -112.2499744,
+   "maxlat": 33.5322703,
+   "maxlon": -112.2424165
+  },
+  "tags": {
+   "addr:city": "Glendale",
+   "addr:country": "US",
+   "addr:housenumber": "8710",
+   "addr:postcode": "85305",
+   "addr:state": "AZ",
+   "addr:street": "West Maryland Avenue",
+   "description": "9 hole Par 31",
+   "golf:course": "9_hole",
+   "golf:par": "31",
+   "leisure": "golf_course",
+   "name": "Desert Mirage Golf Course",
+   "phone": "+1-623-772-0110",
+   "website": "https://www.golfdm.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 419991381,
+  "bounds": {
+   "minlat": 33.4950341,
+   "minlon": -112.1950544,
+   "maxlat": 33.5014025,
+   "maxlon": -112.1865233
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:housenumber": "5902",
+   "addr:postcode": "85033",
+   "addr:state": "AZ",
+   "addr:street": "West Indian School Road",
+   "contact:facebook": "GCUGolfCourse",
+   "contact:instagram": "gcugolfcourse",
+   "description": "18 hole Par 72",
+   "email": "golfcourse@gcu.edu",
+   "gnis:feature_id": "43306",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Grand Canyon University Golf Course",
+   "old_name": "Maryvale Golf Course",
+   "phone": "+1 623 846 4022",
+   "website": "https://www.gcugolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 696530302,
+  "bounds": {
+   "minlat": 33.8377644,
+   "minlon": -111.85446,
+   "maxlat": 33.8622377,
+   "maxlon": -111.833524
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "10550",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "East Desert Hills Drive",
+   "description": "18 hole Par 72",
+   "leisure": "golf_course",
+   "name": "Desert Mountain Apache Golf Course",
+   "phone": "+1-888-883-1323; +1-480-595-4000",
+   "website": "https://desertmountain.com/nicklaus-golf/apache/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 903044157,
+  "bounds": {
+   "minlat": 33.7895164,
+   "minlon": -111.9923941,
+   "maxlat": 33.7898209,
+   "maxlon": -111.9920225
+  },
+  "tags": {
+   "addr:city": "Cave Creek",
+   "addr:country": "US",
+   "addr:housenumber": "33550",
+   "addr:postcode": "85331",
+   "addr:state": "AZ",
+   "addr:street": "North Dove Lakes Drive",
+   "leisure": "golf_course",
+   "name": "Elite Golf Schools of Arizona",
+   "opening_hours": "Mo-Su 06:00-20:00",
+   "phone": "+1-480-744-0272",
+   "source": "esri_USDOT_Arizona",
+   "website": "https://elitegolfofaz.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 988989361,
+  "bounds": {
+   "minlat": 33.3072508,
+   "minlon": -111.6867727,
+   "maxlat": 33.3211804,
+   "maxlon": -111.6789596
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "6910",
+   "addr:postcode": "85212",
+   "addr:state": "AZ",
+   "addr:street": "East Williams Field Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Toka Sticks Golf Course",
+   "phone": "+1-480-988-9405",
+   "website": "https://www.tokasticksgolf.com/"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1115341590,
+  "bounds": {
+   "minlat": 33.4308042,
+   "minlon": -111.6455781,
+   "maxlat": 33.4312628,
+   "maxlon": -111.644768
+  },
+  "tags": {
+   "leisure": "golf_course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1376230252,
+  "bounds": {
+   "minlat": 33.7415784,
+   "minlon": -111.8293448,
+   "maxlat": 33.7557781,
+   "maxlon": -111.8086709
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Scottsdale National Golf Club"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1379363588,
+  "bounds": {
+   "minlat": 33.3582811,
+   "minlon": -111.982609,
+   "maxlat": 33.3737368,
+   "maxlon": -111.9688674
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:housenumber": "8000",
+   "addr:postcode": "85044",
+   "addr:state": "AZ",
+   "addr:street": "S. Arizona Grand Pkwy",
+   "leisure": "golf_course",
+   "name": "Arizona Grand Golf Course",
+   "operator": "Arizona Grand Resort & Spa"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1481662037,
+  "bounds": {
+   "minlat": 33.7284251,
+   "minlon": -111.8739901,
+   "maxlat": 33.740684,
+   "maxlon": -111.8571927
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "27988",
+   "addr:state": "AZ",
+   "addr:street": "N 99th Pl",
+   "leisure": "golf_course",
+   "name": "The Estancia Club"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1531281323,
+  "bounds": {
+   "minlat": 33.6865695,
+   "minlon": -112.1696729,
+   "maxlat": 33.6978626,
+   "maxlon": -112.1595777
+  },
+  "tags": {
+   "leisure": "golf_course"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1563341996,
+  "bounds": {
+   "minlat": 33.5330546,
+   "minlon": -111.9371635,
+   "maxlat": 33.533608,
+   "maxlon": -111.9362099
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "operator": "private"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1563349880,
+  "bounds": {
+   "minlat": 33.5407897,
+   "minlon": -111.9322775,
+   "maxlat": 33.5409419,
+   "maxlon": -111.9320928
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "operator": "private"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1563350757,
+  "bounds": {
+   "minlat": 33.542814,
+   "minlon": -111.9343362,
+   "maxlat": 33.5430434,
+   "maxlon": -111.9337731
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "operator": "private"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1563386435,
+  "bounds": {
+   "minlat": 33.6033696,
+   "minlon": -111.8598341,
+   "maxlat": 33.6036909,
+   "maxlon": -111.8593032
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "operator": "private"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1564974503,
+  "bounds": {
+   "minlat": 33.5091037,
+   "minlon": -111.9723611,
+   "maxlat": 33.5106394,
+   "maxlon": -111.9703977
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "operator": "PRIVATE"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1566339043,
+  "bounds": {
+   "minlat": 33.5762015,
+   "minlon": -111.7033824,
+   "maxlat": 33.5906779,
+   "maxlon": -111.6876454
+  },
+  "tags": {
+   "addr:city": "Fort McDowell",
+   "addr:housenumber": "18200",
+   "addr:postcode": "85264",
+   "addr:state": "AZ",
+   "addr:street": "East WeKoPa Way",
+   "leisure": "golf_course",
+   "name": "We-Ko-Pa Cholla Golf Course",
+   "operator": "We Ko Pa Golf Club"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1566339044,
+  "bounds": {
+   "minlat": 33.5862157,
+   "minlon": -111.6932776,
+   "maxlat": 33.5997848,
+   "maxlon": -111.6834378
+  },
+  "tags": {
+   "addr:city": "Fort McDowell",
+   "addr:housenumber": "18200",
+   "addr:postcode": "85264",
+   "addr:state": "AZ",
+   "addr:street": "East WeKoPa Way",
+   "leisure": "golf_course",
+   "name": "We-Ko-Pa Saguaro Golf Course",
+   "operator": "We-Ko-Pa Golf Club"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1576221169,
+  "bounds": {
+   "minlat": 33.5238251,
+   "minlon": -111.9649091,
+   "maxlat": 33.5308647,
+   "maxlon": -111.9602624
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Mountain Shadows"
+  }
+ },
+ {
+  "type": "way",
+  "id": 1585709493,
+  "bounds": {
+   "minlat": 33.746225,
+   "minlon": -111.823472,
+   "maxlat": 33.749646,
+   "maxlon": -111.8186714
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Bad Little Nine"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 67161,
+  "bounds": {
+   "minlat": 33.3651237,
+   "minlon": -111.7060777,
+   "maxlat": 33.393792,
+   "maxlon": -111.6878817
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "6542",
+   "addr:postcode": "85206",
+   "addr:state": "AZ",
+   "addr:street": "East Baseline Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Superstition Springs Golf Course",
+   "phone": "+1-480-985-5622",
+   "type": "multipolygon",
+   "website": "https://superstitionspringsgc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 67363,
+  "bounds": {
+   "minlat": 33.367589,
+   "minlon": -111.6695567,
+   "maxlat": 33.3775847,
+   "maxlon": -111.6567251
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "2250",
+   "addr:postcode": "85209",
+   "addr:state": "AZ",
+   "addr:street": "South Buttercup",
+   "description": "18 hole Par 62",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Sunland Village East Golf Club",
+   "phone": "+1-480-986-4079",
+   "type": "multipolygon",
+   "website": "http://www.svegolfmesaaz.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 109514,
+  "bounds": {
+   "minlat": 33.2997661,
+   "minlon": -111.8575824,
+   "maxlat": 33.3059524,
+   "maxlon": -111.8453122
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "1",
+   "addr:postcode": "85225",
+   "addr:state": "AZ",
+   "addr:street": "San Marcos Place",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "San Marcos Golf Course",
+   "phone": "+1-800-972-3574",
+   "type": "multipolygon",
+   "website": "https://www.sanmarcosresort.com/golf-course-en.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 326342,
+  "bounds": {
+   "minlat": 33.367129,
+   "minlon": -111.880019,
+   "maxlat": 33.3763144,
+   "maxlon": -111.8651368
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "2155",
+   "addr:postcode": "85202",
+   "addr:state": "AZ",
+   "addr:street": "South Dobson Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Dobson Ranch Golf Course",
+   "phone": "+1-480-644-2291; +1-480-644-2292",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "http://dobsonranchgolfcourse.com/",
+   "wikidata": "Q141337116"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1389432,
+  "bounds": {
+   "minlat": 33.7926818,
+   "minlon": -111.9270287,
+   "maxlat": 33.813549,
+   "maxlon": -111.9094238
+  },
+  "tags": {
+   "addr:city": "Carefree",
+   "addr:country": "US",
+   "addr:housenumber": "34631",
+   "addr:postcode": "85377",
+   "addr:state": "AZ",
+   "addr:street": "North Tom Darlington Drive",
+   "description": "18 hole Par 72 North Course & 18 hole Par 71 South Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 71",
+   "leisure": "golf_course",
+   "name": "The Boulders Golf Club",
+   "phone": "+1-480-488-9009",
+   "type": "multipolygon",
+   "website": "https://www.theboulders.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1389558,
+  "bounds": {
+   "minlat": 33.7373238,
+   "minlon": -111.8769608,
+   "maxlat": 33.7556092,
+   "maxlon": -111.8458713
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "10320",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "East Dynamite Boulevard",
+   "description": "18 hole Par 71 Pinnacle Course & 18 hole Par 72 Monument Course",
+   "golf:course": "36_hole",
+   "golf:par": "71 + 72",
+   "leisure": "golf_course",
+   "name": "Troon North Golf Club",
+   "phone": "+1-480-585-7700",
+   "type": "multipolygon",
+   "website": "https://www.troonnorthgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1394851,
+  "bounds": {
+   "minlat": 33.7805483,
+   "minlon": -111.9501444,
+   "maxlat": 33.7971876,
+   "maxlon": -111.9265249
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "34034",
+   "addr:postcode": "85266",
+   "addr:state": "AZ",
+   "addr:street": "North 69th Way",
+   "description": "18 hole Par 72",
+   "email": "info@terravita.com",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Terravita Golf Club",
+   "phone": "+1-480-488-3456",
+   "type": "multipolygon",
+   "website": "https://www.terravita.com/Golf"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1403725,
+  "bounds": {
+   "minlat": 33.6868573,
+   "minlon": -111.9038177,
+   "maxlat": 33.6984977,
+   "maxlon": -111.8907612
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:postcode": "85255-3589",
+   "addr:state": "AZ",
+   "addr:street": "East Pinnacle Peak Road",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Pinnacle Peak Country Club",
+   "phone": "+1-480-585-0385",
+   "type": "multipolygon",
+   "website": "https://www.pp-cc.org/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1403726,
+  "bounds": {
+   "minlat": 33.659683,
+   "minlon": -111.9016788,
+   "maxlat": 33.6765462,
+   "maxlon": -111.8912939
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "8620",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "East Thompson Peak Parkway",
+   "description": "18 hole Par 72 Raptor Course & 18 hole Par 72 Talon Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 72",
+   "leisure": "golf_course",
+   "name": "Grayhawk Golf Club - Talon Course",
+   "phone": "+1-480-502-1800",
+   "type": "multipolygon",
+   "website": "https://grayhawkgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1403727,
+  "bounds": {
+   "minlat": 33.672794,
+   "minlon": -111.8878446,
+   "maxlat": 33.6836328,
+   "maxlon": -111.8613873
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "9290",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "East Thompson Peak Parkway",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "The Country Club at DC Ranch",
+   "phone": "+1-480-342-7200",
+   "type": "multipolygon",
+   "website": "http://www.ccdcranch.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1403732,
+  "bounds": {
+   "minlat": 33.7008184,
+   "minlon": -111.8564713,
+   "maxlat": 33.7263782,
+   "maxlon": -111.8395949
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "25000",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "North Windy Walk Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Troon Country Club",
+   "phone": "+1-480-585-4310",
+   "type": "multipolygon",
+   "website": "https://www.trooncc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1403763,
+  "bounds": {
+   "minlat": 33.7162823,
+   "minlon": -111.8854751,
+   "maxlat": 33.7246439,
+   "maxlon": -111.8572798
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "10040",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "East Happy Valley Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Desert Highlands Golf Club",
+   "phone": "+1-480-419-3745",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.deserthighlandsscottsdale.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1405040,
+  "bounds": {
+   "minlat": 33.5899089,
+   "minlon": -111.8357731,
+   "maxlat": 33.6026783,
+   "maxlon": -111.8221001
+  },
+  "tags": {
+   "access": "private",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Ancala Country Club",
+   "phone": "+1-480-391-1000",
+   "type": "multipolygon",
+   "website": "https://www.ancalacc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1436271,
+  "bounds": {
+   "minlat": 33.7110428,
+   "minlon": -111.6821622,
+   "maxlat": 33.7287967,
+   "maxlon": -111.666096
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Rio Verde",
+   "addr:country": "US",
+   "addr:housenumber": "18731",
+   "addr:postcode": "85263-7044",
+   "addr:state": "AZ",
+   "addr:street": "East Four Peaks Blvd",
+   "description": "18 hole Par 72 Quail Run Course & 18 hole Par 71 White Wing Course",
+   "golf:course": "18_hole",
+   "golf:par": "72 + 71",
+   "leisure": "golf_course",
+   "name": "Rio Verde Country Club",
+   "phone": "+1-877-746-8373",
+   "type": "multipolygon",
+   "website": "https://www.rioverdearizona.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1442216,
+  "bounds": {
+   "minlat": 33.8486102,
+   "minlon": -112.1322424,
+   "maxlat": 33.8698277,
+   "maxlon": -112.086205
+  },
+  "tags": {
+   "addr:city": "Anthem",
+   "addr:country": "US",
+   "addr:housenumber": "2708",
+   "addr:postcode": "85086",
+   "addr:state": "AZ",
+   "addr:street": "West Anthem Club Drive",
+   "description": "18 hole Par 72 Ironwood & 18 hole Par 72 Persimmon Course",
+   "golf:course": "18_hole",
+   "golf:par": "72+72",
+   "leisure": "golf_course",
+   "name": "Anthem Golf & Country Club",
+   "phone": "+1-623-742-6210; +1-623-551-2296",
+   "type": "multipolygon",
+   "website": "https://www.clubcorp.com/Clubs/Anthem-Golf-Country-Club/Amenities/Golf"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1442875,
+  "bounds": {
+   "minlat": 33.603926,
+   "minlon": -111.867299,
+   "maxlat": 33.6257734,
+   "maxlon": -111.8511952
+  },
+  "tags": {
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "McDowell Mountain Golf Club",
+   "old_name": "Sanctuary Golf Course",
+   "phone": "+1-480-502-8200",
+   "type": "multipolygon",
+   "website": "https://www.mcdowellmountaingc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1445633,
+  "bounds": {
+   "minlat": 33.6790432,
+   "minlon": -111.9734737,
+   "maxlat": 33.698202,
+   "maxlon": -111.9546237
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "5350",
+   "addr:postcode": "85054",
+   "addr:state": "AZ",
+   "addr:street": "East Marriott Drive",
+   "description": "18 hole Par 72 Faldo Course & 18 hole Par 72 Palmer Course",
+   "golf:course": "36_hole",
+   "golf:par": "72 + 72",
+   "leisure": "golf_course",
+   "name": "Wildfire Golf Club",
+   "phone": "+1-888-705-7775; +1-480-473-0205",
+   "type": "multipolygon",
+   "website": "https://www.wildfiregolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1646571,
+  "bounds": {
+   "minlat": 33.5806902,
+   "minlon": -112.2972786,
+   "maxlat": 33.5929452,
+   "maxlon": -112.2740402
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "11000",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "North 103th Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "South Golf Course (Sun City)",
+   "operator": "Recreation Centers of Sun City (RCSC)",
+   "phone": "+1-623-876-3015",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/south-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1651493,
+  "bounds": {
+   "minlat": 33.5878781,
+   "minlon": -112.2713041,
+   "maxlat": 33.5965915,
+   "maxlon": -112.2639281
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "9774",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "West Alabama Avenue",
+   "description": "9 hole Par 31",
+   "golf:course": "9_hole",
+   "golf:par": "31",
+   "leisure": "golf_course",
+   "name": "Quail Run Golf Course",
+   "operator": "Recreation Centers of Sun City (RCSC)",
+   "phone": "+1-623-876-3035",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/quail-run-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 1921454,
+  "bounds": {
+   "minlat": 33.6535743,
+   "minlon": -112.2285646,
+   "maxlat": 33.6671433,
+   "maxlon": -112.2049723
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Glendale",
+   "addr:country": "US",
+   "addr:housenumber": "19888",
+   "addr:postcode": "85308",
+   "addr:state": "AZ",
+   "addr:street": "North 73rd Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Arrowhead Country Club",
+   "phone": "+1-623-561-9600",
+   "type": "multipolygon",
+   "website": "https://www.arrowheadccaz.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2281947,
+  "bounds": {
+   "minlat": 33.6828816,
+   "minlon": -112.3943882,
+   "maxlat": 33.6936241,
+   "maxlon": -112.3821983
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "22525",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "North Executive Way",
+   "description": "18 hole Par 61",
+   "golf:course": "18_hole",
+   "golf:par": "61",
+   "leisure": "golf_course",
+   "name": "Desert Trails Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6022",
+   "type": "multipolygon",
+   "website": "http://suncitywestgolf.com/dt.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2283246,
+  "bounds": {
+   "minlat": 33.6823664,
+   "minlon": -112.3752896,
+   "maxlat": 33.6931687,
+   "maxlon": -112.3516247
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "13975",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "West Deer Valley Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Deer Valley Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6022",
+   "type": "multipolygon",
+   "website": "http://suncitywestgolf.com/dv.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2284277,
+  "bounds": {
+   "minlat": 33.6467328,
+   "minlon": -112.3836396,
+   "maxlat": 33.6684768,
+   "maxlon": -112.3585336
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "14260",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "West Meeker Boulevard",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Grandview Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6022",
+   "type": "multipolygon",
+   "website": "http://suncitywestgolf.com/gv.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2294389,
+  "bounds": {
+   "minlat": 33.6542498,
+   "minlon": -112.4351498,
+   "maxlat": 33.674613,
+   "maxlon": -112.4162589
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "17100",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "West Clearview Boulevard",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Cimarron Golf Club",
+   "operator": "Sun City Grand",
+   "phone": "+1-623-975-5654",
+   "type": "multipolygon",
+   "website": "http://www.grandinfo.com/Page/23983~436330/Grand-Golf-Public"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2295497,
+  "bounds": {
+   "minlat": 33.6460421,
+   "minlon": -112.3999926,
+   "maxlat": 33.6689135,
+   "maxlon": -112.3841288
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "15949",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "West Clearview Boulevard",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Granite Falls Golf Club - North",
+   "operator": "Sun City Grand",
+   "phone": "+1-623-546-7580",
+   "type": "multipolygon",
+   "website": "http://www.grandinfo.com/Page/23983~436330/Grand-Golf-Public"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2295511,
+  "bounds": {
+   "minlat": 33.6557746,
+   "minlon": -112.416054,
+   "maxlat": 33.6737251,
+   "maxlon": -112.3916465
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "19900",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "North Remington Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Desert Springs Golf Club",
+   "operator": "Sun City Grand",
+   "phone": "+1-623-546-7401",
+   "type": "multipolygon",
+   "website": "http://www.grandinfo.com/Page/23983~436330/Grand-Golf-Public"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2295525,
+  "bounds": {
+   "minlat": 33.6388638,
+   "minlon": -112.4175704,
+   "maxlat": 33.6542457,
+   "maxlon": -112.3956336
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "15949",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "West Clearview Boulevard",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Granite Falls Golf Club - South",
+   "operator": "Sun City Grand",
+   "phone": "+1-623-546-7580",
+   "type": "multipolygon",
+   "website": "http://www.grandinfo.com/Page/23983~436330/Grand-Golf-Public"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2303260,
+  "bounds": {
+   "minlat": 33.6389239,
+   "minlon": -112.4385503,
+   "maxlat": 33.6532887,
+   "maxlon": -112.427858
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "17200",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "West Bell Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Great Eagle Golf Club",
+   "phone": "+1-623-584-6000",
+   "type": "multipolygon",
+   "website": "https://surprisegolfclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2315628,
+  "bounds": {
+   "minlat": 33.4667028,
+   "minlon": -112.4227169,
+   "maxlat": 33.4925532,
+   "maxlon": -112.3939971
+  },
+  "tags": {
+   "addr:city": "Goodyear",
+   "addr:country": "US",
+   "addr:housenumber": "3645",
+   "addr:postcode": "85395",
+   "addr:state": "AZ",
+   "addr:street": "West Clubhouse Drive",
+   "description": "27 hole Par 36/36/36 Lakes/Falls/Palm Courses",
+   "golf:course": "27_hole",
+   "golf:par": "36+36+36",
+   "leisure": "golf_course",
+   "name": "Tuscany Falls Golf Club",
+   "operator": "Robson Resort Community",
+   "phone": "+1-623-935-6757",
+   "type": "multipolygon",
+   "website": "https://www.robson.com/communities/pebblecreek/golf/tuscany-falls"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2342674,
+  "bounds": {
+   "minlat": 33.6527069,
+   "minlon": -112.2702286,
+   "maxlat": 33.6661491,
+   "maxlon": -112.2568008
+  },
+  "tags": {
+   "addr:city": "Peoria",
+   "addr:country": "US",
+   "addr:housenumber": "19260",
+   "addr:postcode": "85382",
+   "addr:state": "AZ",
+   "addr:street": "North Westbrook Parkway",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Westbrook Village Golf Club - Lakes Course",
+   "phone": "+1-623-566-4548",
+   "type": "multipolygon",
+   "website": "https://www.westbrookvillagegolf.com/golf/our-courses/lakes-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2342699,
+  "bounds": {
+   "minlat": 33.6533234,
+   "minlon": -112.2540863,
+   "maxlat": 33.6663303,
+   "maxlon": -112.2387378
+  },
+  "tags": {
+   "addr:city": "Peoria",
+   "addr:country": "US",
+   "addr:housenumber": "18823",
+   "addr:postcode": "85382",
+   "addr:state": "AZ",
+   "addr:street": "North Country Club Parkway",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Westbrook Village Golf Club - Vistas Course",
+   "phone": "+1-623-566-3439",
+   "type": "multipolygon",
+   "website": "https://www.westbrookvillagegolf.com/golf/our-courses/vistas-course"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2351495,
+  "bounds": {
+   "minlat": 33.664974,
+   "minlon": -112.3672874,
+   "maxlat": 33.6774007,
+   "maxlon": -112.3548404
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "20349",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "Echo Mesa Drive",
+   "description": "18 hole Par 60",
+   "golf:course": "18_hole",
+   "golf:par": "60",
+   "leisure": "golf_course",
+   "name": "Echo Mesa Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6022",
+   "type": "multipolygon",
+   "website": "http://suncitywestgolf.com/em.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2517691,
+  "bounds": {
+   "minlat": 33.6080499,
+   "minlon": -112.0879356,
+   "maxlat": 33.6217742,
+   "maxlon": -112.0724186
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "151",
+   "addr:postcode": "85023",
+   "addr:state": "AZ",
+   "addr:street": "West Moon Valley Drive",
+   "description": "18 hole Par 72 Championship Course & 18 hole Pitch & Putt Moon Walk Course",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Moon Valley Country Club",
+   "phone": "+1-602-942-0000",
+   "type": "multipolygon",
+   "website": "https://www.moonvalleycc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2522090,
+  "bounds": {
+   "minlat": 33.6395606,
+   "minlon": -112.1648623,
+   "maxlat": 33.6522667,
+   "maxlon": -112.1549724
+  },
+  "tags": {
+   "addr:housename": "bellairgolf@gmail.com",
+   "description": "18 hole Par 59",
+   "gnis:feature_id": "43239",
+   "golf:course": "18_hole",
+   "golf:par": "59",
+   "leisure": "golf_course",
+   "name": "Bellair Golf Course",
+   "phone": "+1-602-978-0330",
+   "type": "multipolygon",
+   "website": "http://bellairgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2523533,
+  "bounds": {
+   "minlat": 33.6705088,
+   "minlon": -112.20294,
+   "maxlat": 33.6865856,
+   "maxlon": -112.1807872
+  },
+  "tags": {
+   "addr:city": "Glendale",
+   "addr:country": "US",
+   "addr:housenumber": "21027",
+   "addr:postcode": "85308",
+   "addr:state": "AZ",
+   "addr:street": "North 67th Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "The Legend at Arrowhead Golf Club",
+   "phone": "+1-623-561-1902",
+   "type": "multipolygon",
+   "website": "https://www.legendatarrowhead.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2525430,
+  "bounds": {
+   "minlat": 33.4954652,
+   "minlon": -112.2889791,
+   "maxlat": 33.5070118,
+   "maxlon": -112.2744268
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "4220",
+   "addr:postcode": "85037",
+   "addr:state": "AZ",
+   "addr:street": "North 103rd Avenue",
+   "description": "18 hole Par 72",
+   "gnis:feature_id": "43335",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Villa de Paz Golf Course",
+   "phone": "+1-623-877-1172",
+   "type": "multipolygon",
+   "website": "https://www.villadepazgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2569832,
+  "bounds": {
+   "minlat": 33.6665798,
+   "minlon": -112.354308,
+   "maxlat": 33.6811417,
+   "maxlon": -112.3361713
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "20800",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "North 135th Avenue",
+   "description": "18 hole Par 72",
+   "gnis:feature_id": "43241",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Briarwood Country Club",
+   "phone": "+1-623-584-5600",
+   "type": "multipolygon",
+   "website": "https://www.briarwoodcc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2569920,
+  "bounds": {
+   "minlat": 33.6822406,
+   "minlon": -112.3502951,
+   "maxlat": 33.6958248,
+   "maxlon": -112.3339268
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "22129",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "North Mission Drive",
+   "description": "18 hole Par 72 (private)",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Corte Bella Golf Club",
+   "phone": "+1-623-556-8951",
+   "type": "multipolygon",
+   "website": "https://www.cortebellagolfclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2659907,
+  "bounds": {
+   "minlat": 33.2924041,
+   "minlon": -112.056337,
+   "maxlat": 33.304903,
+   "maxlon": -112.0348289
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "2201",
+   "addr:postcode": "85048",
+   "addr:state": "AZ",
+   "addr:street": "East Clubhouse Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Foothills Golf Club (Phoenix)",
+   "phone": "+1-480-460-4653",
+   "type": "multipolygon",
+   "website": "https://www.thefoothillsgc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2664609,
+  "bounds": {
+   "minlat": 33.3794702,
+   "minlon": -111.6757067,
+   "maxlat": 33.3853944,
+   "maxlon": -111.6635318
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "1922",
+   "addr:postcode": "85209",
+   "addr:state": "AZ",
+   "addr:street": "South 74th Street",
+   "description": "18 hole Par 65",
+   "golf:course": "18_hole",
+   "golf:par": "65",
+   "leisure": "golf_course",
+   "name": "Desert Sands Golf Course",
+   "phone": "+1-480-832-0210",
+   "type": "multipolygon",
+   "website": "https://www.desertsandsgc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2668534,
+  "bounds": {
+   "minlat": 33.332016,
+   "minlon": -111.9913721,
+   "maxlat": 33.3469785,
+   "maxlon": -111.9743162
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "12432",
+   "addr:postcode": "85044",
+   "addr:state": "AZ",
+   "addr:street": "South 48th Street",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:designer": "John Bulla",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Ahwatukee Country Club",
+   "phone": "+1-480-893-9772",
+   "type": "multipolygon",
+   "website": "https://www.ahwatukeegolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2933251,
+  "bounds": {
+   "minlat": 33.3582591,
+   "minlon": -111.982609,
+   "maxlat": 33.3737368,
+   "maxlon": -111.9684754
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "8000",
+   "addr:postcode": "85044",
+   "addr:state": "AZ",
+   "addr:street": "South Arizona Grand Parkway",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Arizona Grand Resort",
+   "phone": "+1-602-438-9000",
+   "type": "multipolygon",
+   "website": "http://arizonagrandresort.com/arizona-golf-courses.php"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2958121,
+  "bounds": {
+   "minlat": 33.2344118,
+   "minlon": -111.6286804,
+   "maxlat": 33.2440377,
+   "maxlon": -111.6066659
+  },
+  "tags": {
+   "addr:city": "Queen Creek",
+   "addr:country": "US",
+   "addr:housenumber": "21515",
+   "addr:postcode": "85242",
+   "addr:state": "AZ",
+   "addr:street": "East Village Loop Road North",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Las Colinas Golf Club",
+   "phone": "+1-480-987-3633",
+   "type": "multipolygon",
+   "website": "https://www.lascolinasgolfclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2989786,
+  "bounds": {
+   "minlat": 33.4527514,
+   "minlon": -111.7004733,
+   "maxlat": 33.4658626,
+   "maxlon": -111.6865718
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "6210",
+   "addr:postcode": "85125",
+   "addr:state": "AZ",
+   "addr:street": "East McKellips Road",
+   "description": "18 hole Par 70",
+   "golf:course": "18_hole",
+   "golf:par": "70",
+   "leisure": "golf_course",
+   "name": "Painted Mountain Golf Course",
+   "phone": "+1-480-832-0156",
+   "type": "multipolygon",
+   "website": "https://www.paintedmountaingolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 2989787,
+  "bounds": {
+   "minlat": 33.4309643,
+   "minlon": -111.718891,
+   "maxlat": 33.4504123,
+   "maxlon": -111.7070635
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "1460",
+   "addr:postcode": "85205",
+   "addr:state": "AZ",
+   "addr:street": "North Alta Mesa Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Alta Mesa Golf Club",
+   "phone": "+1-480-832-3257",
+   "type": "multipolygon",
+   "website": "https://www.altamesagolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3283250,
+  "bounds": {
+   "minlat": 33.6286768,
+   "minlon": -112.3018169,
+   "maxlat": 33.6362385,
+   "maxlon": -112.2725003
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:housenumber": "16401",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "North Del Webb Boulevard",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Riverview Golf Course",
+   "operator": "Recreation Centers of Sun City (RCSC)",
+   "phone": "+1-623-876-3025",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/riverview-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3290263,
+  "bounds": {
+   "minlat": 33.2067654,
+   "minlon": -111.8745706,
+   "maxlat": 33.2180866,
+   "maxlon": -111.8508919
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "25630",
+   "addr:postcode": "85248",
+   "addr:state": "AZ",
+   "addr:street": "South Brentwood Drive",
+   "description": "18 hole Par 72",
+   "gnis:feature_id": "43248",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Cottonwood Country Club Golf Course",
+   "phone": "+1-480-895-9449",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.cottonwoodpaloverde.com/htmlnew/golf.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3290286,
+  "bounds": {
+   "minlat": 33.2183662,
+   "minlon": -111.8891769,
+   "maxlat": 33.2320246,
+   "maxlon": -111.8594239
+  },
+  "tags": {
+   "addr:city": "Sun Lakes",
+   "addr:country": "US",
+   "addr:housenumber": "24215",
+   "addr:postcode": "85248",
+   "addr:state": "AZ",
+   "addr:street": "South Oakwood Boulevard",
+   "description": "27 hole Par 36/36/36",
+   "golf:course": "27_hole",
+   "golf:par": "36/36/36",
+   "leisure": "golf_course",
+   "name": "Oakwood Golf Club",
+   "phone": "+1-480-895-1159",
+   "type": "multipolygon",
+   "website": "http://www.oakwoodironwoodgolfarizona.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3290288,
+  "bounds": {
+   "minlat": 33.2476404,
+   "minlon": -111.8818368,
+   "maxlat": 33.2613636,
+   "maxlon": -111.8594135
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "3751",
+   "addr:postcode": "85248",
+   "addr:state": "AZ",
+   "addr:street": "South Clubhouse Drive",
+   "description": "27 holes: Oasis, Sky, and Valley nines",
+   "leisure": "golf_course",
+   "name": "Ocotillo Golf Club",
+   "opening_hours": "sunrise-sunset",
+   "operator": "Arcis Golf",
+   "phone": "+1 480 917 6660",
+   "type": "multipolygon",
+   "website": "https://www.ocotillogolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3290310,
+  "bounds": {
+   "minlat": 33.2501334,
+   "minlon": -111.7030708,
+   "maxlat": 33.2656602,
+   "maxlon": -111.6862601
+  },
+  "tags": {
+   "addr:city": "Gilbert",
+   "addr:country": "US",
+   "addr:housenumber": "4415",
+   "addr:postcode": "85297",
+   "addr:state": "AZ",
+   "addr:street": "East Village Parkway",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Trilogy Golf Club",
+   "phone": "+1-480-988-0004",
+   "type": "multipolygon",
+   "website": "http://www.trilogygolfclub.com/powerranch/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3290312,
+  "bounds": {
+   "minlat": 33.223248,
+   "minlon": -111.7191021,
+   "maxlat": 33.2326674,
+   "maxlon": -111.6949708
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Gilbert",
+   "addr:country": "US",
+   "addr:housenumber": "6683",
+   "addr:postcode": "85297",
+   "addr:state": "AZ",
+   "addr:street": "South Clubhouse Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Seville Golf & Country Club",
+   "phone": "+1-480-722-8100",
+   "type": "multipolygon",
+   "website": "https://www.clubcorp.com/Clubs/Seville-Golf-Country-Club"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3518766,
+  "bounds": {
+   "minlat": 33.582183,
+   "minlon": -111.9157078,
+   "maxlat": 33.596504,
+   "maxlon": -111.8999814
+  },
+  "tags": {
+   "description": "27 holes, Par 34/34/36",
+   "gnis:feature_id": "43326",
+   "golf:course": "27_hole",
+   "golf:par": "34 + 34 +36",
+   "leisure": "golf_course",
+   "name": "Starfire Golf Club",
+   "phone": "+1-480-948-6000",
+   "type": "multipolygon",
+   "website": "https://www.starfiregolfclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3521473,
+  "bounds": {
+   "minlat": 33.4543485,
+   "minlon": -111.7182143,
+   "maxlat": 33.4659485,
+   "maxlon": -111.7023216
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "5601",
+   "addr:postcode": "85215",
+   "addr:state": "AZ",
+   "addr:street": "East Hermosa Vista Drive",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Apache Wells Golf Club",
+   "phone": "+1-480-830-4725",
+   "type": "multipolygon",
+   "website": "https://www.apachewellscountryclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3521491,
+  "bounds": {
+   "minlat": 33.4726222,
+   "minlon": -112.0998861,
+   "maxlat": 33.4805173,
+   "maxlon": -112.0844393
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "2775",
+   "addr:postcode": "85007",
+   "addr:state": "AZ",
+   "addr:street": "North 15th Avenue",
+   "description": "18 hole Par 70",
+   "gnis:feature_id": "2669903",
+   "golf:course": "18_hole",
+   "golf:par": "70",
+   "leisure": "golf_course",
+   "name": "Encanto Golf Course",
+   "operator": "City of Phoenix",
+   "phone": "+1-602-253-3963",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3521502,
+  "bounds": {
+   "minlat": 33.5386889,
+   "minlon": -111.9241317,
+   "maxlat": 33.5599661,
+   "maxlon": -111.9042898
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "7505",
+   "addr:postcode": "85258",
+   "addr:state": "AZ",
+   "addr:street": "East McCormick Parkway",
+   "description": "18 hole Par 72 Palm Course & 18 hole par 72 Pine Course",
+   "golf:course": "36_hole",
+   "golf:par": "144",
+   "leisure": "golf_course",
+   "name": "McCormick Ranch Golf Club",
+   "phone": "+1-480-948-0260",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.mccormickranchgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3521589,
+  "bounds": {
+   "minlat": 33.479894,
+   "minlon": -112.3981657,
+   "maxlat": 33.4925528,
+   "maxlon": -112.3755102
+  },
+  "tags": {
+   "addr:city": "Goodyear",
+   "addr:country": "US",
+   "addr:housenumber": "3645",
+   "addr:postcode": "85395",
+   "addr:state": "AZ",
+   "addr:street": "Clubhouse Dr ive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Eagle’s Nest at Pebble Creek Golf Course",
+   "phone": "+1-623-935-6761",
+   "type": "multipolygon",
+   "website": "https://www.robson.com/communities/pebblecreek/golf/eagles-nest"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3522456,
+  "bounds": {
+   "minlat": 33.5317168,
+   "minlon": -111.9755084,
+   "maxlat": 33.5489553,
+   "maxlon": -111.9662684
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Paradise Valley",
+   "addr:country": "US",
+   "addr:housenumber": "7101",
+   "addr:postcode": "85253",
+   "addr:state": "AZ",
+   "addr:street": "North Tatum Boulevard",
+   "description": "18 hole Par 72 (private)",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Paradise Valley Country Club",
+   "phone": "+1-602-840-8100",
+   "type": "multipolygon",
+   "website": "https://www.paradisevalleycc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3522678,
+  "bounds": {
+   "minlat": 33.0901538,
+   "minlon": -111.5067314,
+   "maxlat": 33.0995239,
+   "maxlon": -111.4915419
+  },
+  "tags": {
+   "addr:city": "Florence",
+   "addr:country": "US",
+   "addr:housenumber": "5764",
+   "addr:postcode": "85132",
+   "addr:state": "AZ",
+   "addr:street": "East Hunt Highway",
+   "description": "18 hole Par 72 (using shared Fairways)",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Golf Club at Oasis",
+   "phone": "+1-520-723-1960; +1-480-888-8890",
+   "type": "multipolygon",
+   "website": "https://www.clubatoasis.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3522692,
+  "bounds": {
+   "minlat": 33.2072393,
+   "minlon": -111.8146544,
+   "maxlat": 33.2184786,
+   "maxlon": -111.8069619
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "6240",
+   "addr:postcode": "85249",
+   "addr:state": "AZ",
+   "addr:street": "South Sunbird Boulevard",
+   "description": "18 hole Par 66",
+   "golf:course": "18_hole",
+   "golf:par": "66",
+   "leisure": "golf_course",
+   "name": "Sunbird Golf Club",
+   "phone": "+1-480-883-0820",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.sunbirdgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3522698,
+  "bounds": {
+   "minlat": 33.2185641,
+   "minlon": -111.8498818,
+   "maxlat": 33.2320227,
+   "maxlon": -111.8449861
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "24218",
+   "addr:postcode": "85248",
+   "addr:state": "AZ",
+   "addr:street": "Oakwood Blvd. Sun Lakes",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Ironwood Golf Club",
+   "phone": "+1-480-895-1159",
+   "type": "multipolygon",
+   "website": "http://www.oakwoodironwoodgolfarizona.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3522742,
+  "bounds": {
+   "minlat": 33.3672582,
+   "minlon": -111.6336075,
+   "maxlat": 33.3769908,
+   "maxlon": -111.6216144
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "2401",
+   "addr:postcode": "85209",
+   "addr:state": "AZ",
+   "addr:street": "South Lansing",
+   "description": "18 hole Par 61",
+   "golf:course": "18_hole",
+   "golf:par": "61",
+   "leisure": "golf_course",
+   "name": "Augusta Ranch Golf Club",
+   "phone": "+1-480-354-1234",
+   "type": "multipolygon",
+   "website": "https://www.augustaranchgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3522818,
+  "bounds": {
+   "minlat": 33.5799383,
+   "minlon": -112.3240526,
+   "maxlat": 33.594357,
+   "maxlon": -112.3158772
+  },
+  "tags": {
+   "addr:city": "El Mirage",
+   "addr:country": "US",
+   "addr:housenumber": "11201",
+   "addr:postcode": "85335",
+   "addr:state": "AZ",
+   "addr:street": "North El Mirage Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Pueblo El Mirage Golf Club",
+   "phone": "+1-623-583-0425",
+   "type": "multipolygon",
+   "website": "http://www.pemgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523214,
+  "bounds": {
+   "minlat": 33.442136,
+   "minlon": -112.3234733,
+   "maxlat": 33.4489714,
+   "maxlon": -112.3122628
+  },
+  "tags": {
+   "addr:city": "Avondale",
+   "addr:country": "US",
+   "addr:housenumber": "100",
+   "addr:postcode": "85323",
+   "addr:state": "AZ",
+   "addr:street": "North Clubhouse Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Coldwater Arizona Golf Club",
+   "phone": "+1-623-932-9000",
+   "type": "multipolygon",
+   "website": "https://coldwatergolfclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523225,
+  "bounds": {
+   "minlat": 33.567565,
+   "minlon": -112.2974289,
+   "maxlat": 33.5784304,
+   "maxlon": -112.273745
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "9433",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "North 107th Avenue",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Sun City Country Club",
+   "phone": "+1-623-933-1353",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.suncitycountryclub.org/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523257,
+  "bounds": {
+   "minlat": 33.5874758,
+   "minlon": -112.2982148,
+   "maxlat": 33.6014999,
+   "maxlon": -112.2822208
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "12650",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "North 107th Avenue",
+   "description": "18 hole Par 72",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "North Golf Course (Sun City)",
+   "operator": "Recreation Centers of Sun City (RCSC)",
+   "phone": "+1-623-876-3010",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/north-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523371,
+  "bounds": {
+   "minlat": 33.6132448,
+   "minlon": -112.2842069,
+   "maxlat": 33.6237982,
+   "maxlon": -112.2767414
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "10433",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "West Talisman Road",
+   "description": "18 hole Par 60",
+   "golf:course": "18_hole",
+   "golf:par": "60",
+   "leisure": "golf_course",
+   "name": "Lakes East Golf Course",
+   "operator": "Recreation Centers of Sun City (RCSC)",
+   "phone": "+1-623-876-3023",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/lakes-east-west-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523372,
+  "bounds": {
+   "minlat": 33.6114877,
+   "minlon": -112.2984644,
+   "maxlat": 33.624697,
+   "maxlon": -112.2821971
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "10433",
+   "addr:postcode": "85351",
+   "addr:state": "AZ",
+   "addr:street": "West Talisman Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Sun City Lakes West Golf Course",
+   "operator": "Recreation Centers of Sun City (RCSC)",
+   "phone": "+1-623-876-3020",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/lakes-east-west-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523397,
+  "bounds": {
+   "minlat": 33.6454116,
+   "minlon": -112.2975643,
+   "maxlat": 33.6511011,
+   "maxlon": -112.2785804
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "10600",
+   "addr:postcode": "85373",
+   "addr:state": "AZ",
+   "addr:street": "North Boswell Boulevard",
+   "description": "18 hole Par 60",
+   "golf:course": "18_hole",
+   "golf:par": "60",
+   "leisure": "golf_course",
+   "name": "Willowbrook Golf Course",
+   "phone": "+1-623-876-3033",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/willowcreek-willowbrook-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3523398,
+  "bounds": {
+   "minlat": 33.6399366,
+   "minlon": -112.3000628,
+   "maxlat": 33.6643938,
+   "maxlon": -112.2838142
+  },
+  "tags": {
+   "addr:city": "Sun City",
+   "addr:country": "US",
+   "addr:housenumber": "10600",
+   "addr:postcode": "85373",
+   "addr:state": "AZ",
+   "addr:street": "North Boswell Boulevard",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Willowcreek Golf Course",
+   "phone": "+1-623-876-3030",
+   "type": "multipolygon",
+   "website": "http://suncitygolfing.com/willowcreek-willowbrook-golf-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3524732,
+  "bounds": {
+   "minlat": 33.5101188,
+   "minlon": -112.0280908,
+   "maxlat": 33.5305941,
+   "maxlon": -112.0131509
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "2400",
+   "addr:postcode": "85016",
+   "addr:state": "AZ",
+   "addr:street": "East Missouri Avenue",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Arizona Biltmore Links Course",
+   "phone": "+1-602-955-9655",
+   "type": "multipolygon",
+   "website": "https://www.azbiltmoregc.com/golf-course/links-course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3524781,
+  "bounds": {
+   "minlat": 33.6183182,
+   "minlon": -111.9406445,
+   "maxlat": 33.6325822,
+   "maxlon": -111.9280381
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:country": "US",
+   "addr:housenumber": "15636",
+   "addr:postcode": "85254",
+   "addr:state": "AZ",
+   "addr:street": "North Clubgate Drive",
+   "description": "9 hole Par 36 Ironwood Course & 9 hole Par 36 Acacia Course9 hole Par 36 Mesquite Course",
+   "golf:course": "27_hole",
+   "golf:par": "36 + 36 + 36",
+   "leisure": "golf_course",
+   "name": "Kierland Golf Club",
+   "phone": "+1-480-922-9283",
+   "type": "multipolygon",
+   "website": "https://www.kierlandgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3525023,
+  "bounds": {
+   "minlat": 33.6702382,
+   "minlon": -112.3405235,
+   "maxlat": 33.6811645,
+   "maxlon": -112.3262371
+  },
+  "tags": {
+   "addr:city": "Sun City West",
+   "addr:country": "US",
+   "addr:housenumber": "12702",
+   "addr:postcode": "85375",
+   "addr:state": "AZ",
+   "addr:street": "Stardust Boulevard",
+   "description": "18 hole Par 60",
+   "gnis:feature_id": "43328",
+   "golf:course": "18_hole",
+   "golf:par": "60",
+   "leisure": "golf_course",
+   "name": "Stardust Golf Course",
+   "operator": "Sun City West Golf",
+   "phone": "+1-623-544-6012",
+   "type": "multipolygon",
+   "website": "http://suncitywestgolf.com/sd.html"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3530156,
+  "bounds": {
+   "minlat": 33.4952853,
+   "minlon": -112.3748827,
+   "maxlat": 33.5076924,
+   "maxlon": -112.3416743
+  },
+  "tags": {
+   "addr:city": "Litchfield Park",
+   "addr:country": "US",
+   "addr:housenumber": "300",
+   "addr:postcode": "85340",
+   "addr:state": "AZ",
+   "addr:street": "East Wigwam Blvd",
+   "description": "18 hole Par 72 Gold Course & 18 hole Par 72 Heritage Course & 18 hole Par 70 Patriot Course",
+   "golf:course": "54_hole",
+   "golf:par": "72 + 72 + 70",
+   "leisure": "golf_course",
+   "name": "Wigwam Resort",
+   "phone": "+1-623-935-3811",
+   "type": "multipolygon",
+   "website": "https://wigwamarizona.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3533876,
+  "bounds": {
+   "minlat": 33.3946106,
+   "minlon": -111.7316488,
+   "maxlat": 33.4069275,
+   "maxlon": -111.7228964
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "725",
+   "addr:postcode": "85206",
+   "addr:state": "AZ",
+   "addr:street": "South Rochester",
+   "description": "18 hole Par 62",
+   "gnis:feature_id": "43330",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Sunland Village Golf Course",
+   "phone": "+1-480-832-3691",
+   "type": "multipolygon",
+   "website": "https://www.sunlandvillagegolfcourse.com"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3536266,
+  "bounds": {
+   "minlat": 33.5538949,
+   "minlon": -112.2974462,
+   "maxlat": 33.5610352,
+   "maxlon": -112.281242
+  },
+  "tags": {
+   "addr:city": "Peoria",
+   "addr:country": "US",
+   "addr:housenumber": "8411",
+   "addr:postcode": "85345",
+   "addr:state": "AZ",
+   "addr:street": "North 107th Avenue",
+   "description": "18 hole Par 63",
+   "gnis:feature_id": "43249",
+   "golf:course": "18_hole",
+   "golf:par": "63",
+   "leisure": "golf_course",
+   "name": "Peoria Pines Golf Course (Country Meadows)",
+   "phone": "+1-623-972-1364",
+   "type": "multipolygon",
+   "website": "https://www.peoriapines.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3536840,
+  "bounds": {
+   "minlat": 33.5768403,
+   "minlon": -111.7226022,
+   "maxlat": 33.5877042,
+   "maxlon": -111.7069553
+  },
+  "tags": {
+   "addr:city": "Fountain Hills",
+   "addr:country": "US",
+   "addr:housenumber": "10440",
+   "addr:postcode": "85268",
+   "addr:state": "AZ",
+   "addr:street": "North Indian Wells Drive",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71 + 35 + 35",
+   "leisure": "golf_course",
+   "name": "Desert Canyon Golf Course",
+   "phone": "+1-480-837-1173",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://desertcanyongolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3536863,
+  "bounds": {
+   "minlat": 33.3959906,
+   "minlon": -111.6668468,
+   "maxlat": 33.4073278,
+   "maxlon": -111.6526341
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "500",
+   "addr:postcode": "85208",
+   "addr:state": "AZ",
+   "addr:street": "South 80th Street",
+   "description": "18 hole Par 62",
+   "gnis:feature_id": "43260",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Fountain of the Sun Golf Course",
+   "note": "website http://www.foscc-az.com/ not available anymore; info on https://web.archive.org/web/20140102212914/http://foscc-az.com/",
+   "phone": "+1-480-986-3128",
+   "type": "multipolygon",
+   "website": "https://www.foscc-az.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3538425,
+  "bounds": {
+   "minlat": 33.2059637,
+   "minlon": -111.7857524,
+   "maxlat": 33.2190697,
+   "maxlon": -111.773447
+  },
+  "tags": {
+   "addr:city": "Chandler",
+   "addr:country": "US",
+   "addr:housenumber": "6262",
+   "addr:postcode": "85249",
+   "addr:state": "AZ",
+   "addr:street": "South Mountain Boulevard",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Lone Tree Golf Club",
+   "phone": "+1-480-219-0831",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.lonetreegolf18.com/index.php"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3540927,
+  "bounds": {
+   "minlat": 33.7281693,
+   "minlon": -112.3426623,
+   "maxlat": 33.7508363,
+   "maxlon": -112.3235993
+  },
+  "tags": {
+   "addr:city": "Peoria",
+   "addr:country": "US",
+   "addr:housenumber": "12575",
+   "addr:postcode": "85383",
+   "addr:state": "AZ",
+   "addr:street": "West Golf Club Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Trilogy Golf Club at Vistancia",
+   "phone": "+1-623-328-5100",
+   "type": "multipolygon",
+   "website": "http://www.trilogygolfclub.com/vistancia/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3542251,
+  "bounds": {
+   "minlat": 33.5679037,
+   "minlon": -111.7509825,
+   "maxlat": 33.5815954,
+   "maxlon": -111.7255353
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Fountain Hills",
+   "addr:country": "US",
+   "addr:housenumber": "16000",
+   "addr:postcode": "85268",
+   "addr:state": "AZ",
+   "addr:street": "East FireRock Country Club Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:designer": "Gary Panks",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "FireRock Country Club",
+   "phone": "+1-480-836-8100",
+   "type": "multipolygon",
+   "website": "http://www.firerockcc.com/Golf.aspx"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3543940,
+  "bounds": {
+   "minlat": 33.3528526,
+   "minlon": -111.4741927,
+   "maxlat": 33.3558875,
+   "maxlon": -111.4706495
+  },
+  "tags": {
+   "addr:city": "Gold Canyon",
+   "addr:country": "US",
+   "addr:housenumber": "7151",
+   "addr:postcode": "85118",
+   "addr:state": "AZ",
+   "addr:street": "East US Highway 60",
+   "description": "9 hole Par 27",
+   "golf:course": "9_hole",
+   "golf:par": "27",
+   "leisure": "golf_course",
+   "name": "Gold Canyon RV & Golf Resort",
+   "phone": "+1-480-288-3775; +1-480-982-5800",
+   "type": "multipolygon",
+   "website": "https://www.robertsresorts.com/resorts/gold-canyon/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3544973,
+  "bounds": {
+   "minlat": 33.3945868,
+   "minlon": -111.684095,
+   "maxlat": 33.4072474,
+   "maxlon": -111.6697389
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "425",
+   "addr:postcode": "85208",
+   "addr:state": "AZ",
+   "addr:street": "South Power Road",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71 + 35 + 35",
+   "leisure": "golf_course",
+   "name": "Arizona Golf Resort",
+   "phone": "+1-480-832-3202",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "https://www.arizonagolfresort.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3545446,
+  "bounds": {
+   "minlat": 33.5994532,
+   "minlon": -112.0651325,
+   "maxlat": 33.6155454,
+   "maxlon": -112.0441304
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "11111",
+   "addr:postcode": "85020",
+   "addr:state": "AZ",
+   "addr:street": "North 7th Street",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Lookout Mountain Golf Club",
+   "phone": "+1-602-866-6356",
+   "type": "multipolygon",
+   "website": "https://www.pointegolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3545450,
+  "bounds": {
+   "minlat": 33.0617262,
+   "minlon": -111.4792295,
+   "maxlat": 33.0831923,
+   "maxlon": -111.4557875
+  },
+  "tags": {
+   "addr:city": "Florence",
+   "addr:country": "US",
+   "addr:housenumber": "6100",
+   "addr:postcode": "85232",
+   "addr:state": "AZ",
+   "addr:street": "West Merrill Ranch Parkway",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Poston Butte Golf Club",
+   "phone": "+1-520-723-1880",
+   "type": "multipolygon",
+   "website": "https://www.postonbutte.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3546899,
+  "bounds": {
+   "minlat": 33.8396697,
+   "minlon": -112.4276142,
+   "maxlat": 33.8533837,
+   "maxlon": -112.4088133
+  },
+  "tags": {
+   "addr:city": "Peoria",
+   "addr:country": "US",
+   "addr:housenumber": "16752",
+   "addr:postcode": "85383",
+   "addr:state": "AZ",
+   "addr:street": "West State Route 74",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Quintero Golf Club",
+   "phone": "+1-928-501-1500",
+   "type": "multipolygon",
+   "website": "https://www.quinterogolf.com/i"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3546974,
+  "bounds": {
+   "minlat": 33.0747332,
+   "minlon": -112.0365172,
+   "maxlat": 33.0858322,
+   "maxlon": -112.0144191
+  },
+  "tags": {
+   "addr:city": "Maricopa",
+   "addr:country": "US",
+   "addr:housenumber": "42660",
+   "addr:postcode": "85138",
+   "addr:state": "AZ",
+   "addr:street": "Rancho El Dorado Pkwy",
+   "description": "18 hole Par 72",
+   "email": "duke@ahwatukeegc.com",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "The Duke at Rancho El Dorado",
+   "phone": "+1-480-844-1100",
+   "type": "multipolygon",
+   "website": "https://www.thedukegolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3547077,
+  "bounds": {
+   "minlat": 33.8316122,
+   "minlon": -111.9686385,
+   "maxlat": 33.8390608,
+   "maxlon": -111.9519088
+  },
+  "tags": {
+   "addr:city": "Cave Creek",
+   "addr:country": "US",
+   "addr:housenumber": "5734",
+   "addr:postcode": "85331",
+   "addr:state": "AZ",
+   "addr:street": "East Rancho Manana Boulevard",
+   "description": "18 hole Par 70",
+   "golf:course": "18_hole",
+   "golf:par": "70",
+   "leisure": "golf_course",
+   "name": "Rancho Mañana Golf Club",
+   "phone": "+1-480-488-0398",
+   "type": "multipolygon",
+   "website": "http://www.ranchomanana.com"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3547141,
+  "bounds": {
+   "minlat": 33.3793364,
+   "minlon": -112.0126789,
+   "maxlat": 33.3853127,
+   "maxlon": -111.9956989
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "3636",
+   "addr:postcode": "85042",
+   "addr:state": "AZ",
+   "addr:street": "East Baseline Road",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Raven Golf Club - Phoenix",
+   "phone": "+1-602-243-3636",
+   "type": "multipolygon",
+   "website": "https://www.ravenphx.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3547143,
+  "bounds": {
+   "minlat": 33.37933,
+   "minlon": -112.0301676,
+   "maxlat": 33.3865392,
+   "maxlon": -112.0127271
+  },
+  "tags": {
+   "addr:city": "Phoenix",
+   "addr:country": "US",
+   "addr:housenumber": "6808",
+   "addr:postcode": "85042",
+   "addr:state": "AZ",
+   "addr:street": "South 32nd Street",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Legacy Golf Resort Phoenix",
+   "phone": "+1-888-732-8305; +1-602-305-5500",
+   "source": "esri_USDOT_Arizona",
+   "type": "multipolygon",
+   "website": "http://www.legacygolfresort.com"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3548587,
+  "bounds": {
+   "minlat": 33.4010753,
+   "minlon": -111.5534097,
+   "maxlat": 33.4056379,
+   "maxlon": -111.5504143
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Apache Junction",
+   "addr:country": "US",
+   "addr:housenumber": "1000",
+   "addr:postcode": "85119",
+   "addr:state": "AZ",
+   "addr:street": "South Idaho Road",
+   "description": "9 hole Par 27",
+   "golf:course": "9_hole",
+   "golf:par": "27",
+   "leisure": "golf_course",
+   "name": "Roadhaven Resort",
+   "phone": "+1-480-982-4811",
+   "type": "multipolygon",
+   "website": "https://www.roadhaven.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3548866,
+  "bounds": {
+   "minlat": 33.4443614,
+   "minlon": -111.8024908,
+   "maxlat": 33.450791,
+   "maxlon": -111.7999523
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "1415",
+   "addr:postcode": "85203",
+   "addr:state": "AZ",
+   "addr:street": "East McKellips Road",
+   "description": "9 hole Par 30",
+   "golf:course": "9_hole",
+   "golf:par": "30",
+   "leisure": "golf_course",
+   "name": "Royal Palms Golf Course",
+   "phone": "+1-480-964-1709",
+   "type": "multipolygon",
+   "website": "https://royalpalmsgolfcourse.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3549866,
+  "bounds": {
+   "minlat": 33.6387986,
+   "minlon": -112.3725672,
+   "maxlat": 33.6444663,
+   "maxlon": -112.3630999
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:country": "US",
+   "addr:housenumber": "14300",
+   "addr:postcode": "85374",
+   "addr:state": "AZ",
+   "addr:street": "West Bell Road",
+   "description": "18 hole Par 54",
+   "email": "golf@sunvillage.org",
+   "golf:course": "18_hole",
+   "golf:par": "54",
+   "leisure": "golf_course",
+   "name": "Sun Village Golf Course",
+   "phone": "+1-623-584-5774",
+   "type": "multipolygon",
+   "website": "https://www.sunvillage.org/sub_category_list.asp?category=14&title=Sun+Village+Golf+Course"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3551341,
+  "bounds": {
+   "minlat": 33.7821195,
+   "minlon": -111.9956256,
+   "maxlat": 33.7990021,
+   "maxlon": -111.9808762
+  },
+  "tags": {
+   "addr:city": "Cave Creek",
+   "addr:country": "US",
+   "addr:housenumber": "33750",
+   "addr:postcode": "85331",
+   "addr:state": "AZ",
+   "addr:street": "North Dove Lakes Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Dove Valley Ranch Golf Course",
+   "phone": "+1-480-488-0009",
+   "type": "multipolygon",
+   "website": "https://www.dovevalleyranch.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3551673,
+  "bounds": {
+   "minlat": 33.3595139,
+   "minlon": -111.4593833,
+   "maxlat": 33.3818839,
+   "maxlon": -111.4333163
+  },
+  "tags": {
+   "addr:city": "Gold Canyon",
+   "addr:country": "US",
+   "addr:housenumber": "6100",
+   "addr:postcode": "85118",
+   "addr:state": "AZ",
+   "addr:street": "South Kings Ranch Road",
+   "description": "18 hole Par 70 Dinosaur Mountain Course & 18 hole Par 71 Sidewinder Course",
+   "golf:course": "36_hole",
+   "golf:par": "71 + 72",
+   "leisure": "golf_course",
+   "name": "Gold Canyon Golf Resort",
+   "phone": "+1-800-827-5281; +1-480-982-9090",
+   "type": "multipolygon",
+   "website": "https://www.gcgr.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3551709,
+  "bounds": {
+   "minlat": 33.3296653,
+   "minlon": -111.7382154,
+   "maxlat": 33.3419155,
+   "maxlon": -111.7307237
+  },
+  "tags": {
+   "addr:city": "Gilbert",
+   "addr:country": "US",
+   "addr:housenumber": "2484",
+   "addr:postcode": "85296",
+   "addr:state": "AZ",
+   "addr:street": "East Warner Road",
+   "description": "18 hole Par 62",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Greenfield Lakes Golf Course",
+   "phone": "+1-480-503-0500",
+   "type": "multipolygon",
+   "website": "https://www.golfgilbert.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3553230,
+  "bounds": {
+   "minlat": 33.3948199,
+   "minlon": -111.6988841,
+   "maxlat": 33.4031039,
+   "maxlon": -111.689923
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:postcode": "85206",
+   "addr:state": "AZ",
+   "addr:street": "Calle Grande",
+   "description": "18 hole Par 62",
+   "golf:course": "18_hole",
+   "golf:par": "62",
+   "leisure": "golf_course",
+   "name": "Leisure World - Heron Lakes Golf Course",
+   "phone": "+1-480-634-0761",
+   "type": "multipolygon",
+   "website": "http://www.leisureworldgolfarizona.com/course/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3553338,
+  "bounds": {
+   "minlat": 32.8677177,
+   "minlon": -111.6865341,
+   "maxlat": 32.8788097,
+   "maxlon": -111.671588
+  },
+  "tags": {
+   "addr:city": "Casa Grande",
+   "addr:country": "US",
+   "addr:housenumber": "11",
+   "addr:postcode": "85194",
+   "addr:state": "AZ",
+   "addr:street": "Mission Royale South",
+   "addr:unit": "1",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:designer": "Greg Nash",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Mission Royale Golf Club",
+   "phone": "+1-520-876-5335",
+   "type": "multipolygon",
+   "website": "https://www.missionroyalegolfclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3553750,
+  "bounds": {
+   "minlat": 33.4653194,
+   "minlon": -112.3713335,
+   "maxlat": 33.4787154,
+   "maxlon": -112.3428386
+  },
+  "tags": {
+   "addr:city": "Goodyear",
+   "addr:country": "US",
+   "addr:housenumber": "2211",
+   "addr:postcode": "85395",
+   "addr:state": "AZ",
+   "addr:street": "North Litchfield Road",
+   "description": "18 hole Par 72 Palms Course & 18 hole Par 62 Lakes Course",
+   "email": "info@palmvalleygolf.com",
+   "golf:course": "36_hole",
+   "golf:par": "62 + 72",
+   "leisure": "golf_course",
+   "name": "Palm Valley Golf Club",
+   "phone": "+1-623-935-2500",
+   "type": "multipolygon",
+   "website": "https://www.palmvalleygolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3553916,
+  "bounds": {
+   "minlat": 33.6038323,
+   "minlon": -111.7614353,
+   "maxlat": 33.6225488,
+   "maxlon": -111.7374423
+  },
+  "tags": {
+   "addr:city": "Fountain Hills",
+   "addr:country": "US",
+   "addr:housenumber": "13100",
+   "addr:postcode": "85268",
+   "addr:state": "AZ",
+   "addr:street": "Sunridge Drive",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "SunRidge Canyon Golf Club",
+   "phone": "+1-480-837-5100",
+   "type": "multipolygon",
+   "website": "https://www.sunridgegolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 3554291,
+  "bounds": {
+   "minlat": 33.4226698,
+   "minlon": -111.6543659,
+   "maxlat": 33.4366409,
+   "maxlon": -111.6456686
+  },
+  "tags": {
+   "addr:city": "Mesa",
+   "addr:country": "US",
+   "addr:housenumber": "650",
+   "addr:postcode": "85207",
+   "addr:state": "AZ",
+   "addr:street": "North Hawes Road",
+   "description": "18 hole Par 71 & 9 hole Par 33",
+   "golf:course": "27_hole",
+   "golf:par": "71 + 33",
+   "leisure": "golf_course",
+   "name": "Viewpoint Golf Resort",
+   "phone": "+1-480-373-5555",
+   "type": "multipolygon",
+   "website": "https://www.viewpointgolfresort.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 6154344,
+  "bounds": {
+   "minlat": 33.8238593,
+   "minlon": -111.888017,
+   "maxlat": 33.8374524,
+   "maxlon": -111.858389
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "10550",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "North Desert Mountain Parkway",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Desert Mountain Renegade Golf Course",
+   "phone": "+1 888 883 1323;+1 480 595 4000",
+   "type": "multipolygon",
+   "website": "https://desertmountain.com/nicklaus-golf/renegade/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 6155703,
+  "bounds": {
+   "minlat": 33.7931315,
+   "minlon": -111.8814649,
+   "maxlat": 33.8062894,
+   "maxlon": -111.8660855
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "9462",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "East Legendary Lane",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Legend Trail Golf Club",
+   "phone": "+1 480 488 7434",
+   "type": "multipolygon",
+   "website": "https://www.legendtrailgc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 6184281,
+  "bounds": {
+   "minlat": 33.8140823,
+   "minlon": -111.8671559,
+   "maxlat": 33.8329564,
+   "maxlon": -111.842031
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "37100",
+   "addr:postcode": "85262",
+   "addr:state": "AZ",
+   "addr:street": "North Mirabel Club Drive",
+   "description": "18 hole Par 71",
+   "golf:course": "18_hole",
+   "golf:par": "71",
+   "leisure": "golf_course",
+   "name": "Mirabel Golf Club",
+   "phone": "+1-480-437-1500",
+   "type": "multipolygon",
+   "website": "https://www.mirabel.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 7446330,
+  "bounds": {
+   "minlat": 33.727433,
+   "minlon": -111.6779234,
+   "maxlat": 33.7414263,
+   "maxlon": -111.6636417
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Rio Verde",
+   "addr:housenumber": "18401",
+   "addr:postcode": "85263",
+   "addr:state": "AZ",
+   "addr:street": "East El Circulo Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Tonto Verde Golf Club (Ranch Course)",
+   "phone": "+1-480-471-2710",
+   "surface": "grass",
+   "type": "multipolygon"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 7492232,
+  "bounds": {
+   "minlat": 33.7281345,
+   "minlon": -111.6853505,
+   "maxlat": 33.7411925,
+   "maxlon": -111.674749
+  },
+  "tags": {
+   "access": "private",
+   "addr:city": "Rio Verde",
+   "addr:housenumber": "18401",
+   "addr:postcode": "85263",
+   "addr:state": "AZ",
+   "addr:street": "East El Circulo Drive",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Tonto Verde Golf Club (Peaks Course)",
+   "phone": "+1-480-471-2710",
+   "type": "multipolygon"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 10577214,
+  "bounds": {
+   "minlat": 33.4902293,
+   "minlon": -112.3235627,
+   "maxlat": 33.4929592,
+   "maxlon": -112.3215422
+  },
+  "tags": {
+   "boundary": "landuse",
+   "leisure": "golf_course",
+   "name": "Valley Golf Center",
+   "type": "boundary"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 11488570,
+  "bounds": {
+   "minlat": 33.5828086,
+   "minlon": -111.9604759,
+   "maxlat": 33.596492,
+   "maxlon": -111.9525922
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "10601",
+   "addr:postcode": "85254",
+   "addr:state": "AZ",
+   "addr:street": "North 56th St.",
+   "description": "18 hole Par 72",
+   "golf:course": "18_hole",
+   "golf:par": "72",
+   "leisure": "golf_course",
+   "name": "Orange Tree Golf Resort",
+   "phone": "+1-480-948-3730",
+   "type": "multipolygon",
+   "website": "https://orangetreegolfcourse.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 16454569,
+  "bounds": {
+   "minlat": 33.480494,
+   "minlon": -112.4216858,
+   "maxlat": 33.4913585,
+   "maxlon": -112.4079403
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Tuscany Falls Golf Club",
+   "operator": "Tuscany Falls Golf Club",
+   "type": "multipolygon"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 17359658,
+  "bounds": {
+   "minlat": 33.6752153,
+   "minlon": -111.9119736,
+   "maxlat": 33.6836823,
+   "maxlon": -111.8916951
+  },
+  "tags": {
+   "addr:city": "Scottsdale",
+   "addr:housenumber": "6820",
+   "addr:postcode": "85255",
+   "addr:state": "AZ",
+   "addr:street": "East Thompson Peak Parkway",
+   "leisure": "golf_course",
+   "name": "Grayhawk Golf Club - Raptor Course",
+   "phone": "+1-480-502-1800",
+   "type": "multipolygon",
+   "website": "https://grayhawkgolf.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 18917002,
+  "bounds": {
+   "minlat": 33.3571024,
+   "minlon": -111.8331345,
+   "maxlat": 33.3761013,
+   "maxlon": -111.824582
+  },
+  "tags": {
+   "addr:city": "Gilbert",
+   "addr:housenumber": "1800",
+   "addr:postcode": "85233",
+   "addr:state": "AZ",
+   "addr:street": "West Guadalupe Road",
+   "description": "18 hole Par 72",
+   "leisure": "golf_course",
+   "name": "Kokopelli Golf Club",
+   "phone": "+1-480-926-3589",
+   "type": "multipolygon",
+   "website": "https://www.kokopelligc.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 19571247,
+  "bounds": {
+   "minlat": 33.6551842,
+   "minlon": -111.8619487,
+   "maxlat": 33.6759014,
+   "maxlon": -111.8485993
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Silverleaf Country Club",
+   "type": "multipolygon"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 20304688,
+  "bounds": {
+   "minlat": 33.5810743,
+   "minlon": -112.4492776,
+   "maxlat": 33.5949517,
+   "maxlon": -112.4293345
+  },
+  "tags": {
+   "addr:city": "Surprise",
+   "addr:housenumber": "11440",
+   "addr:postcode": "85388",
+   "addr:state": "AZ",
+   "addr:street": "North Greenwich Boulevard",
+   "leisure": "golf_course",
+   "name": "Sterling Grove Golf Course",
+   "operator": "Troon Golf",
+   "type": "multipolygon",
+   "website": "https://www.sterlinggroveclub.com/"
+  }
+ },
+ {
+  "type": "relation",
+  "id": 20393107,
+  "bounds": {
+   "minlat": 33.5678961,
+   "minlon": -111.7700988,
+   "maxlat": 33.5794307,
+   "maxlon": -111.7514449
+  },
+  "tags": {
+   "leisure": "golf_course",
+   "name": "Eagle Mountain Golf Club",
+   "type": "multipolygon",
+   "website": "https://www.eaglemtn.com/"
+  }
+ }
+]
