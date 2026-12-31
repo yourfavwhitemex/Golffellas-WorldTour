@@ -183,6 +183,19 @@
     59
    ],
    "notes": "Long drive specialist."
+  },
+  "Curtis": {
+   "file": "curtis.png",
+   "full": "front/curtis.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Par 3 specialist."
   }
  }
 }

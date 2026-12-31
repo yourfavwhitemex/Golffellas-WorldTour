@@ -76,6 +76,11 @@
    "file": "seated/zach.png",
    "cw": 48,
    "ch": 80
+  },
+  "Curtis": {
+   "file": "seated/curtis.png",
+   "cw": 51,
+   "ch": 80
   }
  }
 }

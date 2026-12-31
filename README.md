@@ -1,13 +1,13 @@
 # GOLFFELLAS World Tour
 
-A MexGaming game. Fly the tour jet over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald, Allen, Christian, Joel and Zach.
+A MexGaming game. Fly the tour jet over a pixel world map, land at any golf course on Earth and play its real holes with the crew: Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald, Allen, Christian, Joel, Zach and Curtis.
 
 Plain HTML, CSS and JavaScript. No build step.
 
 ## How it plays
 
 - **World map:** drag to fly, tap a flag, search any course, tap *Surprise me*, or look for courses below the plane. The course loads while you fly.
-- **Play a round:** 3 holes, 9 or 18, up to 14 golfers.
+- **Play a round:** 3 holes, 9 or 18, up to 15 golfers.
 - **Season:** 6 or 10 stops around the world with points for the whole crew. You play each stop in a small group, the rest of the field is simulated, majors pay double and the final pays triple. Rules are in `season.js`.
 - **Cart Dash:** race carts on the course's own holes.
 - **Golf Adventure:** ring shots on every hole.

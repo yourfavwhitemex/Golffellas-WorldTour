@@ -220,6 +220,20 @@
         "name": "Night Drive",
         "desc": "Use it on a driver off the tee. Time it perfectly and the ball carries 12% farther. Anything less flies the normal distance."
       }
+    },
+    {
+      "name": "Curtis",
+      "power": 7,
+      "accuracy": 9,
+      "shortGame": 7,
+      "putting": 6,
+      "nerves": 6,
+      "style": "Par 3 specialist. Every tee shot is a shot at an ace.",
+      "special": {
+        "id": "ace-chase",
+        "name": "Ace Chase",
+        "desc": "Use it on a par 3 tee shot. The perfect timing window is 25% wider and the first bounce is 40% lower."
+      }
     }
   ],
   "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."

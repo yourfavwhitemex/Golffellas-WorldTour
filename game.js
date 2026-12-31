@@ -620,6 +620,7 @@ function groundContact(b, C, ev) {
   if (first && b.spin && !b.hit && t !== T.SAND) { const sp = Math.hypot(b.vx, b.vy) || 1, dx = b.vx / sp, dy = b.vy / sp, add = b.spin * b.spinPow * (t === T.GREEN || t === T.FRINGE ? 1 : .6); b.vx += dx * add; b.vy += dy * add; b.spun = true; ev && ev(b.spin < 0 ? 'backspin' : 'topspin'); }
   { const gr = gradC(C, b.x, b.y), kick = vin * (first ? .45 : .3); b.vx -= gr[0] * kick; b.vy -= gr[1] * kick; }
   if (first && b.sp === 'shaka-spin') { b.vx *= .775; b.vy *= .775; b.vz *= .775; } // about 35% less rollout
+  if (first && b.sp === 'ace-chase') b.vz *= .775; // the first bounce goes 40% less high
   if (t === T.PATH && b.sp === 'lucky-kick' && !b.luckyDone) { b.luckyDone = true; const sp = Math.hypot(b.vx, b.vy) || 1; b.vx *= Math.max(1.8, yd(6) / sp); b.vy *= Math.max(1.8, yd(6) / sp); b.vz = Math.max(b.vz, yd(2.5)); b.mode = 'hop'; ev && ev('lucky'); }
   if (b.track) b.bounces = (b.bounces || []).concat([[b.x, b.y, t]]);
   if (!b.land) b.land = [b.x, b.y]; if (t === T.PATH) b.pathHit = true;
@@ -680,7 +681,8 @@ const SPECIAL = {
   'dig-it-out': { col: '#9be05a', ok: (p, k) => p.lie === T.ROUGH && k === 'full' ? null : 'Full shot from the rough only' },
   'shaka-spin': { col: '#4ad0ff', ok: (p, k) => k !== 'putt' && p.club >= 2 ? null : 'Iron or wedge only' },
   'tiger-read': { col: '#ffb03a', ok: (p, k) => k === 'putt' && p.lie === T.GREEN ? null : 'Putts from the green only' },
-  'night-drive': { col: '#7a8cff', ok: (p, k) => k === 'full' && p.club === 0 && p.lie === T.TEE && !p.teed ? null : 'Driver off the tee only' }
+  'night-drive': { col: '#7a8cff', ok: (p, k) => k === 'full' && p.club === 0 && p.lie === T.TEE && !p.teed ? null : 'Driver off the tee only' },
+  'ace-chase': { col: '#ff7ac8', ok: (p, k) => k !== 'putt' && hole().par === 3 && p.lie === T.TEE && !p.teed ? null : 'Par 3 tee shots only' }
 };
 const spId = p => p && p.g && p.g.special ? p.g.special.id : null;
 function specialBlock(p, kind = shotKind(p)) { if (!p || !spId(p)) return 'No special'; if (advIs('kill')) return 'Not in croquet'; if (p.specialUsed) return 'Used this round'; return SPECIAL[spId(p)].ok(p, kind); }
@@ -694,7 +696,7 @@ function carryMax(p, club = p.club, kind = shotKind(p, club), low = p.low) {
   return CLUBS[club].carry * powerMult(p.g) * lc * (low ? .75 : 1);
 }
 function zoneRating(p, kind) { if (kind === 'putt') return p.bag && bladed(p) ? Math.max(1, p.g.putting - 3) : p.g.putting; if (kind === 'chip' || p.lie === T.SAND || (p.club === WG && pinDistP(p) <= yd(100))) return p.g.shortGame; return p.g.accuracy; }
-function zoneW(p, kind) { const r = zoneRating(p, kind), base = (.05 + .011 * r) * (kind === 'full' ? 1 : 1.25) * (armed(p, 'send-it') ? .7 : 1) * (armed(p, 'sand-wizard') ? 1.8 : 1) * (armed(p, 'dig-it-out') ? 1.3 : 1) * (armed(p, 'tiger-read') ? 1.2 : 1);
+function zoneW(p, kind) { const r = zoneRating(p, kind), base = (.05 + .011 * r) * (kind === 'full' ? 1 : 1.25) * (armed(p, 'send-it') ? .7 : 1) * (armed(p, 'sand-wizard') ? 1.8 : 1) * (armed(p, 'dig-it-out') ? 1.3 : 1) * (armed(p, 'tiger-read') ? 1.2 : 1) * (armed(p, 'ace-chase') ? 1.25 : 1);
   const dsh = p.dashSteady ? 1.35 : 1;
   const itm = dsh * (kind === 'full' && settings.optItems !== false ? (p.hazy > 0 ? .85 : 1) * (p.focus > 0 ? 1.3 : 1) : 1); // HAZY SWING narrows 15%, FOCUS widens 30% (full swings only)
   if (kind === 'putt') return base; return itm * base * (p.lie === T.SAND ? .55 + .045 * p.g.shortGame : (SURF[p.lie] || SURF[2]).zone); }
@@ -1657,6 +1659,7 @@ function cpuSpecialWant(p, stage, plan) { // simple per-golfer judgement on when
     if (id === 'heavy-roller') return tee && h.par >= 4 && (last || h.par === 4 && Math.random() < .5);
     if (id === 'steady-line') return kind !== 'putt' && wind().mph >= 7 && (d0 > 60 || last);
     if (id === 'night-drive') return tee && p.club === 0 && h.par >= 4 && (last || h.par === 5 || Math.random() < .4);
+    if (id === 'ace-chase') return tee && h.par === 3 && (last || Math.random() < .8);
     if (id === 'send-it') return kind === 'full' && (tee ? h.par === 5 : d0 > 200 && h.par === 5) && (last || Math.random() < .6);
     if (id === 'tilt-meter') return kind === 'full' && (isPressure(p) || last && !tee && d0 < 190);
     if (id === 'dig-it-out') return p.lie === T.ROUGH && kind === 'full' && d0 > 120 && (last || Math.random() < .6);
@@ -2206,7 +2209,8 @@ const VOICE = {
   'Allen': { on: 'digout', pose: 'calm', lines: ["That'll do.", 'Rough? What rough?', 'Had plenty of lie.'] },
   'Christian': { on: 'stuck', pose: 'shaka', lines: ['Stuck it.', 'Shaka for that one.', 'Right where I was looking.'] },
   'Joel': { on: 'longputt', pose: 'fist', lines: ['Read it all the way.', 'Saw the whole line.', 'Good from there.'] },
-  'Zach': { on: 'bigDrive', pose: 'huge', lines: ['Still going.', 'Lights out.', "Don't wait up for that one."] }
+  'Zach': { on: 'bigDrive', pose: 'huge', lines: ['Still going.', 'Lights out.', "Don't wait up for that one."] },
+  'Curtis': { on: 'stuck', pose: 'fist', lines: ['That had a chance.', 'Somebody check the cup.', 'I live for par 3s.'] }
 };
 function say(p, on, vars = {}) {
   if (settings.optVoice === false) return false;
@@ -2450,6 +2454,7 @@ const SP_FX = {
   'dig-it-out': (p, x, y, z) => { fx('crit', x, y, z + .3, { add: true, scale: .8 }); burst(x, y, z, 44, ['#9be05a', '#3f8f2a', '#7a5230', '#ffffff'], 4, 7, .1, 1); },
   'shaka-spin': (p, x, y, z) => { fx('breeze', x, y, z + .6, { scale: .7, add: true }); fx('sparkle', x, y, z + .8, { add: true, life: .9 }); burst(x, y, z + .4, 22, ['#4ad0ff', '#ffffff', '#7dff6a'], 3, 4, .08, .8); },
   'tiger-read': (p, x, y, z) => { fx('spark', x, y, z + .4, { add: true, scale: .7 }); burst(x, y, z + .2, 18, ['#ffb03a', '#17121f', '#ffffff'], 2, 2.5, .06, .8); },
+  'ace-chase': (p, x, y, z) => { fx('sparkle', x, y, z + .6, { add: true, life: .9 }); burst(x, y, z + .4, 24, ['#ff7ac8', '#ffffff', '#ffe68a'], 3, 5, .08, .9); },
   'night-drive': (p, x, y, z, shot) => { fx('sparkle', x, y, z + .7, { add: true, life: 1 }); burst(x, y, z + .4, shot && shot.night ? 44 : 16, ['#7a8cff', '#ffffff', '#ffe68a'], shot && shot.night ? 6 : 2.5, shot && shot.night ? 8 : 4, .09, .9); if (shot && shot.night) { fx('crit', x, y, z + .5, { add: true, scale: 1.2 }); } }
 };
 function auraToast(head, text, ms = 1900) { // pixel slam-in notice for specials
