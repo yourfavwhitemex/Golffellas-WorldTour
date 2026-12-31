@@ -679,7 +679,8 @@ const SPECIAL = {
   'clutch-mode': { col: '#c9a8ff', ok: (p, k) => k === 'putt' ? null : 'Putts only' },
   'dig-it-out': { col: '#9be05a', ok: (p, k) => p.lie === T.ROUGH && k === 'full' ? null : 'Full shot from the rough only' },
   'shaka-spin': { col: '#4ad0ff', ok: (p, k) => k !== 'putt' && p.club >= 2 ? null : 'Iron or wedge only' },
-  'tiger-read': { col: '#ffb03a', ok: (p, k) => k === 'putt' && p.lie === T.GREEN ? null : 'Putts from the green only' }
+  'tiger-read': { col: '#ffb03a', ok: (p, k) => k === 'putt' && p.lie === T.GREEN ? null : 'Putts from the green only' },
+  'night-drive': { col: '#7a8cff', ok: (p, k) => k === 'full' && p.club === 0 && p.lie === T.TEE && !p.teed ? null : 'Driver off the tee only' }
 };
 const spId = p => p && p.g && p.g.special ? p.g.special.id : null;
 function specialBlock(p, kind = shotKind(p)) { if (!p || !spId(p)) return 'No special'; if (advIs('kill')) return 'Not in croquet'; if (p.specialUsed) return 'Used this round'; return SPECIAL[spId(p)].ok(p, kind); }
@@ -718,6 +719,7 @@ function resolveShot(p, kind, P, e, yaw, det) {
   else { ang = sg * (inA + ex * 14 * miss) * DEG * k; curve = sg * ex * carry * .15 * miss * k; carry *= 1 - ex * .3; tag = ex > .1 ? (sg > 0 ? 'SLICE' : 'HOOK') : ''; }
   if (ae > .92) { carry *= .45; ang = sg * 20 * DEG; curve = 0; tag = 'SHANK'; }
   const out = { yaw: yaw + ang, carry: Math.max(yd(1.5), carry), T: sp.T, apex: sp.apex, curve, keep: sp.keep * (1 + R() * .22), tag: det ? '' : tag, special: p.armed ? spId(p) : null };
+  if (out.special === 'night-drive' && tag === 'PURE') { out.carry *= 1.12; out.T *= 1.05; out.night = true; } // only a perfect strike earns it, so the aiming marker shows the normal carry
   if (out.special === 'picture-perfect') { out.spin = -1; out.spinPow = spinPower(p) * (ae <= w ? 1.8 : 1); }
   return out;
 }
@@ -1654,6 +1656,7 @@ function cpuSpecialWant(p, stage, plan) { // simple per-golfer judgement on when
     if (id === 'sand-wizard') return p.lie === T.SAND;
     if (id === 'heavy-roller') return tee && h.par >= 4 && (last || h.par === 4 && Math.random() < .5);
     if (id === 'steady-line') return kind !== 'putt' && wind().mph >= 7 && (d0 > 60 || last);
+    if (id === 'night-drive') return tee && p.club === 0 && h.par >= 4 && (last || h.par === 5 || Math.random() < .4);
     if (id === 'send-it') return kind === 'full' && (tee ? h.par === 5 : d0 > 200 && h.par === 5) && (last || Math.random() < .6);
     if (id === 'tilt-meter') return kind === 'full' && (isPressure(p) || last && !tee && d0 < 190);
     if (id === 'dig-it-out') return p.lie === T.ROUGH && kind === 'full' && d0 > 120 && (last || Math.random() < .6);
@@ -1671,6 +1674,7 @@ function planCPU(p) {
   if (p.item && itemsOn() && G.phase === 'aim' && shotKind(p) === 'full' && Math.random() < .6) activateItem(p);
   p.armed = false; if (cpuSpecialWant(p, 'pre') && !specialBlock(p)) p.armed = true; // armed before the sims, so they include its effect
   const plan = planCPU0(p);
+  if (armed(p, 'night-drive') && plan.club !== 0) p.armed = false;
   if (!p.armed && cpuSpecialWant(p, 'post', plan) && !specialBlock(p)) { p.armed = true; if (spId(p) === 'picture-perfect') plan.spin = 0; }
   if (p.armed && specialBlock(p)) p.armed = false;
   if (p.armed) { const id = spId(p); if (id === 'tilt-meter' && plan.execE !== undefined) plan.execE *= .45; // a retimed contact
@@ -2201,7 +2205,8 @@ const VOICE = {
   'Jerald': { on: 'lead', pose: 'fist', lines: ["What's the leaderboard say now?", 'Check the board.', 'Pressure? Never heard of her.'] },
   'Allen': { on: 'digout', pose: 'calm', lines: ["That'll do.", 'Rough? What rough?', 'Had plenty of lie.'] },
   'Christian': { on: 'stuck', pose: 'shaka', lines: ['Stuck it.', 'Shaka for that one.', 'Right where I was looking.'] },
-  'Joel': { on: 'longputt', pose: 'fist', lines: ['Read it all the way.', 'Saw the whole line.', 'Good from there.'] }
+  'Joel': { on: 'longputt', pose: 'fist', lines: ['Read it all the way.', 'Saw the whole line.', 'Good from there.'] },
+  'Zach': { on: 'bigDrive', pose: 'huge', lines: ['Still going.', 'Lights out.', "Don't wait up for that one."] }
 };
 function say(p, on, vars = {}) {
   if (settings.optVoice === false) return false;
@@ -2444,12 +2449,13 @@ const SP_FX = {
   'clutch-mode': (p, x, y, z) => { fx('levelup', x, y, z, { add: true, scale: .6 }); burst(x, y, z + .2, 16, ['#c9a8ff', '#ffffff'], 1.5, 3, .06, .9); },
   'dig-it-out': (p, x, y, z) => { fx('crit', x, y, z + .3, { add: true, scale: .8 }); burst(x, y, z, 44, ['#9be05a', '#3f8f2a', '#7a5230', '#ffffff'], 4, 7, .1, 1); },
   'shaka-spin': (p, x, y, z) => { fx('breeze', x, y, z + .6, { scale: .7, add: true }); fx('sparkle', x, y, z + .8, { add: true, life: .9 }); burst(x, y, z + .4, 22, ['#4ad0ff', '#ffffff', '#7dff6a'], 3, 4, .08, .8); },
-  'tiger-read': (p, x, y, z) => { fx('spark', x, y, z + .4, { add: true, scale: .7 }); burst(x, y, z + .2, 18, ['#ffb03a', '#17121f', '#ffffff'], 2, 2.5, .06, .8); }
+  'tiger-read': (p, x, y, z) => { fx('spark', x, y, z + .4, { add: true, scale: .7 }); burst(x, y, z + .2, 18, ['#ffb03a', '#17121f', '#ffffff'], 2, 2.5, .06, .8); },
+  'night-drive': (p, x, y, z, shot) => { fx('sparkle', x, y, z + .7, { add: true, life: 1 }); burst(x, y, z + .4, shot && shot.night ? 44 : 16, ['#7a8cff', '#ffffff', '#ffe68a'], shot && shot.night ? 6 : 2.5, shot && shot.night ? 8 : 4, .09, .9); if (shot && shot.night) { fx('crit', x, y, z + .5, { add: true, scale: 1.2 }); } }
 };
 function auraToast(head, text, ms = 1900) { // pixel slam-in notice for specials
   const box = $('#pxToast'); if (!box || G.auto) return; box.querySelector('b').textContent = head; box.querySelector('span').textContent = text;
   box.classList.remove('show'); void box.offsetWidth; box.classList.add('show'); clearTimeout(box._tm); box._tm = setTimeout(() => box.classList.remove('show'), ms); }
-function specialFx(p, shot) { const id = shot.special, z = gz(p.x, p.y); Snd.play('spFire'); auraToast(p.g.special.name.toUpperCase(), p.name + ': ' + p.g.special.desc); (SP_FX[id] || (() => {}))(p, p.x, p.y, z);
+function specialFx(p, shot) { const id = shot.special, z = gz(p.x, p.y); Snd.play('spFire'); auraToast(p.g.special.name.toUpperCase(), id === 'night-drive' ? shot.night ? 'Perfect strike! 12% farther.' : 'Just off perfect. Normal distance.' : p.name + ': ' + p.g.special.desc); (SP_FX[id] || (() => {}))(p, p.x, p.y, z, shot);
   G.spTrail = SPECIAL[id].col; G.spPlate = { name: p.g.special.name.toUpperCase(), col: SPECIAL[id].col, t: 0, life: 1.6 }; if (!settings.reduce) shake(1.5); }
 function drawSpecialPlate() { // short cut-in strip, after the Aura Clash notification slam, drawn in pixels
   const c = G.spPlate; if (!c) return; const t = c.t, a = clamp((c.life - t) / .3, 0, 1), slide = settings.reduce ? 0 : Math.max(0, 1 - t / .14) * W;

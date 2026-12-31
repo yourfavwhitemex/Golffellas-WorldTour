@@ -71,6 +71,11 @@
    "file": "seated/joel.png",
    "cw": 48,
    "ch": 80
+  },
+  "Zach": {
+   "file": "seated/zach.png",
+   "cw": 48,
+   "ch": 80
   }
  }
 }

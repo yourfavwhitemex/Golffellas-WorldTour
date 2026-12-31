@@ -170,6 +170,19 @@
     59
    ],
    "notes": "Long putt specialist."
+  },
+  "Zach": {
+   "file": "zach.png",
+   "full": "front/zach.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Long drive specialist."
   }
  }
 }

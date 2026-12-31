@@ -206,6 +206,20 @@
       },
       "shows": 0.12,
       "best": true
+    },
+    {
+      "name": "Zach",
+      "power": 9,
+      "accuracy": 6,
+      "shortGame": 6,
+      "putting": 6,
+      "nerves": 8,
+      "style": "Long drive specialist. One good swing and it’s gone.",
+      "special": {
+        "id": "night-drive",
+        "name": "Night Drive",
+        "desc": "Use it on a driver off the tee. Time it perfectly and the ball carries 12% farther. Anything less flies the normal distance."
+      }
     }
   ],
   "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."
